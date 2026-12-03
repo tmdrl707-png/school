@@ -420,6 +420,21 @@ body:has(#start:not([hidden])) #emoteBar,body.teleOn #emoteBar,.board #emoteBar{
 /* 보물찾기 HUD */
 #trHud{left:50%;top:calc(62px + var(--sa-t));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 13px;font-size:13.5px;font-weight:700;white-space:nowrap;max-width:min(94vw,620px);z-index:6}
 #trHud[hidden]{display:none!important}
+#zHud{left:50%;top:calc(62px + var(--sa-t));transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;padding:6px 8px;width:min(94vw,520px);z-index:6}
+#zHud[hidden],#zCapW[hidden]{display:none!important}
+#zBar{display:flex;gap:6px;flex-wrap:wrap}
+#zBar .zt{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:9px;background:color-mix(in srgb,var(--zc) 28%,rgba(0,0,0,.25));border:2px solid var(--zc);font-weight:800;font-size:13px;white-space:nowrap}
+#zBar .zt>span{overflow:hidden;text-overflow:ellipsis}#zBar .zt small{font-weight:600;opacity:.85;font-size:11.5px}
+#zBar .zt b{margin-left:auto;font-size:17px}#zBar .zt.me{box-shadow:0 0 0 2px #fff inset}
+#zBar .zHide{flex-basis:100%;text-align:center;font-size:12px;opacity:.85}
+#zCapW{padding:5px 6px 2px;border-top:1px solid rgba(255,255,255,.15)}
+#zCapW .zcT{display:flex;justify-content:space-between;gap:8px;font-size:13px}#zCapW .zcT span{font-weight:800}
+#zCapW .zp{height:11px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;margin:5px 0 3px}
+#zCapW .zp i{display:block;height:100%;width:0;transition:width .45s linear,background .3s}
+#zCapW small{display:block;text-align:center;font-size:12.5px;font-weight:700}
+body.zoneOn #toast{top:calc(18% + 104px + var(--sa-t))!important}body.zoneOn #annc{top:calc(170px + var(--sa-t))!important}
+@media not all and (pointer:coarse){body.zoneOn #stam{top:calc(172px + var(--sa-t))}}
+@media (max-height:460px){#zHud{gap:3px;padding:4px 6px}#zBar .zt{padding:1px 7px;font-size:12px}#zBar .zt b{font-size:15px}#zCapW{padding:3px 4px 1px}#zCapW .zcT,#zCapW small{font-size:11.5px}#zCapW .zp{height:8px;margin:3px 0 2px}body.zoneOn #toast{top:calc(18% + 84px + var(--sa-t))!important}body.zoneOn #annc{top:calc(150px + var(--sa-t))!important}}
 #trMe{color:#ffd84a}#trTop{color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 
 /* 전자칠판 선생님 중계 모드 */
@@ -492,6 +507,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
 <div id="tensionFx" hidden></div>
 <div id="heartDot" hidden>💓</div>
 <div id="trHud" class="hud panel" hidden><span id="trMe">🎁 내 점수 0점</span><span id="trTop"></span></div>
+<div id="zHud" class="hud panel" hidden><div id="zBar"></div><div id="zCapW" hidden><div class="zcT"><b id="zCapN"></b><span id="zCapO"></span></div><div class="zp"><i id="zCapI"></i></div><small id="zCapS"></small></div></div>
 <div id="tele" hidden><div class="tvig"></div><div class="tcross"></div><div id="teleTags"></div><div class="tbar"><button id="teleOut" aria-label="작게">－</button><span id="teleZ">×4</span><button id="teleIn" aria-label="크게">＋</button><span id="teleInfo"></span><button id="teleX">✕ 그만 보기</button></div></div>
 <div id="paraBar" hidden><span>🪂</span><b>R</b><em>낙하산 펴기</em></div>
 <div id="keys" class="hud panel"><span><b>W A S D</b>이동</span><span><b>Shift</b>달리기</span><span><b>Space</b>점프 · 공중에서 한 번 더: 기어오르기</span><span><b>R</b>🪂 낙하산(높은 곳에서)</span><span><b>C</b>앉기 · 한 번 더: 엎드리기</span><span><b>마우스</b>시점</span><span><b>V</b>1·3인칭</span><span><b>E</b>상호작용</span><span><b>1~4</b>감정표현(👋🆘🏃🎉)</span><span><b>M</b>마이페이지</span><span><b>휠</b>카메라 거리</span></div>
@@ -558,7 +574,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
     </details>
     <details id="tDet"><summary>선생님으로 들어가기</summary>
       <div class="row"><input id="inPw" type="password" inputmode="numeric" placeholder="비밀번호" style="width:130px" autocomplete="off"><button class="go" id="btnNewRoom">선생님 화면 열기</button></div>
-      <span class="small">선생님 화면에서 들어온 학생을 보고, 내보내고, 게임(술래잡기·좀비 게임·경찰과 도둑·보물찾기)과 📺 전자칠판 중계 모드를 실행해요. 학생이 적으면 봇이 함께 돌아다녀요(학생+봇 20명까지, 학생이 20명 넘으면 봇 없음).</span>
+      <span class="small">선생님 화면에서 들어온 학생을 보고, 내보내고, 게임(술래잡기·좀비 게임·경찰과 도둑·보물찾기·학교 점령전)과 📺 전자칠판 중계 모드를 실행해요. 학생이 적으면 봇이 함께 돌아다녀요(학생+봇 20명까지, 학생이 20명 넘으면 봇 없음).</span>
     </details>
     <p class="small"><a href="guide.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">📖 게임 규칙 보기</a></p>
     <p class="small">건물 배치·실 이름과 크기는 화재 대피도와 2025학년도 교실 배치도, 주변 아파트 단지·동 번호는 OpenStreetMap 지도 자료, 겉모습은 2026년 2월 로드뷰와 학교 홈페이지 사진을 따랐습니다.</p>
@@ -568,11 +584,11 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
 <div id="demoG" class="sheet" hidden>
   <div class="card" role="dialog" aria-label="연습 게임" style="max-width:520px">
     <div class="row" style="justify-content:space-between"><h2>연습 게임 · 봇과 함께</h2><button class="ghost" id="dgClose">닫기</button></div>
-    <div class="grid-btn" id="dgModes"><button data-m="tag" aria-pressed="true">🔴 술래잡기</button><button data-m="zombie" aria-pressed="false">🧟 좀비 게임</button><button data-m="cops" aria-pressed="false">👮 경찰과 도둑</button><button data-m="treasure" aria-pressed="false">🎁 보물찾기</button></div>
+    <div class="grid-btn" id="dgModes"><button data-m="tag" aria-pressed="true">🔴 술래잡기</button><button data-m="zombie" aria-pressed="false">🧟 좀비 게임</button><button data-m="cops" aria-pressed="false">👮 경찰과 도둑</button><button data-m="treasure" aria-pressed="false">🎁 보물찾기</button><button data-m="zone" aria-pressed="false">🚩 학교 점령전</button></div>
     <p id="dgDesc"></p>
-    <div class="row" id="dgOpt"><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="10" inputmode="numeric" class="minIn"> 분</label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
+    <div class="row" id="dgOpt"><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="10" inputmode="numeric" class="minIn"> 분</label><label id="dgTeamWrap" hidden>팀 <select id="dgTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select></label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
     <div class="row" style="gap:6px"><b style="font-size:14px">🎢 재미있는 길</b><span class="grid-btn" id="dgFun"><button data-k="zip" aria-pressed="true">🚡 짚라인</button><button data-k="slide" aria-pressed="true">🛝 미끄럼틀</button><button data-k="lad" aria-pressed="true">🪜 사다리</button><button data-k="pad" aria-pressed="true">🦘 트램펄린·방방</button><button data-k="climb" aria-pressed="true">🧗 기어오르기</button><button data-k="para" aria-pressed="true">🪂 낙하산</button><button data-k="tele" aria-pressed="true">🔭 망원경</button><button data-k="run" aria-pressed="true">🏃 50 m 달리기</button><button data-k="cat" aria-pressed="true">🐱 길고양이</button></span></div>
-    <div class="row"><button class="go" id="dgStart">게임 시작</button><button class="ghost" id="dgPlus" hidden>시간 +1분</button><button class="ghost" id="dgStop" hidden>게임 끝내기 · 자유놀기로</button></div>
+    <div class="row"><button class="go" id="dgStart">게임 시작</button><button class="ghost" id="dgPlus" hidden>시간 +1분</button><button class="ghost" id="dgZHide" hidden>🙈 점수 가리기</button><button class="ghost" id="dgStop" hidden>게임 끝내기 · 자유놀기로</button></div>
     <p class="small">연습판에서는 이 화면이 선생님 화면 대신 시작과 판정을 맡아요. 수업에서는 선생님 화면에서 시작합니다.</p>
   </div>
 </div>
@@ -593,6 +609,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
         <button class="bMode" data-m="zombie" aria-pressed="false"><span class="e">🧟</span>좀비 게임</button>
         <button class="bMode" data-m="cops" aria-pressed="false"><span class="e">👮</span>경찰과 도둑</button>
         <button class="bMode" data-m="treasure" aria-pressed="false"><span class="e">🎁</span>보물찾기</button>
+        <button class="bMode" data-m="zone" aria-pressed="false"><span class="e">🚩</span>학교 점령전</button>
       </div>
       <button id="bCastBtn" title="전자칠판 전체 화면 중계 모드 (실시간 티커·감독 카메라·4관왕 시상식)">📺 중계 모드</button><button class="ghost" id="bCctvBtn" aria-pressed="true" hidden title="경찰과 도둑: 경찰이 경비실에서 CCTV를 볼 수 있는지">📹 CCTV 켬</button><button class="ghost" id="bLocBtn" aria-pressed="false" title="학생 위치를 칠판에 보일지">🙈 위치 가림</button><button class="ghost" id="bMapBtn" aria-pressed="false" hidden>🗺 지도 보기</button><button class="ghost" id="bFS">⛶ 전체 화면</button>
     </div>
@@ -604,7 +621,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
         <div class="gCfg" id="gCfg" hidden>
           <label>제한 시간 <input type="number" id="gMin" min="1" max="60" step="1" value="10" inputmode="numeric" class="minIn"> 분 <small>(1분 단위, 출발한 뒤부터 셈)</small></label>
           <label id="gHideWrap"><span id="gHideL">숨는 시간</span> <select id="gHide"><option value="20">20초</option><option value="30">30초</option><option value="45">45초</option><option value="60" selected>60초</option><option value="90">90초</option><option value="120">2분</option></select> <small>(경찰은 그동안 못 움직여요)</small></label>
-          <label id="gPickWrap">정하기 <select id="gPick"><option value="rand" selected>🎲 무작위</option><option value="hand">✋ 끌어서 정하기</option></select></label><button class="ghost" id="gPickRand" hidden>🎲 무작위로 채우기</button><span id="gPickInfo"></span>
+          <label id="gTeamWrap" hidden>팀 <select id="gTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select> <small>(건물 안에서만 해요)</small></label><label id="gPickWrap">정하기 <select id="gPick"><option value="rand" selected>🎲 무작위</option><option value="hand">✋ 끌어서 정하기</option></select></label><button class="ghost" id="gPickRand" hidden>🎲 무작위로 채우기</button><span id="gPickInfo"></span>
           <label id="gItWrap"><span id="gItL">술래</span> <select id="gIt"></select>명 <small id="gItHint"></small></label>
           <label id="gSpdWrap" hidden><span id="gSpdL">도둑 속도</span> <select id="gSpd"><option value="0.9">−10%</option><option value="0.95">−5%</option><option value="1">같게</option><option value="1.05">+5%</option><option value="1.1" selected>+10%</option><option value="1.2">+20%</option></select></label>
           <label id="gSpd2Wrap" hidden><span>감염 좀비 속도</span> <select id="gSpd2"><option value="0.9" selected>−10%</option><option value="0.95">−5%</option><option value="1">같게</option></select></label>
@@ -613,7 +630,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
           <button class="go" id="gStart">게임 시작</button><span id="gMsg"></span>
         </div>
       </div>
-      <div id="gPlay" hidden><div class="gTimer"><b id="gClock">0:00</b><span id="gPhase"></span></div><div id="gCnt"></div><button class="ghost" id="gPlus">⏱ +1분 늘리기</button><button class="ghost" id="gStop">게임 끝내기</button></div>
+      <div id="gPlay" hidden><div class="gTimer"><b id="gClock">0:00</b><span id="gPhase"></span></div><div id="gCnt"></div><button class="ghost" id="gPlus">⏱ +1분 늘리기</button><button class="ghost" id="gZHide" hidden>🙈 점수 가리기</button><button class="ghost" id="gStop">게임 끝내기</button></div>
       <div id="gEnd" hidden><div class="gWin" id="gWin"></div><div class="gEndTx"><div id="gWhy"></div><div id="gStats"></div><div id="gRank" hidden></div><div id="gAuto" class="gAuto"></div></div><button class="go" id="gAgain">한 판 더</button><button class="ghost" id="gLobbyBtn">🎈 자유놀기로</button><button class="ghost" id="gLogBtn">📄 기록 내려받기</button><label class="logAnon"><input type="checkbox" id="gLogAnon" checked> 이름 대신 번호로</label></div>
     </div>
     <div id="bRoster"></div>
@@ -4391,7 +4408,7 @@ function drawMini() {
   mg.translate(w / 2, h / 2); mg.scale(sc, sc); mg.drawImage(BASE, -px, -py);
   const f = clamp(Math.round((P.z - 0.45) / FLH) + 1, 1, 5);
   if (P.z > 0.3) { mg.strokeStyle = 'rgba(30,40,46,.85)'; mg.lineWidth = 2.5; mg.fillStyle = 'rgba(239,106,53,.18)';
-    for (const r of ROOMS) { if (r.f !== f) continue; const pts = [r.fr.to(r.a0, r.b0), r.fr.to(r.a1, r.b0), r.fr.to(r.a1, r.b1), r.fr.to(r.a0, r.b1)]; mg.beginPath(); pts.forEach(([x, y], i) => { const a = (x - BX0) * BS - px, b = (BY1 - y) * BS - py; i ? mg.lineTo(a, b) : mg.moveTo(a, b); }); mg.closePath(); if (r.kind === 'class') mg.fill(); mg.stroke(); } }
+    for (const r of ROOMS) { if (r.f !== f) continue; const pts = [r.fr.to(r.a0, r.b0), r.fr.to(r.a1, r.b0), r.fr.to(r.a1, r.b1), r.fr.to(r.a0, r.b1)]; mg.beginPath(); pts.forEach(([x, y], i) => { const a = (x - BX0) * BS - px, b = (BY1 - y) * BS - py; i ? mg.lineTo(a, b) : mg.moveTo(a, b); }); mg.closePath(); if (zOn() && zIs(r)) { const t = ((ZONE.data || {}).own || {})['r' + r.id]; mg.fillStyle = t ? ROLE[t].c + 'b0' : 'rgba(255,255,255,.14)'; mg.fill(); mg.fillStyle = 'rgba(239,106,53,.18)'; } else if (r.kind === 'class') mg.fill(); mg.stroke(); } }
   { const myF = floorOf(P.z, P.x, P.y); mg.lineWidth = 2.5; mg.strokeStyle = '#fff'; mg.font = '700 15px ' + FONT; mg.textAlign = 'center'; mg.textBaseline = 'middle';
     if (cureMiniOn()) { for (const id in ITEMS.data || {}) { const it = ITEMS.data[id]; if (!it || it.by) continue; const a = (it.x - BX0) * BS - px, b = (BY1 - it.y) * BS - py; if (Math.hypot(a, b) > 150) continue; mg.globalAlpha = floorOf(it.z, it.x, it.y) === myF ? 1 : 0.4; mg.fillStyle = '#ffffff'; mg.fillRect(a - 7, b - 2.5, 14, 5); mg.fillRect(a - 2.5, b - 7, 5, 14); mg.fillStyle = '#e0453f'; mg.fillRect(a - 5.5, b - 1, 11, 2); mg.fillRect(a - 1, b - 5.5, 2, 11); } mg.globalAlpha = 1; } // 치료제 위치 (생존자·감염 60초 안)
     keyMini(mg, px, py, w, sc); /* v2.3 열쇠 */
@@ -4547,9 +4564,9 @@ function connProbe() { /* v2.6d: 연결이 살아 있는지 25초마다 서버�
    meta.game: { mode:'tag'|'zombie'|'cops', cfg:{time, countdown, it, spd, rescue}, t0(출발 시각), startT }   meta.result: { winner, reason, survL, endT, players:[…] }
    players/{pid}: role 'it'|'run'|'zom'|'hum'|'cop'|'rob', jail(도둑), spot(출발 자리), caughtT(잡힌 시각), freeT(무적 시작)
    ev: { k:'tag'|'bite'|'arrest'|'rescue'|'touch', f, to, t } */
-const RULES_V = 'v2.8a';
+const RULES_V = 'v2.9';
 const AUTOFREE = 10000;
-const ROLE = { it: { n: '술래', e: '🔴', c: '#e0453f' }, run: { n: '도망자', e: '🏃', c: '#4fbf7a' }, zom: { n: '좀비', e: '🧟', c: '#6f9a3c' }, hum: { n: '생존자', e: '🙋', c: '#f2b632' }, cop: { n: '경찰', e: '👮', c: '#3f8de0' }, rob: { n: '도둑', e: '🥷', c: '#f0a030' }, tr: { n: '탐험가', e: '🎁', c: '#f2a922' } };
+const ROLE = { it: { n: '술래', e: '🔴', c: '#e0453f' }, run: { n: '도망자', e: '🏃', c: '#4fbf7a' }, zom: { n: '좀비', e: '🧟', c: '#6f9a3c' }, hum: { n: '생존자', e: '🙋', c: '#f2b632' }, cop: { n: '경찰', e: '👮', c: '#3f8de0' }, rob: { n: '도둑', e: '🥷', c: '#f0a030' }, tr: { n: '탐험가', e: '🎁', c: '#f2a922' }, zA: { n: '빨강 팀', e: '🟥', c: '#e5484d' }, zB: { n: '파랑 팀', e: '🟦', c: '#3b82f6' }, zC: { n: '노랑 팀', e: '🟨', c: '#e9b400' } };
 const JAILC = '#8c96a3';
 const MODE = {
   tag: { n: '술래잡기', e: '🔴', c: '#e0453f', H: 'it', R: 'run', S: 'it', spd: 1.1, time: 10, frz: 20000, itL: '술래', spdL: '술래 속도', itN: n => n <= 10 ? 1 : n <= 20 ? 2 : 3,
@@ -4559,9 +4576,11 @@ const MODE = {
   cops: { n: '경찰과 도둑', e: '👮', c: '#3f8de0', H: 'cop', R: 'rob', S: 'rob', spd: 1.05, time: 10, frz: 3000, itL: '경찰', spdL: '도둑 속도', itN: n => n <= 6 ? Math.ceil(n / 2) : n <= 12 ? Math.round(n / 3) : Math.round(n / 4),
     d: '경찰이 도둑을 터치하면 운동장 한가운데 감옥으로 가요. 감옥에 친구가 있으면 학교 어딘가에 🔑 열쇠가 나타나요(도둑 화면에 위치). 자유로운 도둑이 열쇠를 주워 감옥 창살에 닿으면 갇힌 친구가 모두 풀려나요. 열쇠를 든 도둑은 머리 위에 금색 열쇠가 떠 있고, 잡히면 열쇠는 다른 곳으로 가요(설정에서 ✋ 터치를 고르면 감옥 친구를 터치해 한 명씩 구출). 도둑은 5% 더 빨라서 혼자 쫓으면 잘 안 잡혀요 — 막다른 곳으로 몰거나 둘이 함께 잡아요. 시간 안에 도둑을 모두 가두면 경찰 승리! 경찰이 1층 경비실에 들어가면 CCTV 화면이 떠요 — 1~5층·학교 밖을 골라 도둑 위치를 점으로 보고, 같은 교실 경찰끼리 말로 작전을 짜요(선생님이 CCTV를 끈 판에는 안 떠요).' },
   treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 5, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
-    d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' }
+    d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' },
+  zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 10, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
+    d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 빈 구역은 5초, 상대 팀 구역은 10초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 가진 구역은 10초마다 점수가 쌓여요 — 일반 교실 1점, 과학·음악·미술실 같은 특별실 1.5점, 도서실·식생활관 2점, 강당 3점. 끝났을 때 점수가 가장 높은 팀이 승리!' }
 };
-const FREE = { n: '자유놀기', e: '🎈', d: '교정 안을 자유롭게 돌아다녀요. 친구 옆에서 터치하거나 4종 감정표현을 쓸 수 있어요. 게임을 하려면 위에서 술래잡기·좀비 게임·경찰과 도둑·보물찾기 중 하나를 고르세요.' };
+const FREE = { n: '자유놀기', e: '🎈', d: '교정 안을 자유롭게 돌아다녀요. 친구 옆에서 터치하거나 4종 감정표현을 쓸 수 있어요. 게임을 하려면 위에서 술래잡기·좀비 게임·경찰과 도둑·보물찾기·학교 점령전 중 하나를 고르세요.' };
 const HUNT = r => r === 'it' || r === 'zom' || r === 'cop', RUNR = r => r === 'run' || r === 'hum' || r === 'rob';
 const GAME = { sel: 'free', phase: 'lobby', mode: null, cfg: {}, t0: 0, result: null, offset: 0, on: false, playing: false };
 const snow = () => Date.now() + GAME.offset;
@@ -4657,6 +4676,7 @@ function applyMeta(m) {
       P.jail = myJail = false; P.frozen = 0; P.gimN = 0; hideResult(); if (me && me.spot) respawn(me.spot);
       BELL.startT = (m.game && m.game.startT) || Date.now(); BELL.s60 = BELL.s10 = BELL.playBell = 0;
       if (GAME.mode === 'treasure') bellBanner('딩동댕동~ 보물찾기 준비!', '일반 보물 1점 · 황금 보물 3점 · 곧 출발해요!', MODE.treasure.c);
+      else if (GAME.mode === 'zone' && me && ZT.includes(me.role)) bellBanner(`${ROLE[me.role].e} 나는 ${ROLE[me.role].n}!`, '교실에 들어가 우리 팀 색으로 칠해요 — 5초 뒤 시작!', ROLE[me.role].c);
       else if (me && me.role && ROLE[me.role]) bellBanner(`${ROLE[me.role].e} ${ROLE[me.role].n}!`, HUNT(me.role) ? '출발 신호까지 기다려요' : GAME.mode === 'cops' ? '운동장 가운데 감옥에서 멀리!' : GAME.mode === 'zombie' ? '좀비를 피해 멀리 도망가요!' : '술래를 피해 멀리 도망가요!', ROLE[me.role].c);
       else toast('이번 판은 관전이에요', '다음 판부터 참여해요');
       if (AREA[GAME.cfg.area] && GAME.cfg.area !== 'all') setTimeout(() => toast(AREA[GAME.cfg.area], GAME.cfg.area === 'in' ? '이번 게임은 건물 밖으로 못 나가요' : GAME.cfg.area === 'yard' ? '운동장·농구장·앞마당에서만 (주황 줄 밖·건물로는 못 가요)' : GAME.cfg.area === 'front' ? '건물 안과 운동장·농구장·앞마당에서 (주황 줄 밖·옥상은 못 가요)' : '이번 게임은 건물 안으로 못 들어가요'), 2700);
@@ -4671,6 +4691,7 @@ function applyMeta(m) {
 }
 function updateMenuLock() { const lock = GAME.on; ['#tpGates', '#tpPlaces', '#tpFloors'].forEach(id => { const d = $(id).parentElement; d.hidden = lock; }); const q = $('#roomQ'); if (q) q.parentElement.hidden = lock; $('#menuLock').hidden = !lock; }
 const countOf = (ps, mode, items) => { const m = MODE[mode]; if (!m) return ''; const L = Object.values(ps || {});
+  if (mode === 'zone') { const D = ZONE.data || {}, sc = D.sc || {}, c = zCounts(), hide = !!D.hide; return zTeams().map(t => `${ROLE[t].e} ${hide ? '' : Math.floor(sc[t] || 0) + '점 · '}${c[t] || 0}곳`).join('  ') + (hide ? '  (🙈 점수 가림)' : ''); }
   if (mode === 'treasure') { const td = typeof TRES !== 'undefined' && TRES.data ? Object.values(TRES.data).filter(v => v && !v.by).length : 0; const top = L.filter(p => p && p.role === 'tr').sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0))[0]; return `🎁 남은 보물 ${td}` + (top && top.score ? ` · 👑 1위 ${top.name} ${top.score}점` : ''); }
   const h = L.filter(p => p.role === m.H).length;
   if (mode === 'zombie') { const left = items ? Object.values(items).filter(it => !it.by).length : 0; return `🧟 좀비 ${h} · 🙋 생존자 ${L.filter(p => p.role === 'hum').length}` + (items ? ` · 💉 남은 치료제 ${left}` : ''); }
@@ -4685,13 +4706,14 @@ function gameHud() {
   $('#gRole').textContent = r ? (me.boss && me.role === 'zom' ? '👑 대장 좀비' : `${r.e} ${r.n}`) : '👀 관전'; $('#gRole').style.background = r ? (me.jail ? JAILC : r.c) : 'transparent';
   const now = snow();
   if (GAME.phase === 'end') { $('#gTime').textContent = '끝'; $('#gInfo').textContent = GAME.result ? winText(GAME.result) : ''; return; }
-  if (now < GAME.t0) { $('#gTime').textContent = `출발까지 ${Math.ceil((GAME.t0 - now) / 1000)}`; $('#gInfo').textContent = GAME.mode === 'treasure' ? '곧 보물찾기 출발!' : HUNT(me.role) ? '아직 못 움직여요' : '멀리 가요!'; return; }
+  if (now < GAME.t0) { $('#gTime').textContent = `출발까지 ${Math.ceil((GAME.t0 - now) / 1000)}`; $('#gInfo').textContent = GAME.mode === 'treasure' ? '곧 보물찾기 출발!' : GAME.mode === 'zone' ? '곧 점령전 시작! 가까운 교실로' : HUNT(me.role) ? '아직 못 움직여요' : '멀리 가요!'; return; }
   const leftMs = timeLeft();
   $('#gTime').textContent = mmss(leftMs);
   if (GAME.playing && BELL.startT) {
     if (leftMs <= 60000 && leftMs > 55000 && !BELL.s60) { BELL.s60 = 1; bellBanner('딩동댕동~ 1분 남았어요!', '마지막 스퍼트!', '#ffd84a'); }
     if (leftMs <= 10500 && leftMs > 5000 && !BELL.s10) { BELL.s10 = 1; bellBanner('딩동댕동~ 10초 전!', '종료 직전이에요!', '#ff6b5e'); }
   }
+  if (GAME.mode === 'zone') { const c = zCounts(); $('#gInfo').textContent = ZT.includes(me.role) ? `🚩 우리 팀 구역 ${c[me.role] || 0}곳` : '👀 관전 중'; return; }
   if (GAME.mode === 'treasure') {
     const L = Object.keys(NET.players).map(k => ({ pid: k, ...(NET.players[k] || {}) })).filter(p => p.role === 'tr').sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0));
     const rank = L.findIndex(p => p.pid === NET.pid) + 1;
@@ -4714,6 +4736,11 @@ function buildAwards(mode, players) {
   };
   const marathon = pick(p => p.distM || 0, '🏃', '마라톤왕', (p, v) => `${v} m 이동`, '#38bdf8');
   const skyKing = pick(p => p.gim || 0, '🪂', '하늘의 지배자', (p, v) => `기믹 ${v}회 활용`, '#a78bfa');
+  if (mode === 'zone') return [
+    pick(p => (p.score || 0) * 100 + (p.gold || 0), '🚩', '점령왕', (p, v) => `${p.score || 0}곳 점령`, '#7c5cff'),
+    pick(p => p.gold || 0, '🛡️', '철벽 수비', (p, v) => `${v}번 막아냄`, '#38bdf8'),
+    marathon, skyKing
+  ];
   if (mode === 'treasure') return [
     pick(p => (p.score || 0) * 100 + (p.gold || 0), '👑', '보물왕 (1위)', p => `${p.score || 0}점 (황금 ${p.gold || 0})`, '#f2c230'),
     pick(p => p.gold || 0, '✨', '황금 사냥꾼', (p, v) => `황금 보물 ${v}개`, '#fb923c'),
@@ -4746,9 +4773,15 @@ function showResult() {
   const r = GAME.result; if (!r) return; const me = (r.players || []).find(p => p.pid === NET.pid);
   $('#resWin').textContent = winText(r); $('#resWhy').textContent = r.reason || '';
   $('#resLog').hidden = !(DEMOHOST.on && HOST.lastLog);
-  const endTxt = p => p.role === 'tr' ? `총 ${p.score || 0}점 (황금 ${p.gold || 0}개) 🎉` : p.role === 'it' ? '마지막 술래 😵' : p.role === 'run' ? (p.caught ? '도망자로 끝남 🎉' : '한 번도 안 잡힘 🎉') : p.role === 'hum' ? '끝까지 살아남음 🎉' : p.role === 'rob' ? (p.jail ? '감옥에서 끝남' : '끝까지 자유 🎉') : '';
+  const endTxt = p => ZT.includes(p.role) ? `점령 ${p.score || 0}번 · 막아냄 ${p.gold || 0}번` : p.role === 'tr' ? `총 ${p.score || 0}점 (황금 ${p.gold || 0}개) 🎉` : p.role === 'it' ? '마지막 술래 😵' : p.role === 'run' ? (p.caught ? '도망자로 끝남 🎉' : '한 번도 안 잡힘 🎉') : p.role === 'hum' ? '끝까지 살아남음 🎉' : p.role === 'rob' ? (p.jail ? '감옥에서 끝남' : '끝까지 자유 🎉') : '';
   $('#resMe').innerHTML = me && ROLE[me.role] ? [`나는 <b>${ROLE[me.role].e} ${ROLE[me.role].n}</b>`, me.catches ? `잡은 수 ${me.catches}` : '', me.caught ? `잡힌 횟수 ${me.caught}` : '', me.rescues ? `${GAME.mode === 'zombie' ? '치료' : '구출'} ${me.rescues}` : '', GAME.mode === 'tag' && me.itN ? `술래 ${mmss(me.itS * 1000)} · ${me.itN}번` : '', endTxt(me)].filter(Boolean).join(' · ') : '이번 판은 관전';
-  if (GAME.mode === 'treasure') {
+  if (GAME.mode === 'zone') {
+    const zs = r.zs || {}, T = zTeams().slice().sort((a, b) => (zs[b] || 0) - (zs[a] || 0)), ranked = (r.players || []).filter(p => ZT.includes(p.role)).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0));
+    $('#resTopL').textContent = '🚩 팀 순위';
+    $('#resTop').innerHTML = T.map((t, i) => `<span class="mate"><b>${i + 1}</b><i style="background:${ROLE[t].c}"></i>${ROLE[t].n}<small>${Math.floor(zs[t] || 0)}점</small></span>`).join('');
+    $('#resSurvL').textContent = '👑 점령을 많이 한 친구';
+    $('#resSurv').innerHTML = ranked.length && ranked[0].score ? ranked.slice(0, 6).map(p => `<span class="mate"><i style="background:${ROLE[p.role].c}"></i>${p.name}<small>${p.score || 0}곳</small></span>`).join('') : '<span class="small">아직 없어요</span>';
+  } else if (GAME.mode === 'treasure') {
     const ranked = (r.players || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0));
     $('#resTopL').textContent = '🎁 보물찾기 순위 TOP 5';
     $('#resTop').innerHTML = ranked.slice(0, 5).map((p, i) => `<span class="mate"><b>${i + 1}</b>${p.name}<small>${p.score || 0}점 (✨${p.gold || 0})</small></span>`).join('') || '<span class="small">기록 없음</span>';
@@ -4778,7 +4811,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const randField = () => { for (let i = 0; i < 60; i++) { const p = randIn(FIELD), [u, v] = JAILF.inv(p[0], p[1]); if (Math.hypot(u, v) > 16) return p; } return randIn(FIELD); };
 function hostStart(root) {
   const mode = BOARD.mode, cfg = JSON.parse(JSON.stringify(BOARD.cfg || {})), md = MODE[mode], ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false || (BOARD.players[k].bot && (BOARD.meta || {}).bots !== false)));
-  if (!md) return; const minP = mode === 'treasure' ? 1 : 2; if (ids.length < minP) { $('#gMsg').textContent = `${minP}명 이상 있어야 시작할 수 있어요.`; return; } $('#gMsg').textContent = '';
+  if (!md) return; const minP = mode === 'treasure' ? 1 : 2; HOST.ztm = null; if (ids.length < minP) { $('#gMsg').textContent = `${minP}명 이상 있어야 시작할 수 있어요.`; return; } $('#gMsg').textContent = '';
   const up = {}, hunters = [], runners = [];
   for (const k in BOARD.players) for (const f of ['role', 'jail', 'spot', 'caughtT', 'freeT', 'boss', 'cure', 'passT', 'caughtBy', 'key', 'score', 'gold', 'gim']) up[`players/${k}/${f}`] = null;
   const AIN = cfg.area === 'in' && mode !== 'cops';
@@ -4788,6 +4821,8 @@ function hostStart(root) {
       up[`players/${k}/role`] = 'tr'; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0;
       up[`players/${k}/spot`] = AIN ? ((BOARD.players[k] || {}).bot ? botInSpot() : randInside()) : spotIn(cfg.area || 'all');
     });
+  } else if (mode === 'zone') {
+    const tm = zoneAssign(ids, cfg, up, runners); if (!tm) return; HOST.ztm = tm;
   } else {
     if (cfg.hand) { const S = pickSet(mode); ids.forEach(k => (S.has(k) ? hunters : runners).push(k)); if (!hunters.length || !runners.length) { $('#gMsg').textContent = `직접 고르기: ${md.itL}와 ${ROLE[md.R].n}가 한 명 이상씩 있어야 해요.`; return; } }
     else { const n = Math.min(Math.max(1, +cfg.it || md.itN(ids.length)), ids.length - 1); ids.forEach((k, i) => (i < n ? hunters : runners).push(k)); }
@@ -4795,13 +4830,14 @@ function hostStart(root) {
     runners.forEach(k => { if (AIN) { up[`players/${k}/role`] = md.R; up[`players/${k}/spot`] = (BOARD.players[k] || {}).bot ? botInSpot() : randInside(); return; } const [X, Y] = randField(); Object.assign(up, { [`players/${k}/role`]: md.R, [`players/${k}/spot`]: { X, Y, Z: 0, yaw: Math.random() * Math.PI * 2 } }); });
   }
   ids.forEach(k => { up[`players/${k}/jail`] = false; });
-  const now = snow(), cdSec = mode === 'treasure' ? 5 : (cfg.countdown || 20);
-  up['meta/started'] = true; up['meta/phase'] = 'count'; up['meta/game'] = { mode, cfg, t0: now + cdSec * 1000, startT: now, v: RULES_V, roster: ids, first: hunters.slice() }; up['meta/result'] = null;
+  const now = snow(), cdSec = mode === 'treasure' || mode === 'zone' ? 5 : (cfg.countdown || 20);
+  up['meta/started'] = true; up['meta/phase'] = 'count'; up['meta/game'] = { mode, cfg, t0: now + cdSec * 1000, startT: now, v: RULES_V, roster: ids, first: hunters.slice(), tm: HOST.ztm || null }; up['meta/result'] = null;
   up['items'] = mode === 'zombie' ? (cfg.area === 'front' ? k => { const o = {}; let i = 0; for (const v of Object.values(cureSpots(Math.ceil(k / 2)))) o['c' + i++] = v; for (const v of Object.values(cureSpotsOut(Math.floor(k / 2), true))) o['c' + i++] = v; return o; } : cfg.area === 'out' || cfg.area === 'yard' ? k => cureSpotsOut(k, cfg.area === 'yard') : cureSpots)(+(cfg.cures ?? md.cures ?? 20)) : null;
   up['treasures'] = mode === 'treasure' ? treasureSpots(cfg.area || 'all', 24, 6) : null;
+  up['zone'] = null;
   up['stall'] = null; up['key'] = null; JKEY.data = null; HOST.keyT = 0; HOST.tresWaveT = now;
-  HOST.ev = []; HOST.dropped = {}; HOST.endFor = 0; BOARD.hostT = 0; root.child('ev').remove().catch(() => { }); if (BOARD.on) { BOARD.hid = BOARD.hid || Math.random().toString(36).slice(2, 10); up['host'] = { id: BOARD.hid, t: snow() }; } HOST.roster = ids; HOST.first = hunters.slice(); HOST.startT = now; HOST.roles0 = Object.fromEntries(ids.map(k => [k, hunters.includes(k) ? md.H : md.R])); trkStart(ids); root.update(up);
-  BOARD.feedKind = 'game'; $('#gFeed').innerHTML = ''; feedLine(mode === 'treasure' ? `▶ 🎁 보물찾기 시작 — 참가 ${ids.length}명 (일반 1점 · 황금 3점)` : `▶ ${md.n} 시작 — ${ROLE[md.H].e} ${ROLE[md.H].n} ${hunters.length} · ${ROLE[md.R].e} ${ROLE[md.R].n} ${runners.length}`);
+  HOST.ev = []; HOST.dropped = {}; HOST.endFor = 0; BOARD.hostT = 0; root.child('ev').remove().catch(() => { }); if (BOARD.on) { BOARD.hid = BOARD.hid || Math.random().toString(36).slice(2, 10); up['host'] = { id: BOARD.hid, t: snow() }; } HOST.roster = ids; HOST.first = hunters.slice(); HOST.startT = now; HOST.roles0 = HOST.ztm ? { ...HOST.ztm } : Object.fromEntries(ids.map(k => [k, hunters.includes(k) ? md.H : md.R])); trkStart(ids); root.update(up);
+  BOARD.feedKind = 'game'; $('#gFeed').innerHTML = ''; feedLine(mode === 'zone' ? `▶ 🚩 학교 점령전 시작 — ` + zTeamsOf({ cfg }).map(t => `${ROLE[t].e} ${Object.values(HOST.ztm || {}).filter(v => v === t).length}명`).join(' · ') : mode === 'treasure' ? `▶ 🎁 보물찾기 시작 — 참가 ${ids.length}명 (일반 1점 · 황금 3점)` : `▶ ${md.n} 시작 — ${ROLE[md.H].e} ${ROLE[md.H].n} ${hunters.length} · ${ROLE[md.R].e} ${ROLE[md.R].n} ${runners.length}`);
 }
 function hostTick(root) {
   const m = BOARD.meta || {}; if (!m.game) return; const now = snow();
@@ -4811,6 +4847,9 @@ function hostTick(root) {
     root.child('meta/result').transaction(cur => cur && cur.endT === ek ? null : undefined).then(r => { if (!r || !r.committed) return; if (DEMOHOST.on) demoLobby(); else { BOARD.mode = 'free'; BOARD.pk = ''; hostLobby(root); } }).catch(e => console.warn('자유놀기로 바꾸기 실패', e)); return; }
   if (m.phase === 'count' && now >= m.game.t0) { root.child('meta/phase').set('play'); return; }
   if (m.phase === 'end' && m.result && HOST.logFor !== m.game.startT) hostLog(root, m.game, m.result);
+  if (m.phase === 'play' && m.game.mode === 'zone' && !m.game.endT) { const g = m.game; HOST.playFor = g.startT; /* v2.9 점령전: 0.25초마다 */
+    if (now >= g.t0 + (g.cfg.time || 5) * 60000) { const v = zoneJudge(zoneFinal(g), zTeamsOf(g)); hostEnd(root, v.w, v.why); return; }
+    zoneHost(root, g, now); if (now - HOST.lastCheck >= 500) { HOST.lastCheck = now; hostReturn(root, BOARD.players, g); } return; }
   if (m.phase === 'play' && m.game.endT) { if (now - m.game.endT > 3000) { const v = judgeOf(BOARD.players, m.game, now); hostEnd(root, v ? v.w : 'draw', v ? v.why : '게임을 마쳤어요', m.game.endT); } return; }
   if (m.phase !== 'play' || now - HOST.lastCheck < 500) return; HOST.lastCheck = now; HOST.playFor = m.game.startT;
   const ps = BOARD.players, g = m.game, mode = g.mode, over = now >= g.t0 + (g.cfg.time || 5) * 60000, nm = k => (ps[k] || {}).name || '?';
@@ -4881,12 +4920,12 @@ function smellUI() { const lv = smellLv(), b = $('#bAct'), el = $('#smell'); if 
 function hostLock(root) { // 선생님 화면(전자칠판·노트북 등)이 여러 개 열려 있으면 한 화면만 판정·기록 (8초 넘게 소식이 없으면 다른 화면이 넘겨받음)
   const h = BOARD.hostNode, now = snow(); /* 서버 시각 기준 — 기기마다 시계가 달라도 */ BOARD.hid = BOARD.hid || Math.random().toString(36).slice(2, 10);
   const mine = !h || h.id === BOARD.hid || now - (h.t || 0) > 8000; if (mine && now - (BOARD.hostT || 0) > 2000) { BOARD.hostT = now; root.child('host').set({ id: BOARD.hid, t: now, h: document.hidden ? 1 : 0, rc: NETOFF.n, pf: NETOFF.pf || 0 }); } return mine; } /* v2.6d: h 숨은 탭, rc 다시 연결한 횟수 */ /* host는 meta 밖에 둠 — 학생들에게는 안 보냄 */
-function hostAdopt(root, g) { const md = MODE[g.mode] || {}; HOST.startT = g.startT; HOST.roster = g.roster || []; HOST.first = g.first || []; HOST.dropped = HOST.dropped || {}; HOST.roles0 = Object.fromEntries(HOST.roster.map(k => [k, HOST.first.includes(k) ? md.H : md.R]));
+function hostAdopt(root, g) { const md = MODE[g.mode] || {}; HOST.startT = g.startT; HOST.roster = g.roster || []; HOST.first = g.first || []; HOST.dropped = HOST.dropped || {}; HOST.roles0 = g.mode === 'zone' && g.tm ? { ...g.tm } : Object.fromEntries(HOST.roster.map(k => [k, HOST.first.includes(k) ? md.H : md.R]));
   HOST.ev = []; trkStart(HOST.roster); root.child('ev').orderByChild('t').startAt(g.startT).once('value').then(s => { const have = new Set(HOST.ev.map(e => e.t + e.k + e.to)); for (const e of Object.values(s.val() || {})) if (e && e.t >= g.startT && !have.has(e.t + e.k + e.to)) HOST.ev.push(e); HOST.ev.sort((a, b) => a.t - b.t); }).catch(() => { }); }
 function hostReturn(root, ps, g) { // 이번 판 명단에 있던 학생이 역할 없이(신호 끊겨 빠짐) 돌아오면 다시 넣음
   if (Date.now() - (HOST.retT || 0) < 2000) return; HOST.retT = Date.now(); const md = MODE[g.mode], seen = BOARD.seen || {}, up = {}, t = snow();
   for (const k of HOST.roster || []) { const p = ps[k]; if (!p || p.role || p.online === false || Date.now() - (seen[k] || 0) > 4000) continue;
-    up[`players/${k}/role`] = g.mode === 'zombie' && (HOST.dropped || {})[k] ? 'zom' : md.R; up[`players/${k}/freeT`] = t; up[`players/${k}/caughtT`] = null; }
+    up[`players/${k}/role`] = g.mode === 'zone' ? ((g.tm || {})[k] || 'zA') : g.mode === 'zombie' && (HOST.dropped || {})[k] ? 'zom' : md.R; up[`players/${k}/freeT`] = t; up[`players/${k}/caughtT`] = null; }
   if (Object.keys(up).length) root.update(up); }
 function hostIdle(root, ps, g, now) { if (g.mode === 'cops' && Object.keys(ps).some(k => ps[k].role === 'cop')) return; /* 경찰과 도둑: 경찰이 한 명도 없을 때만 */ // 쫓는 사람이 모두 15초 넘게 신호가 없으면(휴대폰 화면 꺼짐·창 내림·나감) 가까운 도망자에게 역할을 넘김
   if (now - g.t0 < 15000 || Date.now() - (HOST.idleT || 0) < 2000) return; HOST.idleT = Date.now();
@@ -4908,13 +4947,14 @@ function hostPass(root, k0) { /* v2.6f: 선생님 화면 카드 '🔁 역할 넘
 function hostEnd(root, winner, reason, heal) {
   const m = BOARD.meta, g = m && m.game, ps = BOARD.players, mode = g && g.mode; if (!g || m.phase === 'end' || m.phase === 'lobby') return; if (!heal && HOST.endFor === g.startT && Date.now() - (HOST.endAt || 0) < 4000) return; HOST.endFor = g.startT; HOST.endAt = Date.now();
   const now = typeof heal === 'number' ? heal : g.endT || snow();
+  if (mode === 'zone' && winner === 'draw' && heal === true) { const v = zoneJudge(zoneFinal(g), zTeamsOf(g)); winner = v.w; reason = '선생님이 끝냈어요 — ' + v.why; }
   const catches = {}, caught = {}, rescues = {}, gims = {};
   for (const e of HOST.ev) {
     if (e.k === 'tag' || e.k === 'bite' || e.k === 'arrest') { catches[e.f] = (catches[e.f] || 0) + 1; caught[e.to] = (caught[e.to] || 0) + 1; }
     if (e.k === 'rescue' || e.k === 'cure') rescues[e.f] = (rescues[e.f] || 0) + 1;
     if (e.k === 'gimmick' && e.f) gims[e.f] = (gims[e.f] || 0) + 1;
   }
-  const survOf = (k, p) => mode === 'treasure' ? (p.score || 0) > 0 : mode === 'tag' ? p.role === 'run' && !caught[k] && !HOST.first.includes(k) : mode === 'zombie' ? p.role === 'hum' : p.role === 'rob' && !p.jail;
+  const survOf = (k, p) => mode === 'zone' ? false : mode === 'treasure' ? (p.score || 0) > 0 : mode === 'tag' ? p.role === 'run' && !caught[k] && !HOST.first.includes(k) : mode === 'zombie' ? p.role === 'hum' : p.role === 'rob' && !p.jail;
   const itN = {}; if (mode === 'tag') { for (const k of HOST.first) itN[k] = 1; for (const e of HOST.ev) if (e.k === 'tag' || e.k === 'pass') itN[e.to] = (itN[e.to] || 0) + 1; }
   const helps = {}; for (const e of HOST.ev) if (e.k === 'arrest' && e.help > 0) helps[e.f] = (helps[e.f] || 0) + 1;
   const players = Object.keys(ps).filter(k => ps[k].role || itN[k]).map(k => ({
@@ -4922,10 +4962,10 @@ function hostEnd(root, winner, reason, heal) {
     distM: Math.round(((TRK.p || {})[k] || {}).dist || 0), gim: Math.max(gims[k] || 0, ps[k].gim || 0),
     score: ps[k].score || 0, gold: ps[k].gold || 0,
     pid: k, name: ps[k].name || '?', n: ps[k].n || 0, role: ps[k].role || null, jail: !!ps[k].jail, catches: catches[k] || 0, caught: caught[k] || 0, rescues: rescues[k] || 0, surv: !!survOf(k, ps[k]), caughtT: ps[k].caughtT || null, bot: !!ps[k].bot
-  })).sort((a, b) => mode === 'treasure' ? (b.score - a.score || b.gold - a.gold || a.n - b.n) : a.n - b.n);
-  const survL = mode === 'treasure' ? '보물을 찾은 탐험가' : mode === 'tag' ? '한 번도 술래가 안 된 친구' : mode === 'zombie' ? '끝까지 살아남은 생존자' : '끝까지 자유로운 도둑';
+  })).sort((a, b) => mode === 'treasure' || mode === 'zone' ? (b.score - a.score || b.gold - a.gold || a.n - b.n) : a.n - b.n);
+  const survL = mode === 'zone' ? '점령한 친구' : mode === 'treasure' ? '보물을 찾은 탐험가' : mode === 'tag' ? '한 번도 술래가 안 된 친구' : mode === 'zombie' ? '끝까지 살아남은 생존자' : '끝까지 자유로운 도둑';
   const awards = buildAwards(mode, players);
-  const result = { winner, reason, survL, endT: now, players, awards };
+  const result = { winner, reason, survL, endT: now, players, awards, zs: mode === 'zone' ? zoneFinal(g) : null };
   const clean = JSON.parse(JSON.stringify(result));
   const fin = endT => { const M = BOARD.meta || {}; if (M.phase === 'end' || !M.game || M.game.startT !== g.startT) return;
     root.update({ 'meta/phase': 'end', 'meta/result': { ...clean, endT } }).then(() => hostLog(root, g, { ...clean, endT })).catch(e => { HOST.endFor = 0; feedLine('⚠ 판을 끝내지 못했어요 — 다시 해 볼게요'); console.warn('판 끝내기 실패', e); }); };
@@ -4943,25 +4983,26 @@ function hostLog(root, g, res) { /* v2.6d: 끝난 판 기록 — 누가 끝냈�
   if (!vt && bot) DB.ref('tag/botlogs').orderByKey().once('value').then(s => { const ks = []; s.forEach(c => { ks.push(c.key); }); for (const k of ks.slice(0, Math.max(0, ks.length - 30))) DB.ref('tag/botlogs/' + k).remove().catch(() => { }); }).catch(() => { }); /* v2.6p: 연습판 기록은 최근 30개만 */ }
 function judgeOf(ps, g, now) {
   if (!g || !ps) return null; const mode = g.mode, over = now >= g.t0 + ((g.cfg || {}).time || 5) * 60000, nm = k => (ps[k] || {}).name || '?', K = Object.keys(ps);
+  if (mode === 'zone') return over ? zoneJudge(zoneFinal(g), zTeamsOf(g)) : null;
   if (mode === 'treasure') { if (!over) return null; const top = K.filter(k => ps[k].role === 'tr').map(k => ({ name: nm(k), score: ps[k].score || 0, gold: ps[k].gold || 0 })).sort((a, b) => b.score - a.score || b.gold - a.gold)[0]; return { w: 'tr', why: top && top.score > 0 ? `👑 1위: ${top.name} (${top.score}점 · 황금 ${top.gold}개)` : '시간 종료' }; }
   if (mode === 'tag') return over ? { w: 'none', why: `마지막 술래: ${K.filter(k => ps[k].role === 'it').map(nm).join(', ') || '없음'}` } : null;
   const left = K.filter(k => mode === 'zombie' ? ps[k].role === 'hum' : ps[k].role === 'rob' && !ps[k].jail).length;
   if (mode === 'zombie') return !left ? { w: 'zom', why: '모두 좀비가 됐어요' } : over ? { w: 'hum', why: `시간 종료 — 생존자 ${left}명이 끝까지 살아남았어요` } : null;
   if (mode === 'cops') return !left ? { w: 'cop', why: '도둑을 모두 가뒀어요' } : over ? { w: 'rob', why: `시간 종료 — 자유로운 도둑 ${left}명이 남았어요` } : null; return null; }
-function hostLobby(root) { const up = { 'meta/phase': 'lobby', 'meta/game': null, 'meta/result': null, 'meta/sel': BOARD.mode || 'free', items: null, key: null, treasures: null }; TRK.on = false; for (const k in BOARD.players) { up[`players/${k}/boss`] = null; up[`players/${k}/cure`] = null; up[`players/${k}/key`] = null; up[`players/${k}/passT`] = null; up[`players/${k}/role`] = null; up[`players/${k}/jail`] = null; up[`players/${k}/spot`] = null; up[`players/${k}/caughtT`] = null; up[`players/${k}/freeT`] = null; up[`players/${k}/score`] = null; up[`players/${k}/gold`] = null; up[`players/${k}/gim`] = null; } root.update(up); }
+function hostLobby(root) { const up = { 'meta/phase': 'lobby', 'meta/game': null, 'meta/result': null, 'meta/sel': BOARD.mode || 'free', items: null, key: null, treasures: null, zone: null }; TRK.on = false; for (const k in BOARD.players) { up[`players/${k}/boss`] = null; up[`players/${k}/cure`] = null; up[`players/${k}/key`] = null; up[`players/${k}/passT`] = null; up[`players/${k}/role`] = null; up[`players/${k}/jail`] = null; up[`players/${k}/spot`] = null; up[`players/${k}/caughtT`] = null; up[`players/${k}/freeT`] = null; up[`players/${k}/score`] = null; up[`players/${k}/gold`] = null; up[`players/${k}/gim`] = null; } root.update(up); }
 function feedLine(txt) { const ul = $('#gFeed'); if (!ul) return; const li = document.createElement('li'); li.textContent = txt; ul.prepend(li); while (ul.children.length > 12) ul.lastChild.remove(); }
 function hostFeed(e) {
   const nm = k => (BOARD.players[k] || {}).name || '?';
-  const txt = e.k === 'tag' ? `🔴 ${nm(e.f)} → ${nm(e.to)} 술래 교대` : e.k === 'bite' ? `🧟 ${nm(e.f)} → ${nm(e.to)} 좀비로` : e.k === 'cure' ? (e.f === e.to ? `💉 ${nm(e.f)} 스스로 치료` : `💉 ${nm(e.f)} → ${nm(e.to)} 치료`) : e.k === 'pick' ? `💉 ${nm(e.f)} 치료제 획득 (${locAt(e.at)})` : e.k === 'arrest' ? `👮 ${nm(e.f)} → ${nm(e.to)} 체포` : e.k === 'rescue' ? (e.key ? null : `🥷 ${nm(e.f)} → ${nm(e.to)} 구출`) : e.k === 'kpick' ? `🔑 ${nm(e.f)} 열쇠 주움 (${locAt(e.at)})` : e.k === 'treasure' ? (e.tier === 3 ? `✨ ${nm(e.f)} 황금 보물(+3점)! (${locAt(e.at)})` : `🎁 ${nm(e.f)} 보물 +1점 (${locAt(e.at)})`) : e.k === 'tresWave' ? '✨ 학교 곳곳에 새 보물이 나타났어요!' : e.k === 'gimmick' ? (e.g === 'para' ? `🪂 ${nm(e.f)} 낙하산 탈출!` : e.g === 'zip' ? `🚡 ${nm(e.f)} 5층 짚라인 탑승!` : null) : e.k === 'note' ? `${e.v === 'good' ? '⭐' : '⚠'} ${nm(e.to)} 선생님 메모 (기록에 남음)` : e.k === 'stuck' ? `⚠ ${nm(e.to)} ${e.why === 'elevator' ? '엘리베이터 통로에서 꺼냄' : '움직이려는데 제자리 — 갇혔나요?'} (${locAt(e.at)})` : e.k === 'unlock' ? `🔓 ${nm(e.f)} 열쇠로 감옥 문 열기 — ${e.n || 0}명 탈출` : e.k === 'key' ? (e.why === 'drop' ? `🔑 ${nm(e.f)} 체포 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : e.why === 'late' ? `🔑 ${nm(e.f)} 너무 오래 들고 있어서 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : `🔑 열쇠 등장 (${locAt(e.at)})`) : e.k === 'area' ? `🗺 선생님이 범위를 바꿈 → ${AREA[e.a] || e.a}` : e.k === 'cctv' ? (e.on ? '📹 선생님이 CCTV를 켬' : '📹 선생님이 CCTV를 끔') : e.k === 'pass' ? (e.f ? (e.by === 'teacher' ? `🔁 선생님이 ${nm(e.f)} → ${nm(e.to)}에게 역할 넘김` : `🔁 ${nm(e.f)} 신호 끊겨 빠짐 → ${nm(e.to)}에게 넘김`) : `🔁 쫓는 사람이 없어서 → ${nm(e.to)}에게`) : null;
+  const txt = e.k === 'zcap' || e.k === 'zdef' ? zoneFeedTxt(e) : e.k === 'tag' ? `🔴 ${nm(e.f)} → ${nm(e.to)} 술래 교대` : e.k === 'bite' ? `🧟 ${nm(e.f)} → ${nm(e.to)} 좀비로` : e.k === 'cure' ? (e.f === e.to ? `💉 ${nm(e.f)} 스스로 치료` : `💉 ${nm(e.f)} → ${nm(e.to)} 치료`) : e.k === 'pick' ? `💉 ${nm(e.f)} 치료제 획득 (${locAt(e.at)})` : e.k === 'arrest' ? `👮 ${nm(e.f)} → ${nm(e.to)} 체포` : e.k === 'rescue' ? (e.key ? null : `🥷 ${nm(e.f)} → ${nm(e.to)} 구출`) : e.k === 'kpick' ? `🔑 ${nm(e.f)} 열쇠 주움 (${locAt(e.at)})` : e.k === 'treasure' ? (e.tier === 3 ? `✨ ${nm(e.f)} 황금 보물(+3점)! (${locAt(e.at)})` : `🎁 ${nm(e.f)} 보물 +1점 (${locAt(e.at)})`) : e.k === 'tresWave' ? '✨ 학교 곳곳에 새 보물이 나타났어요!' : e.k === 'gimmick' ? (e.g === 'para' ? `🪂 ${nm(e.f)} 낙하산 탈출!` : e.g === 'zip' ? `🚡 ${nm(e.f)} 5층 짚라인 탑승!` : null) : e.k === 'note' ? `${e.v === 'good' ? '⭐' : '⚠'} ${nm(e.to)} 선생님 메모 (기록에 남음)` : e.k === 'stuck' ? `⚠ ${nm(e.to)} ${e.why === 'elevator' ? '엘리베이터 통로에서 꺼냄' : '움직이려는데 제자리 — 갇혔나요?'} (${locAt(e.at)})` : e.k === 'unlock' ? `🔓 ${nm(e.f)} 열쇠로 감옥 문 열기 — ${e.n || 0}명 탈출` : e.k === 'key' ? (e.why === 'drop' ? `🔑 ${nm(e.f)} 체포 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : e.why === 'late' ? `🔑 ${nm(e.f)} 너무 오래 들고 있어서 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : `🔑 열쇠 등장 (${locAt(e.at)})`) : e.k === 'area' ? `🗺 선생님이 범위를 바꿈 → ${AREA[e.a] || e.a}` : e.k === 'cctv' ? (e.on ? '📹 선생님이 CCTV를 켬' : '📹 선생님이 CCTV를 끔') : e.k === 'pass' ? (e.f ? (e.by === 'teacher' ? `🔁 선생님이 ${nm(e.f)} → ${nm(e.to)}에게 역할 넘김` : `🔁 ${nm(e.f)} 신호 끊겨 빠짐 → ${nm(e.to)}에게 넘김`) : `🔁 쫓는 사람이 없어서 → ${nm(e.to)}에게`) : null;
   if (typeof castFeed === 'function') castFeed(e, txt);
   if (!txt) return;
   if (BOARD.feedKind === 'game') feedLine(txt);
 }
 const boardPhase = () => { const m = BOARD.meta || {}; return !m.phase || m.phase === 'free' ? 'lobby' : m.phase; };
 function paintModes() {
-  const ph = boardPhase(), live = ph === 'count' || ph === 'play', md = BOARD.mode, M = MODE[md], isTr = md === 'treasure';
+  const ph = boardPhase(), live = ph === 'count' || ph === 'play', md = BOARD.mode, M = MODE[md], isTr = md === 'treasure' || md === 'zone';
   document.querySelectorAll('.bMode').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.m === md)); b.disabled = live && b.dataset.m !== md; });
-  $('#gCfg').hidden = md === 'free'; $('#gItWrap').hidden = !M || isTr; $('#gHideWrap').hidden = !M || isTr; $('#gPickWrap').hidden = !M || isTr; $('#gResWrap').hidden = md !== 'cops'; $('#gSpdWrap').hidden = !M || isTr; $('#gSpd2Wrap').hidden = md !== 'zombie'; areaPaint('#gArea', md); if ($('#gNightWrap')) $('#gNightWrap').hidden = !M;
+  $('#gCfg').hidden = md === 'free'; $('#gItWrap').hidden = !M || isTr; $('#gHideWrap').hidden = !M || isTr; $('#gPickWrap').hidden = !M || md === 'treasure'; $('#gTeamWrap').hidden = md !== 'zone'; $('#gResWrap').hidden = md !== 'cops'; $('#gSpdWrap').hidden = !M || isTr; $('#gSpd2Wrap').hidden = md !== 'zombie'; areaPaint('#gArea', md); if ($('#gNightWrap')) $('#gNightWrap').hidden = !M;
   if (M) { $('#gItL').textContent = M.itL; $('#gSpdL').textContent = M.spdL; if (BOARD.spdFor !== md) { BOARD.spdFor = md; if ($('#gNight')) $('#gNight').value = md === 'zombie' ? 'night' : 'day'; $('#gSpd').value = String(M.spd); $('#gMin').value = String(M.time); { const hs = $('#gHide'); if (hs) { hs.value = md === 'cops' ? '60' : '20'; $('#gHideL').textContent = md === 'cops' ? '도둑이 숨는 시간' : md === 'tag' ? '도망자가 달아나는 시간' : '출발 전 준비 시간'; } } if (M.spd2) $('#gSpd2').value = String(M.spd2); } $('#gIt').dataset.n = ''; }
   $('#gDesc').textContent = md === 'free' ? FREE.d : M.d;
 }
@@ -4969,13 +5010,15 @@ function boardGame() {
   const m = BOARD.meta || {}, ph = boardPhase();
   { const gate = false; if ($('#gGate').hidden === gate) { $('#gGate').hidden = !gate; BOARD.pk = ''; } if (gate) { $('#gLobby').hidden = true; $('#gPlay').hidden = $('#gEnd').hidden = true; setT($('#gGateN'), `${Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false).length}명 기다리는 중 · 시작을 누르면 모두 교정으로 들어가요`); return; } }
   const pk = ph + '|' + BOARD.mode; if (BOARD.pk !== pk) { BOARD.pk = pk; paintModes(); document.body.classList.toggle('pkDrag', ph === 'lobby' && pickHand()); }
+  { const zl = zoneBoardOn(), vb = $('#bMapBtn'), g = (BOARD.meta || {}).game || {}; if ($('#bTabs')) $('#bTabs').hidden = zl; if (vb) { vb.hidden = !(BOARD.locOn || zl); if (zl && BOARD.zAuto !== g.startT) { BOARD.zAuto = g.startT; if (BOARD.view !== 'map') vb.click(); } else if (!zl && !BOARD.locOn && BOARD.view === 'map') vb.click(); } } /* v2.9 점령 지도 */
   $('#gLobby').hidden = ph !== 'lobby'; $('#gPlay').hidden = !(ph === 'count' || ph === 'play'); $('#gEnd').hidden = ph !== 'end';
-  if (ph === 'lobby') { const n = Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false).length, sel = $('#gIt'), M = MODE[BOARD.mode], isTr = BOARD.mode === 'treasure';
+  if (ph === 'lobby') { const n = Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false).length, sel = $('#gIt'), M = MODE[BOARD.mode], isTr = BOARD.mode === 'treasure' || BOARD.mode === 'zone', isZ = BOARD.mode === 'zone';
     { const L = BOARD.lastRes, LM = L && MODE[L.mode]; $('#gLast').hidden = !LM; if (LM) { setT($('#gLastTx'), `지난 판 ${LM.e} ${LM.n} · ${L.txt}`); setT($('#gLastAgain'), `${LM.e} ${LM.n} 한 판 더 준비`); $('#gLastLog').hidden = !HOST.lastLog; } }
     if (M && !isTr && sel.dataset.n !== n + BOARD.mode) { const keep = (BOARD.itSel || {})[BOARD.mode] || 0; sel.dataset.n = n + BOARD.mode; sel.innerHTML = ''; for (let i = 1; i <= Math.max(1, Math.min(BOARD.mode === 'cops' ? 20 : 10, n - 1)); i++) { const o = document.createElement('option'); o.value = i; o.textContent = i; sel.appendChild(o); } sel.value = Math.min(keep || M.itN(n), Math.max(1, n - 1)); }
     if (M && !isTr) setT($('#gItHint'), n < 2 ? '' : `${n}명이면 추천 ${Math.min(M.itN(n), n - 1)}명` + (BOARD.mode === 'tag' ? ' · 술래가 많을수록 도망자가 어려워요' : BOARD.mode === 'cops' ? ' · 경찰이 많을수록 도둑이 어려워요' : ''));
-    const hand = !isTr && pickHand(); $('#gPickWrap').hidden = !M || isTr; $('#gPickRand').hidden = !hand; sel.disabled = hand; document.body.classList.toggle('pkDrag', hand);
-    if (M && hand) { const S = pickSet(), on = Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false), h = on.filter(k => S.has(k)).length; setT($('#gPickInfo'), `카드를 끌어 칸으로 옮겨요 · ${BOARD.mode === 'zombie' ? '👑 대장 좀비' : ROLE[M.H].e + ' ' + ROLE[M.H].n} ${h}명 · ${ROLE[M.R].e} ${ROLE[M.R].n} ${on.length - h}명`); } else setT($('#gPickInfo'), '');
+    const hand = (!isTr || isZ) && pickHand(); $('#gPickWrap').hidden = !M || (isTr && !isZ); $('#gPickRand').hidden = !hand; sel.disabled = hand; document.body.classList.toggle('pkDrag', hand);
+    if (isZ && hand) { const Z = BOARD.zTeam || {}, on = Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false), T = ZT.slice(0, +$('#gTeams').value === 3 ? 3 : 2); setT($('#gPickInfo'), '카드를 팀 칸으로 끌거나 팀 이름을 눌러 바꿔요 · ' + T.map(t => `${ROLE[t].e} ${on.filter(k => Z[k] === t).length}명`).join(' · ') + (on.some(k => !T.includes(Z[k])) ? ` · 미정 ${on.filter(k => !T.includes(Z[k])).length}명(적은 팀으로)` : '')); }
+    else if (M && hand) { const S = pickSet(), on = Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false), h = on.filter(k => S.has(k)).length; setT($('#gPickInfo'), `카드를 끌어 칸으로 옮겨요 · ${BOARD.mode === 'zombie' ? '👑 대장 좀비' : ROLE[M.H].e + ' ' + ROLE[M.H].n} ${h}명 · ${ROLE[M.R].e} ${ROLE[M.R].n} ${on.length - h}명`); } else setT($('#gPickInfo'), '');
     const minP = isTr ? 1 : 2;
     $('#gStart').disabled = n < minP; $('#gMsg').textContent = n < minP && BOARD.mode !== 'free' ? `${minP}명 이상 들어와야 시작할 수 있어요.` : ''; return; }
   if (ph === 'count' || ph === 'play') {
@@ -4985,22 +5028,25 @@ function boardGame() {
   }
   if (ph === 'end' && m.result) { const r = m.result, rk = r.endT; setT($('#gAuto'), typeof CAST !== 'undefined' && CAST.on ? '📺 중계 시상식 진행 중' : `⏳ ${Math.max(0, Math.ceil((rk + AUTOFREE - snow()) / 1000))}초 뒤 저절로 🎈 자유놀기로 바뀌어요 · 지금 '한 판 더'를 누르면 바로 다음 판`); BOARD.lastRes = { mode: (m.game || {}).mode, txt: winText(r) + (r.reason ? ' — ' + r.reason : '') }; if (BOARD.rk === rk) return; BOARD.rk = rk; $('#gWin').textContent = winText(r); $('#gWhy').textContent = r.reason || '';
     const gmode = (m.game || {}).mode;
-    if (gmode === 'treasure') { const top = (r.players || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0)).slice(0, 5); $('#gStats').textContent = top.length ? '상위권: ' + top.map((p, i) => `${i + 1}위 ${p.name} ${p.score}점`).join(' · ') : '기록 없음'; }
+    if (gmode === 'zone') { const top = (r.players || []).filter(p => p.score).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5); $('#gStats').textContent = top.length ? '점령왕: ' + top.map((p, i) => `${i + 1}위 ${ROLE[p.role] ? ROLE[p.role].e : ''}${p.name} ${p.score}곳`).join(' · ') : '기록 없음'; }
+    else if (gmode === 'treasure') { const top = (r.players || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0)).slice(0, 5); $('#gStats').textContent = top.length ? '상위권: ' + top.map((p, i) => `${i + 1}위 ${p.name} ${p.score}점`).join(' · ') : '기록 없음'; }
     else { const top = (r.players || []).filter(p => p.catches).sort((a, b) => b.catches - a.catches).slice(0, 3), surv = (r.players || []).filter(p => p.surv); $('#gStats').textContent = (top.length ? '많이 잡은 친구 ' + top.map(p => `${p.name} ${p.catches}`).join(' · ') : '잡은 친구 없음') + '  /  ' + `${r.survL || '끝까지 살아남은 친구'} ${surv.length}명`; }
     $('#gAgain').textContent = `${(MODE[gmode] || MODE.tag).e} 한 판 더`;
     const aw = awardsHtml(r, gmode); $('#gRank').hidden = !aw; $('#gRank').innerHTML = aw; }
 }
 function teacherGameSetup(root) {
   BOARD.mode = 'free'; BOARD.cfg = {}; BOARD.pk = ''; BOARD.rk = 0; BOARD.feedKind = ''; BOARD.metaSeen = false; BOARD.spdFor = '';
-  const readCfg = () => { BOARD.cfg = { time: cfgMin('#gMin'), countdown: +($('#gHide') || {}).value || 20, it: +$('#gIt').value || 1, spd: +$('#gSpd').value || 1, spd2: +$('#gSpd2').value || 1, cures: MODE.zombie.cures, rescue: $('#gRes').value || 'key', night: ($('#gNight') || {}).value === 'night', hand: pickHand(), area: areaEff(BOARD.mode) }; }; /* hand는 꼭 true/false — undefined면 실제 서버가 시작을 거부했음(v1.0까지) */
+  const readCfg = () => { BOARD.cfg = { time: cfgMin('#gMin'), countdown: +($('#gHide') || {}).value || 20, it: +$('#gIt').value || 1, spd: +$('#gSpd').value || 1, spd2: +$('#gSpd2').value || 1, cures: MODE.zombie.cures, rescue: $('#gRes').value || 'key', night: ($('#gNight') || {}).value === 'night', hand: pickHand(), area: areaEff(BOARD.mode), teams: +($('#gTeams') || {}).value === 3 ? 3 : 2 }; }; /* hand는 꼭 true/false — undefined면 실제 서버가 시작을 거부했음(v1.0까지) */
   document.querySelectorAll('.bMode').forEach(b => b.onclick = () => {
     const ph = boardPhase(); if (ph === 'count' || ph === 'play') return;
     BOARD.mode = b.dataset.m; BOARD.pk = '';
     if (ph === 'end') hostLobby(root); else root.child('meta/sel').set(BOARD.mode); // 학생 화면 위에 '곧 시작' 표시
   });
-  $('#gPick').onchange = () => { BOARD.tList = 0; BOARD.pk = ''; if (pickHand() && !pickSet().size) $('#gPickRand').click(); else if (!pickHand()) document.body.classList.remove('pkDrag'); }; /* v2.6d: 처음 고르면 추천 수만큼 무작위로 채워 두고 끌어서 바꿈 */
+  $('#gPick').onchange = () => { BOARD.tList = 0; BOARD.pk = ''; if (pickHand() && BOARD.mode === 'zone') { if (!Object.keys(BOARD.zTeam || {}).length) zPickFill(); document.body.classList.add('pkDrag'); } else if (pickHand() && !pickSet().size) $('#gPickRand').click(); else if (!pickHand()) document.body.classList.remove('pkDrag'); }; /* v2.6d: 처음 고르면 추천 수만큼 무작위로 채워 두고 끌어서 바꿈 */
   $('#gIt').onchange = () => { (BOARD.itSel = BOARD.itSel || {})[BOARD.mode] = +$('#gIt').value; };
-  $('#gPickRand').onclick = () => { const M = MODE[BOARD.mode]; if (!M) return; const ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false)), n = Math.min(+$('#gIt').value || 1, Math.max(1, ids.length - 1)); const S = pickSet(); S.clear(); ids.slice(0, n).forEach(k => S.add(k)); BOARD.tList = 0; };
+  $('#gTeams').onchange = () => { BOARD.pk = ''; BOARD.tList = 0; const T = ZT.slice(0, +$('#gTeams').value === 3 ? 3 : 2), Z = BOARD.zTeam || {}; if (pickHand() && Object.values(Z).some(t => !T.includes(t))) zPickFill(); };
+  { const zh = $('#gZHide'); zh.onclick = () => { const h = !((ZONE.data || {}).hide); root.child('zone/hide').set(h); feedLine(h ? '🙈 점수를 가렸어요 (지도 색은 보여요)' : '👀 점수를 다시 보여요'); }; setInterval(() => { const m = BOARD.meta || {}, on = !!(m.game && m.game.mode === 'zone' && (m.phase === 'count' || m.phase === 'play')); zh.hidden = !on; setT(zh, (ZONE.data || {}).hide ? '👀 점수 공개하기' : '🙈 점수 가리기'); }, 500); }
+  $('#gPickRand').onclick = () => { if (BOARD.mode === 'zone') { zPickFill(); return; } const M = MODE[BOARD.mode]; if (!M) return; const ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false)), n = Math.min(+$('#gIt').value || 1, Math.max(1, ids.length - 1)); const S = pickSet(); S.clear(); ids.slice(0, n).forEach(k => S.add(k)); BOARD.tList = 0; };
   $('#gOpen').onclick = () => { root.child('meta/started').set(true); feedLine('▶ 시작 — 학생들이 교정으로 들어가요'); };
   $('#gStart').onclick = () => { if (!MODE[BOARD.mode]) return; readCfg(); hostStart(root); };
   $('#gPlus').onclick = () => { const g = (BOARD.meta || {}).game; if (!g) return; const t = (g.cfg.time || 5) + 1; root.child('meta/game/cfg/time').set(t); feedLine(`⏱ 시간 +1분 (모두 ${t}분)`); };
@@ -5017,6 +5063,7 @@ function teacherGameSetup(root) {
   sub(root.child('items'), 'value', s => { BOARD.items = s.val() || null; });
   sub(root.child('key'), 'value', s => keyApply(s.val()));
   sub(root.child('treasures'), 'value', s => { if (typeof tresApply === 'function') tresApply(s.val()); });
+  sub(root.child('zone'), 'value', s => zoneApply(s.val())); /* v2.9 점령전 */
   $('#gLogBtn').onclick = () => downloadLog($('#gLogAnon').checked);
   sub(root.child('ev').orderByChild('t').startAt(Date.now() - 60000), 'child_added', s => { const e = s.val(); if (!e || e.t < HOST.startT) return; evPlace(e); HOST.ev.push(e); hostFeed(e); });
 }
@@ -5172,6 +5219,7 @@ function annc(a, b, col) { const el = $('#annc'); if (!el) return; $('#anncA').t
 function anncTick(dt) { if (ANNC.t <= 0) return; ANNC.t -= dt; if (ANNC.t <= 0) { $('#annc').hidden = true; document.body.classList.remove('annc'); } }
 function anncEvent(e) {
   if (!GAME.on || !e) return; const ps = NET.players, nm = k => k === NET.pid ? '나' : nameOf(k);
+  if (e.k === 'zcap' || e.k === 'zdef') { if (Date.now() - e.t < 8000) zoneEvent(e); return; }
   if (e.k === 'tresWave') { annc('✨ 새 보물이 나타났어요!', '학교 곳곳을 다시 찾아봐요', MODE.treasure.c); return; }
   if (e.k === 'treasure' && e.tier === 3) { annc(`✨ ${nm(e.f)} 황금 보물 획득! (+3점)`, e.at || '', '#f2c230'); return; }
   if (e.k === 'tag' || (e.k === 'pass' && GAME.mode === 'tag')) annc(`🔴 새 술래: ${nm(e.to)}`, e.k === 'pass' ? '신호가 끊긴 친구 대신이에요' : `${nm(e.f)} → ${nm(e.to)} · ${freezeMs() / 1000}초 뒤 출발`, ROLE.it.c);
@@ -5226,6 +5274,7 @@ async function joinRoom(code, name) {
   sub(root.child('items'), 'value', s => itemsApply(s.val()));
   sub(root.child('key'), 'value', s => keyApply(s.val())); /* v2.3 */
   sub(root.child('treasures'), 'value', s => { if (typeof tresApply === 'function') tresApply(s.val()); }); /* v2.8 보물찾기 */
+  sub(root.child('zone'), 'value', s => zoneApply(s.val())); /* v2.9 점령전 */
   sub(root.child('stall'), 'value', s => stallApply(s.val())); /* 화장실 칸 문 */
   sub(root.child('cmd'), 'value', s => { const c = s.val(); if (c && c.t > NET.joinT && c.t !== NET.cmdT) { NET.cmdT = c.t; if (c.k === 'gather') { respawn(c); toast('선생님이 모이라고 했어요', c.label || ''); } } });
   sub(root.child('meta'), 'value', s => { if (!s.exists()) { leaveToStart('방이 닫혔어요.'); return; } NET.meta = s.val(); applyMeta(NET.meta); });
@@ -5237,7 +5286,7 @@ async function joinRoom(code, name) {
 function leaveToStart(msg) {
   clearInterval(NET.curIv);
   if (NET.on && NET.posRef) NET.posRef.remove().catch(() => { }); /* 내 캐릭터가 운동장에 유령으로 남지 않게 */
-  unsubAll(); if (typeof stallApply === 'function') stallApply(null); if (typeof tresApply === 'function') tresApply(null); if ($('#trHud')) $('#trHud').hidden = true; if ($('#tensionFx')) $('#tensionFx').hidden = true; if ($('#heartDot')) $('#heartDot').hidden = true; NET.on = false; started = false; lastPk = null; P.role = myRole = null; P.jail = myJail = false; P.spd = P.stamK = 1; P.frozen = 0; P.hold = false; GAME.on = GAME.playing = false; GAME.phase = 'lobby'; $('#result').hidden = true; $('#ghud').hidden = true;
+  unsubAll(); if (typeof stallApply === 'function') stallApply(null); if (typeof tresApply === 'function') tresApply(null); zoneApply(null); if ($('#trHud')) $('#trHud').hidden = true; if ($('#tensionFx')) $('#tensionFx').hidden = true; if ($('#heartDot')) $('#heartDot').hidden = true; NET.on = false; started = false; lastPk = null; P.role = myRole = null; P.jail = myJail = false; P.spd = P.stamK = 1; P.frozen = 0; P.hold = false; GAME.on = GAME.playing = false; GAME.phase = 'lobby'; $('#result').hidden = true; $('#ghud').hidden = true;
   for (const k of [...RP.keys()]) rpRemove(k);
   try { (DEMO ? sessionStorage : localStorage).removeItem('tag_pid_' + NET.code); } catch (e) { }
   if (document.pointerLockElement) document.exitPointerLock();
@@ -5320,7 +5369,7 @@ function teacherOpen(code) { keepAlive(true);
   rosterDrag(); $('#bRoster').onclick = e => { if (Date.now() - (BOARD.dragT || 0) < 400) return; /* v2.6d: 끌어 놓은 뒤 눌림은 무시 */ const k = e.target.closest('.kick'), kn = e.target.closest('.kickN'), pk = e.target.closest('.pick'), c = e.target.closest('.pc'); if (!c) return; const pid = c.dataset.pid;
     if (e.target.closest('.passB')) { hostPass(root, pid); BOARD.selPid = ''; BOARD.tList = 0; return; } /* v2.6f */
     const nb = e.target.closest('.nG,.nW'); if (nb) { root.child('ev').push({ k: 'note', to: pid, v: nb.classList.contains('nG') ? 'good' : 'warn', t: snow() }); BOARD.selPid = ''; return; } /* v2.3b 선생님 메모 */
-    if (pk) { const S = pickSet(); S.has(pid) ? S.delete(pid) : S.add(pid); BOARD.tList = 0; return; }
+    if (pk) { if (BOARD.mode === 'zone') { zCycle(pid); return; } const S = pickSet(); S.has(pid) ? S.delete(pid) : S.add(pid); BOARD.tList = 0; return; }
     if (k || kn) { const p = BOARD.players[pid] || {}, up = { [`kicks/${pid}`]: { why: kn ? 'name' : 'out', t: Date.now() }, [`players/${pid}`]: null, [`pos/${pid}`]: null }; if (kn && p.name) up[`meta/ban/${banKey(p.name)}`] = true; root.update(up); for (const m of Object.keys(BOARD.picks || {})) BOARD.picks[m].delete(pid); BOARD.selPid = ''; return; } BOARD.selPid = BOARD.selPid === pid ? '' : pid; BOARD.selT = Date.now(); BOARD.tList = 0; }; // 카드를 누르면 '내보내기' 버튼이 4초 동안 나옴
   BOARD.view = 'roster'; const vb = $('#bMapBtn'); vb.onclick = () => { BOARD.view = BOARD.view === 'map' ? 'roster' : 'map'; $('#bMap').hidden = BOARD.view !== 'map'; $('#bRoster').hidden = BOARD.view === 'map'; vb.textContent = BOARD.view === 'map' ? '👥 명단 보기' : '🗺 지도 보기'; vb.setAttribute('aria-pressed', String(BOARD.view === 'map')); BOARD.tList = 0; }; $('#bMap').hidden = true; $('#bRoster').hidden = false; vb.textContent = '🗺 지도 보기';
   { BOARD.locOn = false; const lb = $('#bLocBtn'), paint = () => { lb.textContent = BOARD.locOn ? '📍 위치 보임' : '🙈 위치 가림'; lb.setAttribute('aria-pressed', String(BOARD.locOn)); vb.hidden = !BOARD.locOn; if (!BOARD.locOn && BOARD.view === 'map') vb.click(); for (const c of CARDS.values()) c.col = null; BOARD.tList = 0; }; lb.onclick = () => { BOARD.locOn = !BOARD.locOn; paint(); }; paint(); }
@@ -5342,6 +5391,7 @@ function boardDraw() {
   const host = $('#bMap'), W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
   if (BCV.width !== Math.round(W * DPR) || BCV.height !== Math.round(H * DPR)) { BCV.width = Math.round(W * DPR); BCV.height = Math.round(H * DPR); }
   bg.setTransform(DPR, 0, 0, DPR, 0, 0); bg.clearRect(0, 0, W, H);
+  if (zoneBoardOn()) { zoneBoardDraw(W, H); return; } /* v2.9 */
   const sw = (BB.x1 - BB.x0), sh = (BB.y1 - BB.y0), sc = Math.min(W / sw, H / sh), ox = (W - sw * sc) / 2, oy = (H - sh * sc) / 2;
   const T = (x, y) => [ox + (x - BB.x0) * sc, oy + (BB.y1 - y) * sc];
   bg.drawImage(BASE, (BB.x0 - BX0) * BS, (BY1 - BB.y1) * BS, sw * BS, sh * BS, ox, oy, sw * sc, sh * sc);
@@ -5393,12 +5443,12 @@ function pcEl(pid) {
 const setT = (e, t) => { t = String(t); if (e.textContent !== t) e.textContent = t; };
 function pcUpdate(c, k, gm) {
   const p = BOARD.players[k], d = BOARD.pos[k], on = p.online !== false, now = Date.now();
-  const M = MODE[BOARD.mode], hand = !gm && boardPhase() === 'lobby' && pickHand(), picked = hand && pickSet().has(k), pr = hand ? (picked ? M.H : M.R) : null; /* 직접 고르기: 미리 보기 역할 */
+  const M = MODE[BOARD.mode], hand = !gm && boardPhase() === 'lobby' && pickHand(), zh = hand && BOARD.mode === 'zone', zt = zh ? (BOARD.zTeam || {})[k] : null, picked = hand && !zh && pickSet().has(k), pr = zh ? (ROLE[zt] ? zt : null) : hand ? (picked ? M.H : M.R) : null; /* 직접 고르기: 미리 보기 역할 */
   const role = gm ? p.role : pr, boss = gm ? p.boss : pr === 'zom';
   const col = role ? (gm && p.jail ? JAILC : ROLE[role].c) : PCOL[(p.col || 0) % PCOL.length];
   const pk = col + (role ? '|' + role + (boss ? 'B' : '') : '') + '|' + (p.av || ''); if (c.col !== pk) { c.col = pk; c.el.style.setProperty('--pc', col); const u = portrait(col, role || '', !!boss, p.av || ''); c.img.hidden = !u; if (u) c.img.src = u; }
-  c.pick.hidden = !hand || (BOARD.selPid === k && now - (BOARD.selT || 0) < 4000); if (hand) { setT(c.pick, picked ? (BOARD.mode === 'zombie' ? '👑 대장 좀비' : `${ROLE[M.H].e} ${ROLE[M.H].n}`) : `${ROLE[M.R].e} ${ROLE[M.R].n}`); c.pick.classList.toggle('on', picked); c.pick.style.setProperty('--pk', ROLE[M.H].c); }
-  setT(c.no, p.n || ''); setT(c.nm, p.name || '…'); setT(c.rb, gm && p.role === 'tr' ? `${p.score || 0}점` : gm && p.role && ROLE[p.role] ? roleEmo(p) : '');
+  c.pick.hidden = !hand || (BOARD.selPid === k && now - (BOARD.selT || 0) < 4000); if (zh) { setT(c.pick, ROLE[zt] ? `${ROLE[zt].e} ${ROLE[zt].n}` : '❔ 팀 미정'); c.pick.classList.add('on'); c.pick.style.setProperty('--pk', ROLE[zt] ? ROLE[zt].c : '#6b7780'); } else if (hand) { setT(c.pick, picked ? (BOARD.mode === 'zombie' ? '👑 대장 좀비' : `${ROLE[M.H].e} ${ROLE[M.H].n}`) : `${ROLE[M.R].e} ${ROLE[M.R].n}`); c.pick.classList.toggle('on', picked); c.pick.style.setProperty('--pk', ROLE[M.H].c); }
+  setT(c.no, p.n || ''); setT(c.nm, p.name || '…'); setT(c.rb, gm && ZT.includes(p.role) ? `${ROLE[p.role].e} 🚩${p.score || 0}` : gm && p.role === 'tr' ? `${p.score || 0}점` : gm && p.role && ROLE[p.role] ? roleEmo(p) : '');
   setT(c.wh, (p.bot ? '봇 · ' : '') + (!on ? '나감' : p.away ? '화면 꺼짐' : gm && p.jail ? '감옥 (운동장 가운데)' : d ? (BOARD.locOn ? placeOf(d.x, d.y, d.z) : '교정 안') : (BOARD.meta || {}).started === false ? '대기실' : '들어오는 중'));
   const sel = BOARD.selPid === k && now - (BOARD.selT || 0) < 4000; if (BOARD.selPid === k && !sel) BOARD.selPid = '';
   c.el.classList.toggle('off', !on); c.el.classList.toggle('jail', !!(gm && p.jail)); c.el.classList.toggle('sel', sel); c.kick.hidden = c.kickN.hidden = !sel; c.passB.hidden = !(sel && gm && boardPhase() === 'play' && p.role && HUNT(p.role)); /* v2.6f */ c.notes.hidden = !(sel && gm); /* v2.3b 선생님 메모 */
@@ -5406,9 +5456,11 @@ function pcUpdate(c, k, gm) {
 }
 function rosterGroups() { // 자유놀기: 모두 한 칸 / 게임: 편별로 나눔
   const ph = boardPhase(), m = BOARD.meta || {}, ps = BOARD.players, ks = Object.keys(ps).sort((a, b) => (ps[a].bot ? 1 : 0) - (ps[b].bot ? 1 : 0) || (ps[a].n || 0) - (ps[b].n || 0)); /* v2.0: 학생 먼저, 봇은 뒤에 */
-  const mode = ph !== 'lobby' && m.game ? m.game.mode : null; if (!mode) { const M0 = MODE[BOARD.mode]; if (ph === 'lobby' && M0 && pickHand()) { const S = pickSet(); return [{ id: 'pkH', t: BOARD.mode === 'zombie' ? '👑 대장 좀비' : `${ROLE[M0.H].e} ${ROLE[M0.H].n}`, c: ROLE[M0.H].c, ids: ks.filter(k => S.has(k)) }, { id: 'pkR', t: `${ROLE[M0.R].e} ${ROLE[M0.R].n}`, c: ROLE[M0.R].c, ids: ks.filter(k => !S.has(k)) }]; } /* v2.6d: 끌어서 정하기 — 두 칸 */ return [{ id: 'all', ids: ks }]; }
+  const mode = ph !== 'lobby' && m.game ? m.game.mode : null; if (!mode) { const M0 = MODE[BOARD.mode]; if (ph === 'lobby' && BOARD.mode === 'zone' && pickHand()) { const Z = BOARD.zTeam || {}, T = ZT.slice(0, +(($('#gTeams') || {}).value) === 3 ? 3 : 2), g = T.map(t => ({ id: 'pkz' + t, t: `${ROLE[t].e} ${ROLE[t].n}`, c: ROLE[t].c, ids: ks.filter(k => Z[k] === t) })), un = ks.filter(k => !T.includes(Z[k])); if (un.length) g.push({ id: 'pkzX', t: '❔ 팀 미정', c: '#6b7780', ids: un }); return g; }
+    if (ph === 'lobby' && M0 && pickHand()) { const S = pickSet(); return [{ id: 'pkH', t: BOARD.mode === 'zombie' ? '👑 대장 좀비' : `${ROLE[M0.H].e} ${ROLE[M0.H].n}`, c: ROLE[M0.H].c, ids: ks.filter(k => S.has(k)) }, { id: 'pkR', t: `${ROLE[M0.R].e} ${ROLE[M0.R].n}`, c: ROLE[M0.R].c, ids: ks.filter(k => !S.has(k)) }]; } /* v2.6d: 끌어서 정하기 — 두 칸 */ return [{ id: 'all', ids: ks }]; }
   const by = f => ks.filter(k => f(ps[k]));
   const M = MODE[mode]; if (!M) return [{ id: 'all', ids: ks }];
+  if (mode === 'zone') { const sc = (ZONE.data || {}).sc || {}, hide = !!(ZONE.data || {}).hide && ph !== 'end', g = zTeamsOf(m.game).map(t => ({ id: t, t: `${ROLE[t].e} ${ROLE[t].n}${hide ? '' : ' · ' + Math.floor(sc[t] || 0) + '점'}`, c: ROLE[t].c, ids: by(p => p.role === t).sort((a, b) => (ps[b].score || 0) - (ps[a].score || 0)) })); const spec = by(p => !p.role); if (spec.length) g.push({ id: 'spec', t: '👀 관전', c: '#6b7780', ids: spec }); return g; }
   if (mode === 'treasure') {
     const trIds = by(p => p.role === 'tr').sort((a, b) => (ps[b].score || 0) - (ps[a].score || 0) || (ps[b].gold || 0) - (ps[a].gold || 0));
     const g = [{ id: 'tr', t: '🎁 보물찾기 순위', c: MODE.treasure.c, ids: trIds }];
@@ -5449,7 +5501,7 @@ function boardRoster() {
   if (BOARD.view !== 'map') BOARD.cw = rosterFit(box, groups); const cw = BOARD.cw || 140; box.style.setProperty('--cw', cw + 'px');
   box.style.gridTemplateColumns = groups.length > 1 ? groups.map(g => `minmax(${cw + 20}px, ${Math.max(1, g.ids.length)}fr)`).join(' ') : '';
   groups.forEach((g, i) => {
-    const s = box.children[i]; s.dataset.gid = g.id; s.classList.toggle('dropZ', g.id === 'pkH' || g.id === 'pkR'); if (g.t) { s.style.setProperty('--gc', g.c); setT(s.querySelector('h3 span'), g.t); setT(s.querySelector('h3 b'), g.ids.length); }
+    const s = box.children[i]; s.dataset.gid = g.id; s.classList.toggle('dropZ', g.id === 'pkH' || g.id === 'pkR' || (/^pkz/.test(g.id) && g.id !== 'pkzX')); if (g.t) { s.style.setProperty('--gc', g.c); setT(s.querySelector('h3 span'), g.t); setT(s.querySelector('h3 b'), g.ids.length); }
     const cards = s.querySelector('.cards'); g.ids.forEach((k, j) => { const c = pcEl(k); pcUpdate(c, k, gm); if (cards.children[j] !== c.el) cards.insertBefore(c.el, cards.children[j] || null); });
   });
 }
@@ -5463,7 +5515,7 @@ function rosterDrag() { /* v2.6d: 직접 고르기 — 카드를 끌어 역할 �
     D.ghost.style.transform = `translate(${e.clientX - D.ox}px, ${e.clientY - D.oy}px) rotate(-3deg) scale(1.06)`;
     const t = document.elementFromPoint(e.clientX, e.clientY), s0 = t && t.closest('#bRoster section.rg'), s = s0 && s0.classList.contains('dropZ') ? s0 : null; if (s !== D.over) { if (D.over) D.over.classList.remove('dropOn'); D.over = s; if (s) s.classList.add('dropOn'); }
     if (e.cancelable) e.preventDefault(); }, { passive: false });
-  window.addEventListener('pointerup', e => { if (!D.pid || e.pointerId !== D.id) return; if (D.on) { const s = D.over; if (s && pickHand()) { const S = pickSet(); if (s.dataset.gid === 'pkH') S.add(D.pid); else S.delete(D.pid); } BOARD.dragT = Date.now(); BOARD.tList = 0; } end(); });
+  window.addEventListener('pointerup', e => { if (!D.pid || e.pointerId !== D.id) return; if (D.on) { const s = D.over; if (s && pickHand()) { if (/^pkz/.test(s.dataset.gid)) (BOARD.zTeam = BOARD.zTeam || {})[D.pid] = s.dataset.gid.slice(3); else { const S = pickSet(); if (s.dataset.gid === 'pkH') S.add(D.pid); else S.delete(D.pid); } } BOARD.dragT = Date.now(); BOARD.tList = 0; } end(); });
   window.addEventListener('pointercancel', e => { if (e.pointerId === D.id) end(); }); }
 function boardFeed() { // 오른쪽 소식 칸: 자유놀기엔 들어온 친구, 게임 중엔 잡기·구출 소식
   const ph = boardPhase(), ul = $('#gFeed');
@@ -5680,7 +5732,7 @@ function botFollow(b, dt, v) { // 길을 따라 한 걸음. 끝까지 가면 tru
 function botLos(x0, y0, z0, x1, y1, z1) { const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0), k = Math.ceil(L / 0.5); for (let i = 1; i < k; i++) { const t = i / k; if (pointBlocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, 0.05)) return false; } return true; }
 function botSees(b, x, y, z, vis = BOTK.vis) { if (Math.abs(z - b.z) > 1.6) { const d = Math.hypot(x - b.x, y - b.y); return d < 26 && !indoor(x, y, z + 0.05) && !indoor(b.x, b.y, b.z + 0.05) && botLos(b.x, b.y, b.z + 1.5, x, y, z + 1.0); } /* v2.1b: 옥상·창문 위아래도 보임 */ const d = Math.hypot(x - b.x, y - b.y); if (d < 3.5) return true; if (d > vis) return false; const zz = Math.max(b.z, z); return !segHit(b.x, b.y, x, y, zz + 1.15, zz + 1.45); }
 function areaRaw() { const m = (NET.on ? NET.meta : BOARD.meta) || {}; return AREA[m.area] ? m.area : 'all'; } /* v2.0 */
-function areaEff(mode) { const a = areaRaw(); return mode === 'cops' && a === 'in' ? 'all' : a; } /* 경찰과 도둑은 감옥이 밖이라 '건물 안만'은 학교 전체로 */
+function areaEff(mode) { const a = areaRaw(); return mode === 'zone' ? 'in' : mode === 'cops' && a === 'in' ? 'all' : a; } /* 경찰과 도둑은 감옥이 밖이라 '건물 안만'은 학교 전체로 */
 function areaNow() { return areaEff(GAME.on ? GAME.mode : 'free'); }
 function inArea(x, y, a, z = 0.5) { return a === 'in' ? indoor(x, y, z) : a === 'out' ? !indoor(x, y, z) : a === 'yard' ? inYard(x, y) : a === 'front' ? indoor(x, y, z) || (inYard(x, y) && z < 2.6) || FRONTX(x, y, z) : true; }
 function spotIn(a) { if (a === 'in' || (a === 'front' && Math.random() < 0.5)) return randInside(); const [X, Y] = randField(); return { X, Y, Z: 0, yaw: Math.random() * Math.PI * 2 }; }
@@ -5690,6 +5742,7 @@ function botBrain(b, me, dt) { // 0.4초마다: 무엇을 할지 (쫓기·찾기
   if (!GAME.on) {
     if (b.bangGoal && !b.path && !b.wantPath) { b.bangGoal = false; b.wait = 12 + Math.random() * 18; }
     if (!b.path && !b.wantPath && b.wait <= 0) { const bb = Math.random() < 0.08 ? bangPick(area) : -1, n = bb >= 0 ? bb : Math.random() < 0.8 ? heatPick('r', area) : hidePick(area); b.bangGoal = bb >= 0; botGo(b, n, area); b.wait = 2 + Math.random() * 8; b.run = false; } return; }
+  if (mode === 'zone' && ZT.includes(me.role)) { zoneBot(b, me, area); return; } /* v2.9 */
   if (mode === 'treasure' && me.role === 'tr') {
     const TD = typeof TRES !== 'undefined' ? TRES.data : null;
     if (TD && ((!b.path && !b.wantPath) || b.state !== 'tres')) {
@@ -5875,16 +5928,16 @@ function demoSync() { BOARD.code = NET.code; BOARD.root = DB.ref(ROOT + NET.code
   const pos = {}; for (const r of RP.values()) if (r.init) pos[r.pid] = { x: r.cur.x, y: r.cur.y, z: r.cur.z }; pos[NET.pid] = { x: P.x, y: P.y, z: P.z, i: inputLv() }; BOARD.pos = pos; const now = Date.now(); BOARD.seen = {}; for (const k in pos) BOARD.seen[k] = now; } // 연습판 진행 탭은 화면의 캐릭터 위치로
 function demoPaint() {
   document.querySelectorAll('#dgModes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === DEMOHOST.mode))); areaPaint('#dgArea', DEMOHOST.mode);
-  if (DEMOHOST.nightFor !== DEMOHOST.mode && $('#dgNight')) { DEMOHOST.nightFor = DEMOHOST.mode; $('#dgNight').value = DEMOHOST.mode === 'zombie' ? 'night' : 'day'; if ($('#dgMin') && MODE[DEMOHOST.mode]) $('#dgMin').value = String(MODE[DEMOHOST.mode].time); } if ($('#dgResWrap')) $('#dgResWrap').hidden = DEMOHOST.mode !== 'cops'; /* v2.8 */
+  if (DEMOHOST.nightFor !== DEMOHOST.mode && $('#dgNight')) { DEMOHOST.nightFor = DEMOHOST.mode; $('#dgNight').value = DEMOHOST.mode === 'zombie' ? 'night' : 'day'; if ($('#dgMin') && MODE[DEMOHOST.mode]) $('#dgMin').value = String(MODE[DEMOHOST.mode].time); } if ($('#dgResWrap')) $('#dgResWrap').hidden = DEMOHOST.mode !== 'cops'; /* v2.8 */ if ($('#dgTeamWrap')) $('#dgTeamWrap').hidden = DEMOHOST.mode !== 'zone';
   const live = GAME.on || GAME.phase === 'end';
   $('#dgDesc').textContent = live ? `지금 ${MODE[GAME.mode] ? MODE[GAME.mode].n : '게임'} 중이에요.` : MODE[DEMOHOST.mode].d;
-  $('#dgStart').hidden = live; $('#dgStop').hidden = !live; $('#dgPlus').hidden = !GAME.on; $('#dgModes').hidden = live; $('#dgOpt').hidden = live;
+  $('#dgStart').hidden = live; $('#dgStop').hidden = !live; $('#dgPlus').hidden = !GAME.on; $('#dgZHide').hidden = !(GAME.on && GAME.mode === 'zone'); setT($('#dgZHide'), (ZONE.data || {}).hide ? '👀 점수 공개하기' : '🙈 점수 가리기'); $('#dgModes').hidden = live; $('#dgOpt').hidden = live;
 }
 function openDemoG() { if (!NET.on) return; uiOpen = true; if (document.pointerLockElement) document.exitPointerLock(); for (const k in KEY) KEY[k] = false; demoPaint(); $('#demoG').hidden = false; }
 function closeDemoG() { $('#demoG').hidden = true; if ($('#menu').hidden && $('#elev').hidden && $('#result').hidden) uiOpen = false; }
 function demoStart() {
   demoSync(); const n = Object.keys(NET.players).filter(k => NET.players[k].online !== false).length;
-  const M = MODE[DEMOHOST.mode]; BOARD.mode = DEMOHOST.mode; BOARD.cfg = { time: cfgMin('#dgMin'), countdown: DEMOHOST.mode === 'treasure' ? 5 : 20, it: M.itN(n), spd: M.spd, spd2: M.spd2 ?? 1, cures: M.cures || 0, rescue: ($('#dgRes') || {}).value || 'key', night: ($('#dgNight') || {}).value === 'night', area: areaOf('#dgArea', DEMOHOST.mode) }; BOARD.root.child('meta/area').set(($('#dgArea') || {}).value || 'all');
+  const M = MODE[DEMOHOST.mode]; BOARD.mode = DEMOHOST.mode; BOARD.cfg = { time: cfgMin('#dgMin'), countdown: DEMOHOST.mode === 'treasure' || DEMOHOST.mode === 'zone' ? 5 : 20, teams: +($('#dgTeams') || {}).value === 3 ? 3 : 2, it: M.itN(n), spd: M.spd, spd2: M.spd2 ?? 1, cures: M.cures || 0, rescue: ($('#dgRes') || {}).value || 'key', night: ($('#dgNight') || {}).value === 'night', area: areaOf('#dgArea', DEMOHOST.mode) }; BOARD.root.child('meta/area').set(($('#dgArea') || {}).value || 'all');
   DEMOHOST.on = true; DEMOHOST.t = 0; hostStart(BOARD.root); closeDemoG();
 }
 function demoLobby() { demoSync(); BOARD.mode = 'free'; hostLobby(BOARD.root); DEMOHOST.on = false; }
@@ -5892,7 +5945,7 @@ function demoTick(dt) { if (!DEMOHOST.on || !NET.on) return; DEMOHOST.t -= dt; i
 if (DEMO) {
   $('#btnGame').hidden = false; $('#btnGame').onclick = openDemoG; $('#dgClose').onclick = closeDemoG;
   document.querySelectorAll('#dgModes button').forEach(b => b.onclick = () => { DEMOHOST.mode = b.dataset.m; demoPaint(); if (NET.on && !GAME.on && GAME.phase !== 'end') DB.ref(ROOT + NET.code + '/meta/sel').set(DEMOHOST.mode); });
-  $('#dgPlus').onclick = () => { demoSync(); const g = (BOARD.meta || {}).game; if (g) { BOARD.root.child('meta/game/cfg/time').set((g.cfg.time || 5) + 1); toast('시간 +1분', ''); } }; $('#dgStart').onclick = demoStart; $('#dgStop').onclick = () => { demoLobby(); closeDemoG(); };
+  $('#dgPlus').onclick = () => { demoSync(); const g = (BOARD.meta || {}).game; if (g) { BOARD.root.child('meta/game/cfg/time').set((g.cfg.time || 5) + 1); toast('시간 +1분', ''); } }; $('#dgStart').onclick = demoStart; $('#dgZHide').onclick = () => { demoSync(); BOARD.root.child('zone/hide').set(!((ZONE.data || {}).hide)); setTimeout(demoPaint, 300); }; $('#dgStop').onclick = () => { demoLobby(); closeDemoG(); };
   addEventListener('keydown', e => { if (e.code === 'KeyG' && NET.on && !BOARD.on && document.activeElement?.tagName !== 'INPUT') { $('#demoG').hidden ? openDemoG() : closeDemoG(); } });
 }
 
@@ -5935,7 +5988,7 @@ if (!DEMO) { const bt = $('#vtBtn'); if (bt) { bt.hidden = false; $('#vtN').hidd
 /* ── 좀비 게임 치료제 💉: 선생님(진행 탭)이 학교 건물 안 구석에 n개를 놓고(items/{id} {x,y,z,f,at,by}), 생존자가 가까이 가면 줍는다(1개까지).
    주운 생존자가 대장 아닌 좀비를 터치하면 그 좀비가 사람으로 돌아옴. 좀비에게 잡히면 갖고 있던 치료제는 사라짐 ── */
 const AREA = { all: '🏫 학교 전체', in: '🏢 건물 안만', out: '🌳 건물 밖만', yard: '⚽ 운동장 주변만', front: '🏠 학교 앞' }; /* v2.1c: 학교 앞 = 건물 안 + 운동장 주변 */
-function areaOf(sel, mode) { const v = ($(sel) || {}).value || 'all'; return mode === 'cops' && v === 'in' ? 'all' : AREA[v] ? v : 'all'; } // 경찰과 도둑: 감옥(운동장 가운데)이 밖이라 건물 안만은 없음
+function areaOf(sel, mode) { const v = ($(sel) || {}).value || 'all'; if (mode === 'zone') return 'in'; return mode === 'cops' && v === 'in' ? 'all' : AREA[v] ? v : 'all'; } // 경찰과 도둑: 감옥(운동장 가운데)이 밖이라 건물 안만은 없음
 function areaPaint(sel, mode) { const s = $(sel); if (!s) return; const o = s.querySelector('[value=in]'); if (o) { o.disabled = mode === 'cops'; o.textContent = mode === 'cops' ? '🏢 건물 안만 (감옥이 밖이라 안 됨)' : AREA.in; } if (mode === 'cops' && s.value === 'in') s.value = 'all'; }
 function randInside() { // 건물 안 아무 곳 (복도에서 걸어서 닿는 자리, 넓은 곳일수록 자주)
   const rs = ROOMS.filter(r => ['class', 'corr', 'hall', 'rest', 'room', 'big'].includes(r.kind) && r.f >= 1 && (r.a1 - r.a0) > 2.2 && (r.b1 - r.b0) > 2.2), tot = rs.reduce((s, r) => s + (r.a1 - r.a0) * (r.b1 - r.b0), 0);
@@ -6046,11 +6099,11 @@ function stuJudge(dt) { /* v2.6d: 학생 화면 판정 — 선생님 화면(뒤�
 function stuEnd(root, g, v, endT) { /* 결과: 내 화면이 본 기록(들어온 뒤 사건)으로 — 선생님 화면 결과보다 단순 */
   const ps = NET.players || {}, mode = g.mode, catches = {}, caught = {}, rescues = {}, itN = {}; for (const e of JUDGE.ev) { if (e.k === 'tag' || e.k === 'bite' || e.k === 'arrest') { catches[e.f] = (catches[e.f] || 0) + 1; caught[e.to] = (caught[e.to] || 0) + 1; } if (e.k === 'rescue' || e.k === 'cure') rescues[e.f] = (rescues[e.f] || 0) + 1; if (e.k === 'tag' || e.k === 'pass') itN[e.to] = (itN[e.to] || 0) + 1; }
   for (const k of g.first || []) itN[k] = (itN[k] || 0) + 1; const first = g.first || [];
-  const survOf = (k, p) => mode === 'treasure' ? (p.score || 0) > 0 : mode === 'tag' ? p.role === 'run' && !caught[k] && !first.includes(k) : mode === 'zombie' ? p.role === 'hum' : p.role === 'rob' && !p.jail;
-  const players = Object.keys(ps).filter(k => ps[k].role).map(k => ({ itS: 0, itN: itN[k] || 0, itMax: 0, distM: 0, gim: ps[k].gim || 0, score: ps[k].score || 0, gold: ps[k].gold || 0, pid: k, name: ps[k].name || '?', n: ps[k].n || 0, role: ps[k].role || null, jail: !!ps[k].jail, catches: catches[k] || 0, caught: caught[k] || 0, rescues: rescues[k] || 0, surv: !!survOf(k, ps[k]), caughtT: ps[k].caughtT || null, bot: !!ps[k].bot })).sort((a, b) => mode === 'treasure' ? (b.score - a.score || b.gold - a.gold || a.n - b.n) : a.n - b.n);
-  const survL = mode === 'treasure' ? '보물을 찾은 탐험가' : mode === 'tag' ? '한 번도 술래가 안 된 친구' : mode === 'zombie' ? '끝까지 살아남은 생존자' : '끝까지 자유로운 도둑', now = snow();
+  const survOf = (k, p) => mode === 'zone' ? false : mode === 'treasure' ? (p.score || 0) > 0 : mode === 'tag' ? p.role === 'run' && !caught[k] && !first.includes(k) : mode === 'zombie' ? p.role === 'hum' : p.role === 'rob' && !p.jail;
+  const players = Object.keys(ps).filter(k => ps[k].role).map(k => ({ itS: 0, itN: itN[k] || 0, itMax: 0, distM: 0, gim: ps[k].gim || 0, score: ps[k].score || 0, gold: ps[k].gold || 0, pid: k, name: ps[k].name || '?', n: ps[k].n || 0, role: ps[k].role || null, jail: !!ps[k].jail, catches: catches[k] || 0, caught: caught[k] || 0, rescues: rescues[k] || 0, surv: !!survOf(k, ps[k]), caughtT: ps[k].caughtT || null, bot: !!ps[k].bot })).sort((a, b) => mode === 'treasure' || mode === 'zone' ? (b.score - a.score || b.gold - a.gold || a.n - b.n) : a.n - b.n);
+  const survL = mode === 'zone' ? '점령한 친구' : mode === 'treasure' ? '보물을 찾은 탐험가' : mode === 'tag' ? '한 번도 술래가 안 된 친구' : mode === 'zombie' ? '끝까지 살아남은 생존자' : '끝까지 자유로운 도둑', now = snow();
   const awards = buildAwards(mode, players);
-  const res = JSON.parse(JSON.stringify({ winner: v.w, reason: v.why, survL, players, awards, by: 'stu' })), fin = t => { const M = NET.meta || {}; if (M.phase !== 'play' || !M.game || M.game.startT !== g.startT) return; root.update({ 'meta/phase': 'end', 'meta/result': { ...res, endT: t } }).catch(e => console.warn('판 끝내기(학생) 실패', e)); };
+  const res = JSON.parse(JSON.stringify({ winner: v.w, reason: v.why, survL, players, awards, by: 'stu', zs: mode === 'zone' ? zoneFinal(g) : null })), fin = t => { const M = NET.meta || {}; if (M.phase !== 'play' || !M.game || M.game.startT !== g.startT) return; root.update({ 'meta/phase': 'end', 'meta/result': { ...res, endT: t } }).catch(e => console.warn('판 끝내기(학생) 실패', e)); };
   if (endT) { fin(endT); return; }
   root.child('meta/game').transaction(cur => !cur || cur.startT !== g.startT || cur.endT ? undefined : { ...cur, endT: now }).then(r => { const w = r && r.snapshot && r.snapshot.val(); if (r && r.committed) fin(now); else if (w && w.startT === g.startT && w.endT) fin(w.endT); }).catch(e => console.warn('판 끝내기(학생) 실패', e)); }
 function stuKey(root, g, now, rk) { /* 열쇠: 든 도둑이 잡혔는데 그대로거나, 갇힌 도둑이 있는데 열쇠가 오래 안 나오면 (선생님 화면이 늦을 때) */
@@ -6158,7 +6211,7 @@ function nightFx() { // 처음 밤이 될 때 한 번만: 가로등 불빛(점 1
    남기지 않는 것: 로비의 터치·손 흔들기, 초당 7번 위치 원본, 달리기 속도·자세 같은 동작 값, 연결 확인 신호, 캐릭터 색, 선생님 메뉴 조작 ── */
 const TRK = { on: false, acc: 0, s5: 0, s30: 0, p: {}, samples: {}, timeline: [] };
 function trkStart(ids) { Object.assign(TRK, { on: true, acc: 0, s5: 0, s30: 0, p: {}, samples: {}, timeline: [], fine: {} }); for (const k of ids) TRK.p[k] = { dist: 0, inT: 0, itT: 0, itRun: 0, itMax: 0, jailT: 0, awayT: 0, offT: 0, stillT: 0, stillRun: 0, stillMax: 0, last: null }; }
-function evPlace(e) { if (e.k === 'key' || e.k === 'treasure' || e.k === 'tresWave') return; const pid = e.k === 'pick' || e.k === 'kpick' || e.k === 'unlock' || e.k === 'try' || e.k === 'gimmick' ? e.f : e.to, d = (BOARD.pos || {})[pid]; if (e.k === 'kpick' && e.at) return;
+function evPlace(e) { if (e.k === 'key' || e.k === 'treasure' || e.k === 'tresWave' || e.k === 'zcap' || e.k === 'zdef') return; const pid = e.k === 'pick' || e.k === 'kpick' || e.k === 'unlock' || e.k === 'try' || e.k === 'gimmick' ? e.f : e.to, d = (BOARD.pos || {})[pid]; if (e.k === 'kpick' && e.at) return;
   if (e.k === 'arrest' && d) { const ps = BOARD.players || {}; let h = 0; for (const k in ps) { const o = (BOARD.pos || {})[k]; if (k !== e.f && ps[k].role === 'cop' && o && Math.hypot(o.x - d.x, o.y - d.y) < 5 && Math.abs(o.z - d.z) < 2) h++; } e.help = h; } /* 둘이 함께 잡았나 */
   if (e.k === 'pick' && BOARD.items && BOARD.items[e.to]) { e.at = BOARD.items[e.to].at; return; } if (d) { e.at = placeOf(d.x, d.y, d.z); e.xy = [Math.round(d.x * 2) / 2, Math.round(d.y * 2) / 2, levelOf(d.z, d.x, d.y)]; } }
 function trkTick(dt) {
@@ -6185,19 +6238,19 @@ function buildLog(g, winner, reason, endT, anon = false) { // anon: 이름 대�
   const evs = HOST.ev.filter(e => e.k !== 'touch').sort((a, b) => a.t - b.t);
   const players = Object.keys(TRK.p).map(k => { const q = TRK.p[k], pl = ps[k] || {}, mine = evs.filter(e => e.f === k), on = evs.filter(e => e.to === k), firstC = on.find(e => ['tag', 'bite', 'arrest'].includes(e.k));
     const playS = Math.max(1, sec(endT));
-    return { name: nm(k), n: pl.n || 0, bot: !!pl.bot, role0: (HOST.roles0 || {})[k] || null, role1: pl.role || null, boss: !!pl.boss, jailAtEnd: !!pl.jail,
+    return { name: nm(k), n: pl.n || 0, bot: !!pl.bot, role0: (HOST.roles0 || {})[k] || null, role1: pl.role || null, boss: !!pl.boss, jailAtEnd: !!pl.jail, zcap: mode === 'zone' ? pl.score || 0 : undefined, zdef: mode === 'zone' ? pl.gold || 0 : undefined,
       catches: mine.filter(e => ['tag', 'bite', 'arrest'].includes(e.k)).length, caught: on.filter(e => ['tag', 'bite', 'arrest'].includes(e.k)).length,
       rescues: mine.filter(e => e.k === 'rescue').length, rescued: on.filter(e => e.k === 'rescue').length, picks: mine.filter(e => e.k === 'pick').length, keys: mode === 'cops' ? mine.filter(e => e.k === 'kpick').length : undefined, tries: mine.filter(e => e.k === 'try').length, triesWhy: mine.filter(e => e.k === 'try').reduce((o, e) => (o[e.why] = (o[e.why] || 0) + 1, o), {}), stuckN: on.filter(e => e.k === 'stuck').length, noteGood: on.filter(e => e.k === 'note' && e.v === 'good').length, noteWarn: on.filter(e => e.k === 'note' && e.v === 'warn').length, ctlPct: Math.round((q.ctlT || 0) / playS * 100), runPct: Math.round((q.runT || 0) / playS * 100), runBy: q.rn ? q.rn.map(([t, r]) => [Math.round(t), Math.round(r)]) : undefined, unlocks: mode === 'cops' ? mine.filter(e => e.k === 'unlock').length : undefined, cures: mine.filter(e => e.k === 'cure').length, cured: on.filter(e => e.k === 'cure').length,
       firstCaughtS: firstC ? sec(firstC.t) : null, itS: mode === 'tag' ? Math.round(q.itT) : undefined, itMaxS: mode === 'tag' ? Math.round(q.itMax) : undefined, itN: mode === 'tag' ? ((HOST.first || []).includes(k) ? 1 : 0) + on.filter(e => e.k === 'tag' || e.k === 'pass').length : undefined, jailS: mode === 'cops' ? Math.round(q.jailT) : undefined,
       insidePct: Math.round(q.inT / playS * 100), distM: Math.round(q.dist), stillS: Math.round(q.stillT || 0), stillMaxS: Math.round(q.stillMax || 0), awayS: Math.round(q.awayT || 0), offS: Math.round(q.offT || 0) }; }).sort((a, b) => a.n - b.n);
-  const events = evs.map(e => ({ s: sec(e.t), k: e.k, f: e.f ? nm(e.f) : null, to: ['pick', 'kpick', 'unlock', 'key'].includes(e.k) || !e.to ? null : nm(e.to), n: e.k === 'unlock' ? e.n || 0 : undefined, why: e.k === 'key' ? e.why || 'new' : e.k === 'try' || e.k === 'stuck' ? e.why : undefined, d: e.k === 'try' ? e.d : undefined, dz: e.k === 'try' ? e.dz : undefined, v: e.k === 'note' ? e.v : undefined, a: e.k === 'area' ? e.a : undefined, on: e.k === 'cctv' ? !!e.on : undefined, key: e.k === 'rescue' && e.key ? 1 : undefined, at: e.at || null, xy: e.xy || null, help: e.k === 'arrest' ? e.help || 0 : undefined }));
+  const events = evs.map(e => ({ s: sec(e.t), k: e.k, f: e.f ? nm(e.f) : null, to: ['pick', 'kpick', 'unlock', 'key'].includes(e.k) || !e.to ? null : nm(e.to), n: e.k === 'unlock' ? e.n || 0 : undefined, why: e.k === 'key' ? e.why || 'new' : e.k === 'try' || e.k === 'stuck' ? e.why : undefined, d: e.k === 'try' ? e.d : undefined, dz: e.k === 'try' ? e.dz : undefined, v: e.k === 'note' ? e.v : undefined, a: e.k === 'area' ? e.a : undefined, on: e.k === 'cctv' ? !!e.on : undefined, team: e.k === 'zcap' || e.k === 'zdef' ? e.team : undefined, from: e.k === 'zcap' || e.k === 'zdef' ? e.from || null : undefined, room: e.k === 'zcap' || e.k === 'zdef' ? e.rn : undefined, key: e.k === 'rescue' && e.key ? 1 : undefined, at: e.at || null, xy: e.xy || null, help: e.k === 'arrest' ? e.help || 0 : undefined }));
   const track = Object.keys(TRK.samples).map(k => ({ name: nm(k), pts: TRK.samples[k] })); // 이름에 . # $ / 가 있어도 저장되게 배열로
   const fine = Object.keys(TRK.fine || {}).map(k => ({ name: nm(k), pts: TRK.fine[k] })); /* v2.3b: 상대와 15 m 안일 때 1초 위치 [초, x, y, 높이] */
   if (anon) for (const k of Object.keys(ps).sort((a, b) => ((ps[b].name || '').length - (ps[a].name || '').length))) if (ps[k].name) reason = String(reason).split(ps[k].name).join(nm(k));
   const cnt = k => events.filter(e => e.k === k).length, dt = new Date(endT);
-  const summary = `${md.n || mode} ${Math.round(sec(endT) / 6) / 10}분 · ${players.length}명 · ${winner === 'none' ? '시간 끝' : winner === 'draw' ? '무승부' : winner === 'tr' ? '보물찾기 종료' : (ROLE[winner] || {}).n + ' 승리'} · ` + (mode === 'treasure' ? `보물 획득 ${cnt('treasure')}개` : mode === 'tag' ? `술래 교대 ${cnt('tag')}번` + (cnt('pass') ? ` · 신호 끊겨 넘김 ${cnt('pass')}번` : '') : mode === 'zombie' ? `좀비로 ${cnt('bite')}번 · 치료제 줍기 ${cnt('pick')} · 치료 ${cnt('cure')}` : `체포 ${cnt('arrest')} · 구출 ${cnt('rescue')}` + (cnt('unlock') ? ` · 열쇠로 문 열기 ${cnt('unlock')}번` : ''));
+  const summary = `${md.n || mode} ${Math.round(sec(endT) / 6) / 10}분 · ${players.length}명 · ${winner === 'none' ? '시간 끝' : winner === 'draw' ? '무승부' : winner === 'tr' ? '보물찾기 종료' : (ROLE[winner] || {}).n + ' 승리'} · ` + (mode === 'zone' ? `점령 ${cnt('zcap')}번 · 막아냄 ${cnt('zdef')}번` : mode === 'treasure' ? `보물 획득 ${cnt('treasure')}개` : mode === 'tag' ? `술래 교대 ${cnt('tag')}번` + (cnt('pass') ? ` · 신호 끊겨 넘김 ${cnt('pass')}번` : '') : mode === 'zombie' ? `좀비로 ${cnt('bite')}번 · 치료제 줍기 ${cnt('pick')} · 치료 ${cnt('cure')}` : `체포 ${cnt('arrest')} · 구출 ${cnt('rescue')}` + (cnt('unlock') ? ` · 열쇠로 문 열기 ${cnt('unlock')}번` : ''));
   return { v: RULES_V, mode, modeName: md.n, date: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`,
-    code: BOARD.code, cfg: g.cfg, playS: sec(endT), winner, reason, summary, players, events, timeline: TRK.timeline, track, fine,
+    code: BOARD.code, cfg: g.cfg, zs: mode === 'zone' ? zoneFinal(g) : undefined, playS: sec(endT), winner, reason, summary, players, events, timeline: TRK.timeline, track, fine,
     note: 'players: role0 처음 역할, role1 끝 역할, firstCaughtS 처음 잡힌 시각(초), itS 술래였던 시간(정지 시간 포함), itN 술래가 된 횟수(처음 술래 포함), itMaxS 한 번에 가장 오래 술래였던 시간, jailS 감옥에 있던 시간, insidePct 건물 안에 있던 비율, distM 움직인 거리, stillS 한자리에 가만히 있던 시간(감옥 제외), stillMaxS 한 번에 가장 오래 가만히, awayS 휴대폰 화면이 꺼져 있던(다른 앱·잠금) 시간, offS 접속이 끊겨 있던 시간. events.at 일어난 곳, events.k=cctv 선생님이 CCTV를 켬(on true)·끔, events.k=area 게임 중 선생님이 범위를 바꿈(a: all·in·out·yard·front, cfg.area는 시작할 때 범위), events.help 체포할 때 5 m 안에 있던 다른 경찰 수, events.k=pass 쫓는 사람 신호가 15초 끊겨 역할을 넘김. timeline 30초마다 역할별 인원(jail 감옥, inside 건물 안, off 접속 끊김). track.pts: [초, x, y, 층] 5초마다' };
 }
 async function downloadLog(anon = false) { // 기록 JSON 파일로 저장 (claude.ai 아티팩트 안에서는 downloads 기능으로, 그 밖에서는 보통 내려받기)
@@ -6278,6 +6331,200 @@ function tensionTick(dt) {
   if (TENS.col !== col) { TENS.col = col; fx.style.setProperty('--tc', col); }
   const o2 = op.toFixed(2); if (TENS.op !== o2) { TENS.op = o2; fx.style.opacity = o2; }
   const sc = (0.92 + 0.34 * beat).toFixed(2); if (TENS.sc !== sc) { TENS.sc = sc; hd.style.transform = `translateX(-50%) scale(${sc})`; }
+}
+
+/* ══════════ v2.9 🚩 학교 점령전 (팀전 · 건물 안 교실·특별실을 우리 팀 색으로) ══════════
+   빈 구역 5초 · 상대 구역 10초 머물면 우리 색 (강당·식생활관 2배) · 같은 팀 2명 ×1.5, 3명 이상 ×2
+   여러 팀이 섞이면 과반수인 팀만 칠함 · 아무도 없으면 진행 막대가 20초에 걸쳐 천천히 줄어듦
+   가진 구역마다 10초에 1점(특별실 1.5 · 도서실·식생활관 2 · 강당 3)이 1초 단위로 쌓임
+   서버: zone/own/{r방번호} 팀 · zone/prog/{r방번호} {t, p} · zone/sc/{팀} 점수 · zone/hide 점수 가림 (판정은 선생님 화면) */
+const ZT = ['zA', 'zB', 'zC'];
+const ZC = { T0: 5, T1: 10, DECAY: 20 };
+const ZONE = { list: null, byId: {}, ctr: null, data: null, im: null, ims: null, ver: 0, drawn: -1, hudT: 0, hudK: '', capK: '', lostT: 0, rpZ: new Map() };
+const zIs = r => !!r && (r.kind === 'class' || r.kind === 'room' || r.kind === 'big');
+const zPts = r => r.name === '강당' ? 3 : r.kind === 'big' || r.name === '도서실' ? 2 : /과학|미술|음악|정보실|시청각|무용|체력단련|가사실|영어교과실/.test(r.name) && !/준비/.test(r.name) ? 1.5 : 1;
+const zBig = r => r.kind === 'big' ? 2 : 1;
+const zName = r => `${r.f}층 ${labelOf(r.name)}`;
+const zTeamsOf = g => ZT.slice(0, +((g || {}).cfg || {}).teams === 3 ? 3 : 2);
+const zTeams = () => ZT.slice(0, +((GAME.cfg || {}).teams) === 3 ? 3 : 2);
+const zOn = () => GAME.mode === 'zone' && (GAME.on || GAME.phase === 'end');
+const zMult = n => n >= 3 ? 2 : n === 2 ? 1.5 : 1;
+function zList() { if (!ZONE.list) { ZONE.list = ROOMS.filter(zIs); for (const r of ZONE.list) ZONE.byId['r' + r.id] = r; } return ZONE.list; }
+function zoneAt(x, y, z) {
+  if (z > 2 && (isRoof(x, y, z) || z > FL(5) + 2.4)) return null;
+  const f = floorOf(z, x, y); if (f <= 0) return null;
+  const r = roomAt(x, y, f) || (f >= 2 ? roomAt(x, y, f - 1) : null);
+  return zIs(r) ? r : null;
+}
+function zCounts() { const own = (ZONE.data && ZONE.data.own) || {}, c = {}; for (const k in own) c[own[k]] = (c[own[k]] || 0) + 1; return c; }
+function zoneJudge(sc, teams) {
+  const L = teams.map(t => [t, +(sc || {})[t] || 0]).sort((a, b) => b[1] - a[1]);
+  const why = L.map(([t, v]) => `${ROLE[t].e} ${ROLE[t].n} ${Math.floor(v)}점`).join(' · ');
+  if (!L.length || L[0][1] - (L[1] ? L[1][1] : 0) < 0.5) return { w: 'draw', why };
+  return { w: L[0][0], why };
+}
+function zoneFinal(g) { const sc = ZH.for === (g || {}).startT && ZH.t ? ZH.sc : ((ZONE.data || {}).sc || {}), o = {}; for (const t of zTeamsOf(g)) o[t] = Math.round((sc[t] || 0) * 10) / 10; return o; }
+function zoneApply(v) { ZONE.data = v || null; ZONE.ver++; }
+function zCtr() { /* 봇이 갈 자리: 방마다 가운데에 가장 가까운 길 칸 (한 번만) */
+  if (ZONE.ctr || !NAV.ready) return ZONE.ctr; const L = zList(), best = {};
+  const cx = {}; for (const r of L) { const [x0, y0] = r.fr.to(r.a0, r.b0), [x1, y1] = r.fr.to(r.a1, r.b1); cx[r.id] = [(x0 + x1) / 2, (y0 + y1) / 2]; }
+  for (let n = 0; n < NAV.N; n++) { if (NAV.inB[n] !== 1) continue; const x = NX_(n), y = NY_(n), r = zoneAt(x, y, NAV.Z[n]); if (!r) continue; const c = cx[r.id], d = Math.hypot(x - c[0], y - c[1]); if (!best[r.id] || d < best[r.id].d) best[r.id] = { d, n, x, y, z: NAV.Z[n] }; }
+  ZONE.ctr = best; return best;
+}
+
+/* ── 선생님 화면(연습판은 진행 탭): 판정 ── */
+const ZH = { for: 0, own: {}, prog: {}, sc: {}, t: 0, wP: 0, pk: '', wS: 0, sk: '', capN: {}, defN: {} };
+function zoneHostReset(g) { const D = ZONE.data || {}; Object.assign(ZH, { for: g.startT, own: { ...(D.own || {}) }, prog: JSON.parse(JSON.stringify(D.prog || {})), sc: { ...(D.sc || {}) }, t: 0, wP: 0, pk: '', wS: 0, sk: '', capN: {}, defN: {} }); }
+function zoneHost(root, g, now) {
+  if (ZH.for !== g.startT || (ZH.t && now - ZH.t > 3000)) zoneHostReset(g); /* 새 판이거나 한동안 다른 화면이 맡았으면 서버 값에서 이어감 */
+  if (ZH.t && now - ZH.t < 240) return; const dt = ZH.t ? Math.min(1, (now - ZH.t) / 1000) : 0.25; ZH.t = now; zList();
+  const ps = BOARD.players || {}, pos = BOARD.pos || {}, seen = BOARD.seen || {}, T = zTeamsOf(g), C = {}, wall = Date.now();
+  for (const k in ps) { const p = ps[k]; if (!T.includes(p.role) || p.online === false || p.away) continue; const d = pos[k]; if (!d || wall - (seen[k] || 0) > 8000) continue; const r = zoneAt(d.x, d.y, d.z); if (!r) continue; const c = C[r.id] = C[r.id] || {}; (c[p.role] = c[p.role] || []).push(k); }
+  const up = {}, ev = [], ids = new Set(Object.keys(C).map(Number)); for (const key in ZH.prog) ids.add(+key.slice(1));
+  for (const id of ids) {
+    const r = ROOMS[id]; if (!zIs(r)) continue; const key = 'r' + id, c = C[id] || {}, own = ZH.own[key] || null, big = zBig(r); let N = 0, maj = null, pr = ZH.prog[key] || null;
+    for (const t in c) N += c[t].length; for (const t in c) if (c[t].length * 2 > N) maj = t; /* 과반수 */
+    if (maj && maj !== own) {
+      const sp = dt * zMult(c[maj].length) / ((own ? ZC.T1 : ZC.T0) * big);
+      if (pr && pr.t !== maj) { pr.p -= sp; if (pr.p <= 0) pr = { t: maj, p: 0, m: 0 }; } /* 다른 팀이 칠하다 만 것부터 지움 */
+      else {
+        pr = pr || { t: maj, p: 0, m: 0 }; pr.p += sp; pr.m = Math.max(pr.m || 0, pr.p);
+        if (pr.p >= 1) { pr = null; ZH.own[key] = maj; up['zone/own/' + key] = maj;
+          for (const k of c[maj]) { ZH.capN[k] = Math.max(ZH.capN[k] || 0, (ps[k] || {}).score || 0) + 1; up[`players/${k}/score`] = ZH.capN[k]; }
+          ev.push({ k: 'zcap', f: c[maj][0], team: maj, from: own, rid: key, rn: zName(r), n: c[maj].length, t: now }); }
+      }
+    } else if (maj && maj === own) { /* 우리 구역에서 상대 진행 막대를 지움 → 많이 차 있었으면 '막아냄' */
+      if (pr) { pr.p -= dt * zMult(c[maj].length) / (ZC.T1 * big); if (pr.p <= 0) { if ((pr.m || 0) >= 0.4) { for (const k of c[maj]) { ZH.defN[k] = Math.max(ZH.defN[k] || 0, (ps[k] || {}).gold || 0) + 1; up[`players/${k}/gold`] = ZH.defN[k]; } ev.push({ k: 'zdef', f: c[maj][0], team: maj, from: pr.t, rid: key, rn: zName(r), t: now }); } pr = null; } }
+    } else if (!N && pr) { pr.p -= dt / ZC.DECAY; if (pr.p <= 0) pr = null; } /* 아무도 없으면 천천히 줄어듦 · 섞여서 과반수가 없으면 멈춤 */
+    if (pr) ZH.prog[key] = pr; else delete ZH.prog[key];
+  }
+  for (const key in ZH.own) { const r = ZONE.byId[key]; if (r) ZH.sc[ZH.own[key]] = (ZH.sc[ZH.own[key]] || 0) + zPts(r) * dt / 10; }
+  if (now - ZH.wP >= 450) { const o = {}; for (const key in ZH.prog) o[key] = { t: ZH.prog[key].t, p: Math.round(ZH.prog[key].p * 100) / 100 }; const s = JSON.stringify(o); if (s !== ZH.pk) { ZH.pk = s; ZH.wP = now; up['zone/prog'] = Object.keys(o).length ? o : null; } }
+  if (now - ZH.wS >= 1000) { ZH.wS = now; const o = {}; for (const t of T) o[t] = Math.round((ZH.sc[t] || 0) * 10) / 10; const s = JSON.stringify(o); if (s !== ZH.sk) { ZH.sk = s; up['zone/sc'] = o; } }
+  if (Object.keys(up).length) root.update(up).catch(e => console.warn('점령 저장 실패', e));
+  for (const e of ev) root.child('ev').push(e);
+}
+function zoneAssign(ids, cfg, up, runners) { /* 팀 나누기: 직접 고른 팀 → 나머지는 인원이 적은 팀부터 (학생 먼저, 봇은 뒤에) */
+  const T = ZT.slice(0, +cfg.teams === 3 ? 3 : 2), ps = BOARD.players || {}, tm = {};
+  if (ids.length < T.length) { $('#gMsg').textContent = `${T.length}팀이면 ${T.length}명 이상 있어야 해요.`; return null; }
+  if (cfg.hand) { const Z = BOARD.zTeam || {}; for (const k of ids) if (T.includes(Z[k])) tm[k] = Z[k]; }
+  const size = t => ids.filter(k => tm[k] === t).length, rest = ids.filter(k => !tm[k]);
+  for (const k of [...shuffle(rest.filter(k => !(ps[k] || {}).bot)), ...shuffle(rest.filter(k => (ps[k] || {}).bot))]) tm[k] = T.slice().sort((a, b) => size(a) - size(b) || Math.random() - 0.5)[0];
+  if (T.some(t => !size(t))) { $('#gMsg').textContent = '팀마다 한 명 이상 있어야 해요.'; return null; }
+  ids.forEach(k => { up[`players/${k}/role`] = tm[k]; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; up[`players/${k}/spot`] = (ps[k] || {}).bot ? botInSpot() : randInside(); runners.push(k); });
+  return tm;
+}
+function zPickFill() { const ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false)), T = ZT.slice(0, +(($('#gTeams') || {}).value) === 3 ? 3 : 2), Z = BOARD.zTeam = {};
+  const hum = ids.filter(k => !BOARD.players[k].bot), bots = ids.filter(k => BOARD.players[k].bot); [...hum, ...bots].forEach((k, i) => { Z[k] = T[i % T.length]; }); BOARD.tList = 0; }
+function zCycle(pid) { const T = ZT.slice(0, +(($('#gTeams') || {}).value) === 3 ? 3 : 2), Z = BOARD.zTeam = BOARD.zTeam || {}, i = T.indexOf(Z[pid]); Z[pid] = T[(i + 1) % T.length]; BOARD.tList = 0; }
+function zoneFeedTxt(e) { const nm = k => (BOARD.players[k] || {}).name || '?', R = ROLE[e.team] || {};
+  if (e.k === 'zdef') return `🛡️ ${R.e} ${nm(e.f)} — ${e.rn} 지켜 냄`;
+  return `${R.e} ${R.n} → ${e.rn}${e.from ? ' (뺏음)' : ''} · ${nm(e.f)}${e.n > 1 ? ` 외 ${e.n - 1}명` : ''}`; }
+
+/* ── 학생 화면: 바닥·문 위 색, 위쪽 점수판, 지금 있는 방 진행 막대 ── */
+function zoneMeshInit() {
+  const L = zList(), geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const im = new THREE.InstancedMesh(geo, mat, L.length); im.frustumCulled = false; im.renderOrder = 8;
+  const Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), c = new THREE.Color('#ffffff');
+  ZONE.zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  ZONE.mats = L.map(r => { const [x0, y0] = r.fr.to(r.a0, r.b0), [x1, y1] = r.fr.to(r.a1, r.b1); q.setFromAxisAngle(Y, Math.atan2(r.fr.uy, r.fr.ux)); return new THREE.Matrix4().compose(W3((x0 + x1) / 2, (y0 + y1) / 2, FL(r.f) + 0.06), q, new THREE.Vector3(Math.max(0.5, r.a1 - r.a0 - 0.35), 1, Math.max(0.5, Math.abs(r.b1 - r.b0) - 0.35))); });
+  L.forEach((r, i) => { im.setMatrixAt(i, ZONE.zero); im.setColorAt(i, c); });
+  /* 복도 쪽 벽 위 띠: 복도에서 방 색이 바로 보이게 (빈 구역은 밝은 회색) */
+  const sg = new THREE.PlaneGeometry(1, 1), smat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  ZONE.sIdx = []; ZONE.smats = [];
+  L.forEach((r, i) => { const s = r.cor; if (s !== 'b0' && s !== 'b1' && s !== 'a0' && s !== 'a1') return; const bs = Math.sign(r.b1 - r.b0) || 1;
+    let a, b, n, len; if (s === 'b0' || s === 'b1') { const out = s === 'b1' ? bs : -bs; a = (r.a0 + r.a1) / 2; b = r[s] + out * 0.17; n = [r.fr.vx * out, r.fr.vy * out]; len = r.a1 - r.a0; }
+    else { const out = s === 'a1' ? 1 : -1; a = r[s] + out * 0.17; b = (r.b0 + r.b1) / 2; n = [r.fr.ux * out, r.fr.uy * out]; len = Math.abs(r.b1 - r.b0); }
+    const [X, Yw] = r.fr.to(a, b); q.setFromAxisAngle(Y, Math.atan2(n[0], -n[1]));
+    ZONE.sIdx.push(i); ZONE.smats.push(new THREE.Matrix4().compose(W3(X, Yw, FL(r.f) + 2.62), q, new THREE.Vector3(Math.max(0.6, len * 0.92), 0.34, 1))); });
+  const ims = new THREE.InstancedMesh(sg, smat, Math.max(1, ZONE.sIdx.length)); ims.frustumCulled = false;
+  ZONE.smats.forEach((m, j) => { ims.setMatrixAt(j, m); ims.setColorAt(j, c); });
+  scene.add(im); scene.add(ims); ZONE.im = im; ZONE.ims = ims; ZONE.drawn = -1;
+}
+function zonePaint3D() {
+  const L = zList(), own = (ZONE.data && ZONE.data.own) || {}, c = new THREE.Color(), si = new Map(ZONE.sIdx.map((i, j) => [i, j]));
+  L.forEach((r, i) => { const t = own['r' + r.id]; ZONE.im.setMatrixAt(i, t ? ZONE.mats[i] : ZONE.zero); c.set(t ? ROLE[t].c : '#ffffff'); ZONE.im.setColorAt(i, c); const j = si.get(i); if (j !== undefined) { c.set(t ? ROLE[t].c : '#d6dbe0'); ZONE.ims.setColorAt(j, c); } });
+  ZONE.im.instanceMatrix.needsUpdate = true; if (ZONE.im.instanceColor) ZONE.im.instanceColor.needsUpdate = true; if (ZONE.ims.instanceColor) ZONE.ims.instanceColor.needsUpdate = true; ZONE.drawn = ZONE.ver;
+}
+function zLocal(rid) { /* 내 화면에서 본 이 방 인원 (진행 막대 말풍선용 · 서버 판정은 선생님 화면) */
+  const c = {}, me = NET.players[NET.pid] || {}; if (ZT.includes(me.role)) c[me.role] = 1;
+  for (const r of RP.values()) { if (!r.init) continue; const pl = NET.players[r.pid]; if (!pl || !ZT.includes(pl.role) || pl.away) continue; const z = zoneAt(r.cur.x, r.cur.y, r.cur.z); if (z && z.id === rid) c[pl.role] = (c[pl.role] || 0) + 1; }
+  return c;
+}
+function zoneHudPaint(dt) {
+  const el = $('#zHud'); if (!el) return; const cast = BOARD.on && typeof CAST !== 'undefined' && CAST.on, show = zOn() && (NET.on || cast);
+  if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('zoneOn', show); } if (!show) { ZONE.hudK = ''; return; }
+  ZONE.hudT -= dt; if (ZONE.hudT > 0) return; ZONE.hudT = 0.15;
+  const D = ZONE.data || {}, sc = D.sc || {}, T = zTeams(), me = NET.on ? (NET.players[NET.pid] || {}) : {}, hide = !!D.hide && GAME.phase !== 'end', cnt = zCounts();
+  const k1 = T.map(t => t + (hide ? '?' : Math.floor(sc[t] || 0)) + '/' + (cnt[t] || 0)).join(',') + '|' + me.role;
+  if (k1 !== ZONE.hudK) { ZONE.hudK = k1; $('#zBar').innerHTML = T.map(t => `<span class="zt${me.role === t ? ' me' : ''}" style="--zc:${ROLE[t].c}"><span>${ROLE[t].e} ${ROLE[t].n.replace(' 팀', '')}${me.role === t ? '<small> 우리</small>' : ''}</span><b>${hide ? '🙈' : Math.floor(sc[t] || 0)}</b><small>${cnt[t] || 0}곳</small></span>`).join('') + (hide ? '<span class="zHide">점수 비공개 — 끝나면 공개!</span>' : ''); }
+  const cw = $('#zCapW'); let key = '';
+  if (NET.on && GAME.playing && ZT.includes(me.role)) { const r = zoneAt(P.x, P.y, P.z);
+    if (r) { const k = 'r' + r.id, own = (D.own || {})[k] || null, pr = (D.prog || {})[k] || null, c = zLocal(r.id), my = me.role; let N = 0, maj = null; for (const t in c) N += c[t]; for (const t in c) if (c[t] * 2 > N) maj = t;
+      const ms = zMult(c[my] || 0), mx = ms > 1 ? ` ×${ms}` : '';
+      const st = maj === my ? (own === my ? (pr ? `🛡️ 지키는 중${mx}` : `✅ 우리 구역 · 10초마다 +${zPts(r)}점`) : pr && pr.t !== my ? `🧽 상대 색 지우는 중${mx}` : `🚩 칠하는 중${mx}`) : maj ? (own === my ? '⚠ 우리 구역을 뺏기는 중! 친구를 불러요' : '⚠ 상대 팀이 더 많아요') : '⚖ 인원이 같아요 — 과반수가 되어야 칠해요';
+      const bw = pr ? Math.round(pr.p * 100) : own ? 100 : 0, bc = pr ? ROLE[pr.t].c : own ? ROLE[own].c : '#888';
+      key = `${r.id}|${st}|${bw}|${bc}|${own}`;
+      if (key !== ZONE.capK) { setT($('#zCapN'), `${zName(r)} · ${zPts(r)}점`); const o = $('#zCapO'); setT(o, own ? `${ROLE[own].e} ${ROLE[own].n} 구역` : '빈 구역'); o.style.color = own ? ROLE[own].c : '#c9d1d9'; setT($('#zCapS'), st); const bi = $('#zCapI'); bi.style.width = bw + '%'; bi.style.background = bc; } } }
+  ZONE.capK = key; if (cw.hidden === !!key) cw.hidden = !key;
+}
+function zoneTick(dt) {
+  const cast = BOARD.on && typeof CAST !== 'undefined' && CAST.on, on = zOn() && (!BOARD.on || cast);
+  if (on && !ZONE.im) zoneMeshInit();
+  if (ZONE.im) { ZONE.im.visible = ZONE.ims.visible = on; if (on && ZONE.drawn !== ZONE.ver) zonePaint3D(); }
+  zoneHudPaint(dt);
+}
+function zoneEvent(e) { /* 큰 구역은 모두에게, 내가 칠한 곳·뺏긴 곳은 나에게만 */
+  zList(); const me = NET.players[NET.pid] || {}, my = me.role, r = ZONE.byId[e.rid], R = ROLE[e.team]; if (!r || !R) return;
+  if (e.k === 'zdef') { if (e.team === my) { const h = zoneAt(P.x, P.y, P.z); if (h && h.id === r.id) toast('🛡️ 막아냈어요!', `${zName(r)}을 지켰어요`); } return; }
+  if (zPts(r) >= 2) { annc(`${R.e} ${R.n} — ${labelOf(r.name)} 점령!`, `${zPts(r)}점짜리 큰 구역이에요`, R.c); return; }
+  const h = zoneAt(P.x, P.y, P.z);
+  if (e.team === my && h && h.id === r.id) { toast(`🚩 ${zName(r)} 점령!`, `10초마다 +${zPts(r)}점`); vib(30); return; }
+  if (e.from && e.from === my && Date.now() - ZONE.lostT > 6000) { ZONE.lostT = Date.now(); toast('⚠ 우리 구역을 뺏겼어요', `${zName(r)} → ${R.e} ${R.n}`); }
+}
+function zoneBot(b, me, area) { /* 봇: 우리 색이 아닌 가까운 방으로 가서 칠해질 때까지 머묾 */
+  const T = me.role, own = ((ZONE.data || {}).own) || {}, now = snow(), here = zoneAt(b.x, b.y, b.z), C = zCtr();
+  if (b.state === 'zcap') { if (here && here.id === b.zid && own['r' + b.zid] !== T && now - b.zT < 22000) { b.path = null; b.wantPath = false; b.run = false; return; } b.state = null; b.zid = null; }
+  if (b.state === 'zgo') {
+    if (here && here.id === b.zid) { if (own['r' + b.zid] !== T) { b.state = 'zcap'; b.zT = now; b.path = null; b.wantPath = false; return; } b.state = null; }
+    else if (b.path || b.wantPath) return; else b.state = null;
+  }
+  if (!C) { if (!b.path && !b.wantPath) botGo(b, heatPick('r', area), area); return; }
+  const cands = [];
+  for (const r of zList()) { const k = 'r' + r.id, c = C[r.id]; if (own[k] === T || !c) continue; const d = Math.hypot(c.x - b.x, c.y - b.y) + Math.abs(c.z - b.z) * 6; cands.push([d / Math.sqrt(zPts(r)) * (own[k] ? 1.15 : 1) + Math.random() * 14, r, c]); }
+  cands.sort((x, y) => x[0] - y[0]);
+  for (const [, r, c] of cands.slice(0, 4)) if (c.n >= 0 && navOK(c.n, area)) { botGo(b, c.n, area); b.state = 'zgo'; b.zid = r.id; b.run = (b.stam ?? 1) > 0.4; b.wait = 0; return; }
+  if (!b.path && !b.wantPath) botGo(b, heatPick('r', area), area);
+}
+
+/* ── 선생님 화면: 층별 점령 지도 (지도 보기) ── */
+function zoneBoardOn() { const m = BOARD.meta || {}; return !!(m.game && m.game.mode === 'zone' && (m.phase === 'count' || m.phase === 'play' || m.phase === 'end')); }
+function zoneBoardDraw(W, H) {
+  zList(); if (!ZONE.bb) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const r of ROOMS) { if (r.f < 1 || r.f > 5) continue; for (const [a, b] of [[r.a0, r.b0], [r.a1, r.b0], [r.a1, r.b1], [r.a0, r.b1]]) { const [x, y] = r.fr.to(a, b); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } ZONE.bb = { x0, x1, y0, y1 }; }
+  const B = ZONE.bb, D = ZONE.data || {}, own = D.own || {}, prog = D.prog || {}, m = BOARD.meta || {}, g = m.game || {}, T = zTeamsOf(g), hide = !!D.hide && m.phase !== 'end', sc = D.sc || {}, cnt = zCounts();
+  const cols = W > H * 1.2 ? 3 : 2, rows = Math.ceil(6 / cols), pw = W / cols, ph = H / rows, pulse = 0.55 + 0.45 * Math.sin(performance.now() / 180);
+  bg.fillStyle = '#0d1419'; bg.fillRect(0, 0, W, H);
+  for (let f = 1; f <= 5; f++) {
+    const i = f - 1, px = (i % cols) * pw, py = Math.floor(i / cols) * ph, s = Math.min((pw - 24) / (B.x1 - B.x0), (ph - 46) / (B.y1 - B.y0)), ox = px + (pw - (B.x1 - B.x0) * s) / 2, oy = py + 34 + (ph - 40 - (B.y1 - B.y0) * s) / 2, Tf = (x, y) => [ox + (x - B.x0) * s, oy + (B.y1 - y) * s];
+    bg.fillStyle = 'rgba(255,255,255,.04)'; roundRect(bg, px + 6, py + 6, pw - 12, ph - 12, 12); bg.fill();
+    bg.fillStyle = '#fff'; bg.font = `800 ${Math.round(Math.min(26, ph * 0.08))}px ` + FONT; bg.textAlign = 'left'; bg.textBaseline = 'top'; bg.fillText(`${f}층`, px + 16, py + 12);
+    for (const r of ROOMS) { if (r.f !== f) continue; const pts = [r.fr.to(r.a0, r.b0), r.fr.to(r.a1, r.b0), r.fr.to(r.a1, r.b1), r.fr.to(r.a0, r.b1)].map(([x, y]) => Tf(x, y)); bg.beginPath(); pts.forEach(([a, b], j) => j ? bg.lineTo(a, b) : bg.moveTo(a, b)); bg.closePath();
+      if (zIs(r)) { const k = 'r' + r.id, t = own[k], p = prog[k]; bg.fillStyle = t ? ROLE[t].c : 'rgba(255,255,255,.09)'; bg.globalAlpha = t ? 0.9 : 1; bg.fill(); bg.globalAlpha = 1;
+        if (p && ROLE[p.t]) { bg.save(); bg.clip(); const [a0, b0] = pts[0], [a2, b2] = pts[2], mnx = Math.min(...pts.map(q => q[0])), mxx = Math.max(...pts.map(q => q[0])), mny = Math.min(...pts.map(q => q[1])), mxy = Math.max(...pts.map(q => q[1])); bg.globalAlpha = 0.55 + 0.35 * pulse; bg.fillStyle = ROLE[p.t].c; bg.fillRect(mnx, mxy - (mxy - mny) * p.p, mxx - mnx, (mxy - mny) * p.p); bg.restore(); bg.globalAlpha = 1; }
+        bg.lineWidth = 1.2; bg.strokeStyle = 'rgba(255,255,255,.55)'; bg.stroke();
+        const cx = pts.reduce((a, q) => a + q[0], 0) / 4, cy = pts.reduce((a, q) => a + q[1], 0) / 4, wpx = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), fs = Math.min(14, wpx / 3.2);
+        if (fs >= 9) { bg.fillStyle = t ? '#fff' : 'rgba(255,255,255,.75)'; bg.font = `700 ${fs}px ` + FONT; bg.textAlign = 'center'; bg.textBaseline = 'middle'; bg.fillText(r.name.replace(/\(.*\)/, '').slice(0, 4), cx, cy); } }
+      else { bg.lineWidth = 1; bg.strokeStyle = 'rgba(255,255,255,.18)'; bg.stroke(); } }
+    if (BOARD.locOn) for (const k in BOARD.pos || {}) { const d = BOARD.pos[k], pl = BOARD.players[k]; if (!d || !pl || !ROLE[pl.role] || floorOf(d.z, d.x, d.y) !== f) continue; const [a, b] = Tf(d.x, d.y); bg.beginPath(); bg.arc(a, b, 4.5, 0, Math.PI * 2); bg.fillStyle = ROLE[pl.role].c; bg.fill(); bg.lineWidth = 1.5; bg.strokeStyle = '#fff'; bg.stroke(); }
+  }
+  { const i = 5, px = (i % cols) * pw, py = Math.floor(i / cols) * ph; bg.fillStyle = 'rgba(255,255,255,.06)'; roundRect(bg, px + 6, py + 6, pw - 12, ph - 12, 12); bg.fill();
+    const now = snow(), left = m.phase === 'end' ? 0 : Math.max(0, (g.t0 || 0) + ((g.cfg || {}).time || 5) * 60000 - now), fs = Math.round(Math.min(30, ph * 0.1));
+    bg.textAlign = 'left'; bg.textBaseline = 'top'; bg.fillStyle = '#fff'; bg.font = `800 ${fs}px ` + FONT; bg.fillText(m.phase === 'end' ? '🏁 결과' : now < g.t0 ? `🚩 출발까지 ${Math.ceil((g.t0 - now) / 1000)}초` : `🚩 남은 시간 ${mmss(left)}`, px + 18, py + 16);
+    const tot = Math.max(1, ...T.map(t => sc[t] || 0)), rh = Math.min(64, (ph - fs - 60) / T.length);
+    T.forEach((t, j) => { const y = py + fs + 34 + j * (rh + 8), bw = pw - 40; bg.fillStyle = 'rgba(255,255,255,.08)'; roundRect(bg, px + 20, y, bw, rh, 10); bg.fill(); if (!hide) { bg.fillStyle = ROLE[t].c; roundRect(bg, px + 20, y, Math.max(12, bw * (sc[t] || 0) / tot), rh, 10); bg.fill(); } else { bg.strokeStyle = ROLE[t].c; bg.lineWidth = 3; roundRect(bg, px + 20, y, bw, rh, 10); bg.stroke(); }
+      bg.fillStyle = '#fff'; bg.textBaseline = 'middle'; bg.font = `800 ${Math.round(rh * 0.38)}px ` + FONT; bg.textAlign = 'left'; bg.fillText(`${ROLE[t].e} ${ROLE[t].n} · ${cnt[t] || 0}곳`, px + 32, y + rh / 2); bg.textAlign = 'right'; bg.fillText(hide ? '🙈 ???' : `${Math.floor(sc[t] || 0)}점`, px + pw - 32, y + rh / 2); });
+    bg.textAlign = 'left'; bg.textBaseline = 'alphabetic'; }
 }
 
 /* ══════════ v2.8 🎁 학교 보물찾기 (개인전: 일반 1점 · 황금 3점) ══════════ */
@@ -6524,6 +6771,7 @@ function castPickTarget() {
     if (ps[k].key) sc += 60;
     if (pos[k].a === 2) sc += 55;
     if (mode === 'treasure') sc += Math.min(50, (ps[k].score || 0) * 4);
+    if (mode === 'zone') sc += Math.min(40, (ps[k].score || 0) * 3);
     if (sc > bestSc) { bestSc = sc; bestT = k; bestT2 = null; }
   }
   CAST.tgt = bestT; CAST.tgt2 = bestT2; CAST.over = false;
@@ -6717,7 +6965,7 @@ function loop(now) {
   if (started && !uiOpen) stepPhysics(dt); else stepPhysics(0.0001);
   updateDoors(P.x, P.y, P.z, dt); elvUpdate(dt); if (started && !uiOpen) ballUpdate(dt);
   GAME.playing = GAME.on && snow() >= GAME.t0; P.hold = GAME.on && !GAME.playing && HUNT(P.role);
-  netSend(dt); if (!BOARD.on) rpUpdate(dt); fxUpdate(dt); botsTick(dt); demoTick(dt); itemsTick(dt); tresTick(dt); stallUpdate(dt); jailVisTick(); funTick(); yardVisTick(); nightTick(dt); runTick(dt); catTick(dt); bangTip(); slideHint();
+  netSend(dt); if (!BOARD.on) rpUpdate(dt); fxUpdate(dt); botsTick(dt); demoTick(dt); itemsTick(dt); tresTick(dt); zoneTick(dt); stallUpdate(dt); jailVisTick(); funTick(); yardVisTick(); nightTick(dt); runTick(dt); catTick(dt); bangTip(); slideHint();
   if (BOARD.on) {
     boardTick(raw);
     if (CAST.on) {

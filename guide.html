@@ -63,6 +63,8 @@ ul li::before{content:'';position:absolute;left:8px;top:25px;width:22px;height:2
     <span style="border-color:var(--tag);color:#ff8a80">🔴 술래잡기</span>
     <span style="border-color:var(--zom);color:#a8d878">🧟 좀비 게임</span>
     <span style="border-color:var(--cop);color:#8fc4ff">👮 경찰과 도둑</span>
+    <span style="border-color:#f2a922;color:#ffd27a">🎁 보물찾기</span>
+    <span style="border-color:#7c5cff;color:#c4b5ff">🚩 학교 점령전</span>
   </div>
   <div class="fig coverFig" data-fig="it,boss,cop,rob"></div>
 </section>
@@ -170,6 +172,35 @@ ul li::before{content:'';position:absolute;left:8px;top:25px;width:22px;height:2
         <circle cx="500" cy="165" r="13" fill="#ff5a4f"><animate attributeName="r" values="11;17;11" dur="1.2s" begin=".4s" repeatCount="indefinite"/></circle>
         <circle cx="120" cy="310" r="11" fill="#5aa9ff"/></g></svg></div>
   </div>
+</section>
+
+<section class="s" style="--acc:#7c5cff">
+  <h2><span class="e">🚩</span>학교 점령전</h2>
+  <div class="cols" style="grid-template-columns:1.4fr 1fr">
+    <div class="box" style="border-color:#3d2f80"><ul>
+      <li class="r"><b>2팀·3팀</b>으로 나눠 교실을 우리 색으로</li>
+      <li class="r">빈 구역 <b>5초</b> · 상대 구역 <b>10초</b></li>
+      <li class="r">같은 팀 2명 <b>×1.5</b> · 3명 이상 <b>×2</b></li>
+      <li class="r">섞여 있으면 <b>과반수</b> 팀만 칠해요</li>
+      <li class="r">나가면 막대가 <b>천천히</b> 줄어요</li></ul></div>
+    <div class="box r" style="align-items:center;justify-content:center;gap:10px">
+      <div style="display:grid;grid-template-columns:repeat(4,46px);gap:6px">
+        <i style="height:46px;border-radius:8px;background:#e5484d"></i><i style="height:46px;border-radius:8px;background:#3b82f6"></i><i style="height:46px;border-radius:8px;background:#3b82f6"></i><i style="height:46px;border-radius:8px;background:#ffffff22"></i>
+        <i style="height:46px;border-radius:8px;background:#e9b400"></i><i style="height:46px;border-radius:8px;background:#ffffff22"></i><i style="height:46px;border-radius:8px;background:#e5484d"></i><i style="height:46px;border-radius:8px;background:linear-gradient(90deg,#3b82f6 60%,#ffffff22 60%)"></i></div>
+      <p class="small" style="text-align:center">교실 바닥과 복도 문 위 띠가<br>팀 색으로 바뀌어요 · 강당·식생활관은 2배 걸려요</p></div>
+  </div>
+</section>
+
+<section class="s" style="--acc:#7c5cff">
+  <h2><span class="e">🏆</span>점령전 점수</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr 1fr">
+    <div class="box r"><p class="big">1점</p><p>일반 교실 등</p></div>
+    <div class="box r"><p class="big">1.5점</p><p>과학·음악·미술실 같은 특별실</p></div>
+    <div class="box r"><p class="big">2점</p><p>도서실 · 식생활관</p></div>
+    <div class="box r"><p class="big">3점</p><p>강당</p></div>
+  </div>
+  <p class="r" style="margin-top:22px">구역마다 <b>10초에 위 점수</b>가 쌓여요 → 높은 팀 승리!</p>
+  <p class="small r">끝나기 전에 선생님이 점수를 가릴 수 있어요 (지도 색은 보여요)</p>
 </section>
 
 <section class="s">
