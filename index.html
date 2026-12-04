@@ -4534,6 +4534,7 @@ const inBldg = (x, y) => BLDG.some(Pp => inPoly([x, y], Pp));
 const onGym = (x, y) => { const [a, b] = DG.inv(x, y); return a > -63.8 && a < -30.6 && b > -2 && b < 18.2; }; /* 강당 지붕 자리 */
 const isRoof = (x, y, z) => z > 2 && (inBldg(x, y) || onGym(x, y)) && ceilZ(x, y, z + 0.05) === Infinity; /* v2.1: 건물 위인데 머리 위가 하늘 = 옥상 */
 const indoor = (x, y, z) => inBldg(x, y) && !isRoof(x, y, z);
+const frontFoot = (x, y) => inBldg(x, y) || onGym(x, y) || inYard(x, y); /* v2.9a: 학교 앞 = 건물 안·옥상 + 운동장 주변 (높이는 상관없음) */
 const FRONTX = (x, y, z) => z > FL(5) - 1.2 && x > 67.6 && x < 75.6 && y > -3.3 && y < 0.5; /* 5층 도서실 발코니·짚라인 다리 */
 const levelOf = (z, x, y) => isRoof(x, y, z) ? 6 : floorOf(z, x, y); /* 기록용: 0 밖, 1~5층, 6 옥상 */
 function roofName(x, y) { if (x > ANX0 - 0.3 && y > 12.3) return '별관 옥상'; { const z = roofZone(x, y); if (z) return z; } /* v2.6 */ const [a] = DG.inv(x, y); return a < -31.35 && a > -64 ? '강당 지붕' : '학교 옥상'; }
@@ -4564,7 +4565,7 @@ function connProbe() { /* v2.6d: 연결이 살아 있는지 25초마다 서버�
    meta.game: { mode:'tag'|'zombie'|'cops', cfg:{time, countdown, it, spd, rescue}, t0(출발 시각), startT }   meta.result: { winner, reason, survL, endT, players:[…] }
    players/{pid}: role 'it'|'run'|'zom'|'hum'|'cop'|'rob', jail(도둑), spot(출발 자리), caughtT(잡힌 시각), freeT(무적 시작)
    ev: { k:'tag'|'bite'|'arrest'|'rescue'|'touch', f, to, t } */
-const RULES_V = 'v2.9';
+const RULES_V = 'v2.9a';
 const AUTOFREE = 10000;
 const ROLE = { it: { n: '술래', e: '🔴', c: '#e0453f' }, run: { n: '도망자', e: '🏃', c: '#4fbf7a' }, zom: { n: '좀비', e: '🧟', c: '#6f9a3c' }, hum: { n: '생존자', e: '🙋', c: '#f2b632' }, cop: { n: '경찰', e: '👮', c: '#3f8de0' }, rob: { n: '도둑', e: '🥷', c: '#f0a030' }, tr: { n: '탐험가', e: '🎁', c: '#f2a922' }, zA: { n: '빨강 팀', e: '🟥', c: '#e5484d' }, zB: { n: '파랑 팀', e: '🟦', c: '#3b82f6' }, zC: { n: '노랑 팀', e: '🟨', c: '#e9b400' } };
 const JAILC = '#8c96a3';
@@ -4679,7 +4680,7 @@ function applyMeta(m) {
       else if (GAME.mode === 'zone' && me && ZT.includes(me.role)) bellBanner(`${ROLE[me.role].e} 나는 ${ROLE[me.role].n}!`, '교실에 들어가 우리 팀 색으로 칠해요 — 5초 뒤 시작!', ROLE[me.role].c);
       else if (me && me.role && ROLE[me.role]) bellBanner(`${ROLE[me.role].e} ${ROLE[me.role].n}!`, HUNT(me.role) ? '출발 신호까지 기다려요' : GAME.mode === 'cops' ? '운동장 가운데 감옥에서 멀리!' : GAME.mode === 'zombie' ? '좀비를 피해 멀리 도망가요!' : '술래를 피해 멀리 도망가요!', ROLE[me.role].c);
       else toast('이번 판은 관전이에요', '다음 판부터 참여해요');
-      if (AREA[GAME.cfg.area] && GAME.cfg.area !== 'all') setTimeout(() => toast(AREA[GAME.cfg.area], GAME.cfg.area === 'in' ? '이번 게임은 건물 밖으로 못 나가요' : GAME.cfg.area === 'yard' ? '운동장·농구장·앞마당에서만 (주황 줄 밖·건물로는 못 가요)' : GAME.cfg.area === 'front' ? '건물 안과 운동장·농구장·앞마당에서 (주황 줄 밖·옥상은 못 가요)' : '이번 게임은 건물 안으로 못 들어가요'), 2700);
+      if (AREA[GAME.cfg.area] && GAME.cfg.area !== 'all') setTimeout(() => toast(AREA[GAME.cfg.area], GAME.cfg.area === 'in' ? '이번 게임은 건물 밖으로 못 나가요' : GAME.cfg.area === 'yard' ? '운동장·농구장·앞마당에서만 (주황 줄 밖·건물로는 못 가요)' : GAME.cfg.area === 'front' ? '건물 안·옥상과 운동장·농구장·앞마당에서 (주황 줄 밖·뒤뜰로는 못 가요)' : '이번 게임은 건물 안으로 못 들어가요'), 2700);
     }
     if (GAME.phase === 'play' && prev === 'count' && BELL.playBell !== GAME.t0) { BELL.playBell = GAME.t0; bellBanner('딩동댕동~ 게임 시작!', (MODE[GAME.mode] || {}).n || '', (MODE[GAME.mode] || {}).c || '#ffd84a'); }
     if (GAME.phase === 'end' && GAME.result && GAME.result.endT !== resultShown) { resultShown = GAME.result.endT; bellBanner('딩동댕동~ 게임 끝!', winText(GAME.result), '#ffd84a'); showResult(); }
@@ -5145,11 +5146,11 @@ function rpUpdate(dt) {
 function miniShow(r) { if (!GAME.on) return true; const me = roleOf(NET.pid), tr = roleOf(r.pid); return !!me && !!tr && tr === me; } // 게임 중 미니맵·친구 목록 위치: 같은 편만 (관전자는 아무도 안 보임)
 const CATCH_R = 2.3; // 게임 중 구출(터치 판) 거리
 const CATCH_H = 1.8, HUNTK = { tag: 1, bite: 1, arrest: 1 }; /* v2.3: 잡기·물기·체포는 1.8 m, 받은 최신 위치 기준 — 전에는 2.3 m를 0.22초 늦게 그린 자리로 재서 달리는 친구는 4~5 m에서도 잡혔음 */
-let BANGTIP = 0; function bangTip() { if (!GAME.playing || !P.role || HUNT(P.role) || !onBangBed(P.x, P.y) || performance.now() - BANGTIP < 90000) return; BANGTIP = performance.now(); toast('🟡 게임 중엔 방방 위에서도 잡혀요', '술래가 방방에 올라오면 높이와 상관없이'); }
-const bangReach = (x, y) => GAME.playing && onBangBed(x, y) && onBangBed(P.x, P.y, 1.2); /* v2.6s: 게임 중 방방 위로 뛴 친구는 방방에 온 술래가 높이와 상관없이 잡음 */
+let BANGTIP = 0; function bangTip() { if (!GAME.playing || !P.role || HUNT(P.role) || !onBangBed(P.x, P.y) || performance.now() - BANGTIP < 90000) return; BANGTIP = performance.now(); toast('🟡 방방에서도 높이가 비슷하면 잡혀요', '높이 떠 있을 땐 안 잡히지만 내려올 때 조심!'); }
+const zNear = r => Math.min(Math.abs(r.cur.z - P.z), Math.abs(r.tgt.z - P.z)) < 1.4; /* v2.9a: 방방에서도 높이가 비슷해야 잡힘 (v2.6s의 '높이 상관없이'는 없앰) */
 function nearPlayer(rad = 1.5) { const game = GAME.playing; if (game) rad = CATCH_R; let best = null, bd = rad;
   for (const r of RP.values()) { if (!r.init || !NET.players[r.pid]) continue; const d = Math.min(Math.hypot(r.cur.x - P.x, r.cur.y - P.y), Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y)); /* 화면 위치는 조금 늦으므로 마지막으로 받은 위치도 봄 */
-    if (d < bd && (Math.abs(r.cur.z - P.z) < 1.4 || bangReach(r.cur.x, r.cur.y))) { const act = actionOf(NET.pid, r.pid); if (!act) continue; if (game && HUNTK[act.k] && Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y) > CATCH_H) continue; if (game && d > 0.7) { const z = Math.max(P.z, r.cur.z); if (segHit(P.x, P.y, r.cur.x, r.cur.y, z + 0.75, z + 1.05)) continue; } /* 벽 너머는 안 됨 */ r.act = act; bd = d; best = r; } }
+    if (d < bd && zNear(r)) { const act = actionOf(NET.pid, r.pid); if (!act) continue; if (game && HUNTK[act.k] && Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y) > CATCH_H) continue; if (game && d > 0.7) { const z = Math.max(P.z, r.cur.z); if (segHit(P.x, P.y, r.cur.x, r.cur.y, z + 0.75, z + 1.05)) continue; } /* 벽 너머는 안 됨 */ r.act = act; bd = d; best = r; } }
   return best; }
 let ACTBUF = 0; // 버튼을 조금 일찍 눌러도 0.45초 안에 닿으면 잡힘
 const huntOn = () => GAME.playing && NET.on && HUNT(P.role) && !P.jail;
@@ -5159,7 +5160,7 @@ function tryLog() { // v2.3b: 잡기 버튼을 눌렀는데 못 잡음 — 가�
   if (!NET.on || !GAME.playing || Date.now() - TRYT < 1000) return; TRYT = Date.now(); const ps = NET.players, me = ps[NET.pid] || {}; let best = null, bd = 1e9;
   for (const r of RP.values()) { if (!r.init) continue; const t = ps[r.pid] || {}; if (!t.role || HUNT(t.role) || t.jail || (GAME.mode === 'zombie' && t.role !== 'hum')) continue; const d = Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y); if (d < bd) { bd = d; best = r; } }
   const e = { k: 'try', f: NET.pid, t: snow() }; if (!best || bd > 15) e.why = 'none'; else { const t = ps[best.pid] || {}, dz = best.tgt.z - P.z; e.to = best.pid; e.d = +bd.toFixed(1); if (Math.abs(dz) > 0.3) e.dz = +dz.toFixed(1);
-    const now = snow(); e.why = t.freeT && now - t.freeT < IMMUNE ? 'immune' : HUNT(me.role) && me.caughtT && now - me.caughtT < freezeMs() ? 'frozen' : Math.abs(dz) >= 1.4 && !bangReach(best.tgt.x, best.tgt.y) ? 'height' : bd > CATCH_H ? 'far' : segHit(P.x, P.y, best.tgt.x, best.tgt.y, Math.max(P.z, best.tgt.z) + 0.75, Math.max(P.z, best.tgt.z) + 1.05) ? 'wall' : 'other'; }
+    const now = snow(); e.why = t.freeT && now - t.freeT < IMMUNE ? 'immune' : HUNT(me.role) && me.caughtT && now - me.caughtT < freezeMs() ? 'frozen' : !zNear(best) ? 'height' : bd > CATCH_H ? 'far' : segHit(P.x, P.y, best.tgt.x, best.tgt.y, Math.max(P.z, best.tgt.z) + 0.75, Math.max(P.z, best.tgt.z) + 1.05) ? 'wall' : 'other'; }
   DB.ref(ROOT + NET.code).child('ev').push(e);
   const tip = e.why === 'far' && e.d <= 8 ? [`조금 더 가까이! ${e.d} m`, `${CATCH_H} m 안에서 잡혀요`] : e.why === 'height' && e.d <= 6 ? ['높이가 달라요', '같은 층·같은 높이에서만 잡혀요'] : e.why === 'wall' ? ['벽 너머예요', '벽이 없는 쪽으로 다가가요'] : e.why === 'immune' ? ['방금 풀려난 친구예요', '3초 동안은 안 잡혀요'] : null; if (tip) toast(tip[0], tip[1]); } /* v2.6e: 못 잡은 까닭을 짧게 */
 function actUI() { const b = $('#bAct'); if (!b) return; const h = huntOn() && P.frozen <= 0 && !P.hold; b.classList.toggle('hunt', h);
@@ -5667,7 +5668,7 @@ function navSnap(x, y, z = 0, R = 2, f = null) { // (x, y, z)에 가장 가까�
   for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const a = NAV.col.get((j0 + dj) * NAV.NX + i0 + di); if (!a) continue;
     for (const n of a) { if (f != null && NAV.fl && NAV.fl[n] !== f) continue; const d = Math.hypot(di, dj) * S + Math.abs(NAV.Z[n] - z) * 2.5; if (d < bd) { bd = d; best = n; } } }
   return best; }
-function navOK(n, area) { if (!area || area === 'all') return true; if (area === 'front' && NAV.inB[n] === 1) return true; return area === 'in' ? NAV.inB[n] === 1 : area === 'out' ? NAV.inB[n] === 0 : NAV.inB[n] === 0 && NAV.Z[n] < 2.6 && inYard(NX_(n), NY_(n)); } /* v2.1: 건물 밖만이면 옥상도 됨 */
+function navOK(n, area) { if (!area || area === 'all') return true; if (area === 'front') { const x = NX_(n), y = NY_(n); return NAV.inB[n] === 1 || frontFoot(x, y) || FRONTX(x, y, NAV.Z[n]); } /* v2.9a: 옥상·높은 곳도 */ return area === 'in' ? NAV.inB[n] === 1 : area === 'out' ? NAV.inB[n] === 0 : NAV.inB[n] === 0 && NAV.Z[n] < 2.6 && inYard(NX_(n), NY_(n)); } /* v2.1: 건물 밖만이면 옥상도 됨 */
 const NAVH = { a: new Float64Array(1024), n: new Int32Array(1024), len: 0 };
 function hPush(f, n) { const H = NAVH; if (H.len >= H.a.length) { const a = new Float64Array(H.a.length * 2), m = new Int32Array(H.a.length * 2); a.set(H.a); m.set(H.n); H.a = a; H.n = m; }
   let i = H.len++; while (i > 0) { const p = (i - 1) >> 1; if (H.a[p] <= f) break; H.a[i] = H.a[p]; H.n[i] = H.n[p]; i = p; } H.a[i] = f; H.n[i] = n; }
@@ -5734,7 +5735,7 @@ function botSees(b, x, y, z, vis = BOTK.vis) { if (Math.abs(z - b.z) > 1.6) { co
 function areaRaw() { const m = (NET.on ? NET.meta : BOARD.meta) || {}; return AREA[m.area] ? m.area : 'all'; } /* v2.0 */
 function areaEff(mode) { const a = areaRaw(); return mode === 'zone' ? 'in' : mode === 'cops' && a === 'in' ? 'all' : a; } /* 경찰과 도둑은 감옥이 밖이라 '건물 안만'은 학교 전체로 */
 function areaNow() { return areaEff(GAME.on ? GAME.mode : 'free'); }
-function inArea(x, y, a, z = 0.5) { return a === 'in' ? indoor(x, y, z) : a === 'out' ? !indoor(x, y, z) : a === 'yard' ? inYard(x, y) : a === 'front' ? indoor(x, y, z) || (inYard(x, y) && z < 2.6) || FRONTX(x, y, z) : true; }
+function inArea(x, y, a, z = 0.5) { return a === 'in' ? indoor(x, y, z) : a === 'out' ? !indoor(x, y, z) : a === 'yard' ? inYard(x, y) : a === 'front' ? frontFoot(x, y) || FRONTX(x, y, z) : true; }
 function spotIn(a) { if (a === 'in' || (a === 'front' && Math.random() < 0.5)) return randInside(); const [X, Y] = randField(); return { X, Y, Z: 0, yaw: Math.random() * Math.PI * 2 }; }
 function botArea() { return areaNow(); }
 function botBrain(b, me, dt) { // 0.4초마다: 무엇을 할지 (쫓기·찾기·순찰·숨기·달아나기·구출·치료제)
@@ -5987,7 +5988,7 @@ if (!DEMO) { const bt = $('#vtBtn'); if (bt) { bt.hidden = false; $('#vtN').hidd
 
 /* ── 좀비 게임 치료제 💉: 선생님(진행 탭)이 학교 건물 안 구석에 n개를 놓고(items/{id} {x,y,z,f,at,by}), 생존자가 가까이 가면 줍는다(1개까지).
    주운 생존자가 대장 아닌 좀비를 터치하면 그 좀비가 사람으로 돌아옴. 좀비에게 잡히면 갖고 있던 치료제는 사라짐 ── */
-const AREA = { all: '🏫 학교 전체', in: '🏢 건물 안만', out: '🌳 건물 밖만', yard: '⚽ 운동장 주변만', front: '🏠 학교 앞' }; /* v2.1c: 학교 앞 = 건물 안 + 운동장 주변 */
+const AREA = { all: '🏫 학교 전체', in: '🏢 건물 안만', out: '🌳 건물 밖만', yard: '⚽ 운동장 주변만', front: '🏠 학교 앞' }; /* v2.1c: 학교 앞 = 건물 안 + 운동장 주변 · v2.9a: 옥상·높은 곳 포함 */
 function areaOf(sel, mode) { const v = ($(sel) || {}).value || 'all'; if (mode === 'zone') return 'in'; return mode === 'cops' && v === 'in' ? 'all' : AREA[v] ? v : 'all'; } // 경찰과 도둑: 감옥(운동장 가운데)이 밖이라 건물 안만은 없음
 function areaPaint(sel, mode) { const s = $(sel); if (!s) return; const o = s.querySelector('[value=in]'); if (o) { o.disabled = mode === 'cops'; o.textContent = mode === 'cops' ? '🏢 건물 안만 (감옥이 밖이라 안 됨)' : AREA.in; } if (mode === 'cops' && s.value === 'in') s.value = 'all'; }
 function randInside() { // 건물 안 아무 곳 (복도에서 걸어서 닿는 자리, 넓은 곳일수록 자주)
@@ -6009,8 +6010,8 @@ function areaClamp(p) { // 범위 밖으로 한 걸음도 못 나감 (문턱에�
   const gN = !P.onGround && P.z > 2.6 ? groundZ(p.x, p.y, P.z) : 0, gH = gN > 2.6 ? groundZ(P.x, P.y, P.z) : 0, roofIn = gN > (A === 'yard' ? 6 : 2.6) && gH <= (A === 'yard' ? 6 : 2.6); /* v2.6b: 높이 떠서(방방·낙하산) 높은 지붕 위로 들어가기 — 운동장 주변은 6 m 넘는 지붕, 학교 앞은 2.6 m 넘는 곳(원래 범위 밖) */
   if (A === 'yard') { if (!inYard(P.x, P.y) || (inYard(p.x, p.y) && !roofIn)) return; p.x = P.x; p.y = P.y; P.vx = P.vy = 0; /* v2.0: 운동장 주변 밖으로 한 걸음도 못 나감 */
     if (performance.now() - AREAT > 2500) { AREAT = performance.now(); toast('⚽ 이번 게임은 운동장 주변에서만', '주황 줄 밖·건물 안으로는 못 가요'); } return; }
-  if (A === 'front') { const inF = (x, y) => indoor(x, y, P.z + 0.05), nr = (f, x, y) => f(x, y) || f(x + 0.45, y) || f(x - 0.45, y) || f(x, y + 0.45) || f(x, y - 0.45), okF = (x, y) => inF(x, y) || inYard(x, y) || FRONTX(x, y, P.z + 0.05) || (P.z < 2.6 && nr(inF, x, y) && nr(inYard, x, y)); /* v2.6t: 현관 문턱(운동장 줄과 건물 사이 몇 cm)도 범위 안 */ /* v2.6b: 떠 있을 때도 운동장 주변 밖으로는 못 감 (전에는 2.6 m 위면 막지 않아 방방·낙하산으로 범위 밖에 내림) */ if (!okF(P.x, P.y) || (okF(p.x, p.y) && !(roofIn && !indoor(P.x, P.y, P.z + 0.05)))) return; p.x = P.x; p.y = P.y; P.vx = P.vy = 0; /* v2.1c 학교 앞 */
-    if (performance.now() - AREAT > 2500) { AREAT = performance.now(); toast('🏠 이번 게임은 학교 앞에서만', '건물 안과 운동장 주변 (주황 줄 밖·옥상은 못 가요)'); } return; }
+  if (A === 'front') { const nr = (f, x, y) => f(x, y) || f(x + 0.45, y) || f(x - 0.45, y) || f(x, y + 0.45) || f(x, y - 0.45), okF = (x, y) => frontFoot(x, y) || FRONTX(x, y, P.z + 0.05) || (nr(inBldg, x, y) && nr(inYard, x, y)); /* v2.9a: 옥상·방방 틀 위·정자 지붕도 갈 수 있게 높이 조건을 없애고 자리만 봄 (현관 문턱 틈도 범위 안) */ if (!okF(P.x, P.y) || okF(p.x, p.y)) return; p.x = P.x; p.y = P.y; P.vx = P.vy = 0; /* v2.1c 학교 앞 */
+    if (performance.now() - AREAT > 2500) { AREAT = performance.now(); toast('🏠 이번 게임은 학교 앞에서만', '건물 안·옥상과 운동장 주변 (주황 줄 밖·뒤뜰로는 못 가요)'); } return; }
   const now = indoor(P.x, P.y, P.z), nx = indoor(p.x, p.y, P.z); if (now === nx || (A === 'in' ? !now : now)) return; /* v2.1: 옥상은 밖 */
   p.x = P.x; p.y = P.y; P.vx = P.vy = 0;
   if (performance.now() - AREAT > 2500) { AREAT = performance.now(); toast(A === 'in' ? '🏢 이번 게임은 건물 안에서만' : '🌳 이번 게임은 건물 밖에서만', '선생님이 정한 범위예요'); } }
