@@ -6888,9 +6888,11 @@ function castCamSolve(key, tx, ty, tz, yaw, far, dt) {
   for (let i = 0; i < 14; i++) { X = ax + Math.cos(CCAM.ang) * d; Y = ay + Math.sin(CCAM.ang) * d; Z = ccZ(ax, ay, hz, at, CCAM.ang, d, dMax, up, cap);
     if (d <= 0.1 || (!pointBlocked(X, Y, Z, 0.28) && !losBlocked(ax, ay, hz, X, Y, Z))) break; d = Math.max(0.08, d - 0.25); }
   CCAM.d = Math.min(CCAM.d, d);
-  if (d < 0.5) Z = Math.max(Z, Math.min(cap, hz + 0.5)); /* 아주 좁은 곳: 머리 위에서 내려다봄 */
+  const tight = d < 0.75; /* 계단·화장실처럼 아주 좁은 곳: 머리 위로 넘겨 앞쪽을 봄(어깨 너머 시점) */
+  if (tight) { const Zt = Math.min(cap, hz + 0.35); if (!pointBlocked(X, Y, Zt, 0.2)) Z = Math.max(Z, Zt); }
   for (const c of ZSAFE) c.off = false;
-  return { snap, P: W3(X, Y, Z), L: W3(ax, ay, lo ? CCAM.at + 0.5 : at + (d < 0.5 ? 0.2 : 1.15)) };
+  const fw = CCAM.ang + Math.PI;
+  return { snap, P: W3(X, Y, Z), L: lo ? W3(ax, ay, CCAM.at + 0.5) : tight ? W3(ax + Math.cos(fw) * 4, ay + Math.sin(fw) * 4, hz - 0.35) : W3(ax, ay, at + 1.15) };
 }
 function castTick(dt) {
   const m = BOARD.meta || {}, ph = boardPhase(), g = m.game, md = g && MODE[g.mode];
