@@ -4567,7 +4567,7 @@ function connProbe() { /* v2.6d: 연결이 살아 있는지 25초마다 서버�
    meta.game: { mode:'tag'|'zombie'|'cops', cfg:{time, countdown, it, spd, rescue}, t0(출발 시각), startT }   meta.result: { winner, reason, survL, endT, players:[…] }
    players/{pid}: role 'it'|'run'|'zom'|'hum'|'cop'|'rob', jail(도둑), spot(출발 자리), caughtT(잡힌 시각), freeT(무적 시작)
    ev: { k:'tag'|'bite'|'arrest'|'rescue'|'touch', f, to, t } */
-const RULES_V = 'v2.9c';
+const RULES_V = 'v2.9d';
 const AUTOFREE = 10000;
 const ROLE = { it: { n: '술래', e: '🔴', c: '#e0453f' }, run: { n: '도망자', e: '🏃', c: '#4fbf7a' }, zom: { n: '좀비', e: '🧟', c: '#6f9a3c' }, hum: { n: '생존자', e: '🙋', c: '#f2b632' }, cop: { n: '경찰', e: '👮', c: '#3f8de0' }, rob: { n: '도둑', e: '🥷', c: '#f0a030' }, tr: { n: '탐험가', e: '🎁', c: '#f2a922' }, zA: { n: '빨강 팀', e: '🟥', c: '#e5484d' }, zB: { n: '파랑 팀', e: '🟦', c: '#3b82f6' }, zC: { n: '노랑 팀', e: '🟨', c: '#e9b400' } };
 const JAILC = '#8c96a3';
@@ -4581,7 +4581,7 @@ const MODE = {
   treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 7, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
     d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' },
   zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
-    d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 빈 구역은 5초, 상대 팀 구역은 10초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 가진 구역은 10초마다 점수가 쌓여요 — 일반 교실 1점, 과학·음악·미술실 같은 특별실 1.5점, 도서실·식생활관 2점, 강당 3점. 끝났을 때 점수가 가장 높은 팀이 승리!' }
+    d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 1팀은 도서실, 2팀은 식생활관(3팀은 강당)에서 출발해요. 빈 구역은 5초, 상대 팀 구역은 10초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 가진 구역은 10초마다 점수가 쌓여요 — 일반 교실 1점, 과학·음악·미술실 같은 특별실 1.5점, 도서실·식생활관 2점, 강당 3점. 끝났을 때 점수가 가장 높은 팀이 승리!' }
 };
 const FREE = { n: '자유놀기', e: '🎈', d: '교정 안을 자유롭게 돌아다녀요. 친구 옆에서 터치하거나 4종 감정표현을 쓸 수 있어요. 게임을 하려면 위에서 술래잡기·좀비 게임·경찰과 도둑·보물찾기·학교 점령전 중 하나를 고르세요.' };
 const HUNT = r => r === 'it' || r === 'zom' || r === 'cop', RUNR = r => r === 'run' || r === 'hum' || r === 'rob';
@@ -5891,7 +5891,7 @@ function botsTick(dt) {
   if (!DEMO && !NAV.ready && Date.now() - (BOTS.hbT || 0) > 1500) { BOTS.hbT = Date.now(); BOTS[0].meta.update({ botT: Date.now() }); } /* v2.1c: 격자 만드는 동안에도 '살아 있음' — 안 보내면 10초 뒤 학생 탭이 도로 가져가고 선생님 화면이 또 넘겨받아 주인이 계속 바뀜 */
   { const a = areaNow(); if (BOTS.area !== a) { BOTS.area = a; for (const b of BOTS) if (!inArea(b.x, b.y, a, b.z) && !(PLS()[b.pid] || {}).jail) { const sp = spotIn(a); b.port = null; b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); b.path = null; b.wantPath = false; b.state = null; } } } /* v2.0: 범위가 바뀌면 밖의 봇은 안으로 */
   if (!NAV.ready) { if (!BOTK.navMs) navWorker(); if (NAV.wk && NAV.wk !== 'fail' && performance.now() - NAV.wkT > 40000) NAV.wk = 'fail'; /* 일꾼이 대답이 없으면 이 탭에서 */ if (BOTK.navMs || NAV.wk === 'fail') navGrow(BOTK.navMs || 6); for (const b of BOTS) { b.s = 0; b.sendT -= dt; if (b.sendT <= 0) { b.sendT = 0.5; b.ref.set({ x: +b.x.toFixed(2), y: +b.y.toFixed(2), z: +botZ(b).toFixed(2), b: +b.b.toFixed(2), s: 0, c: 0, a: 0, et: b.et, t: Date.now() }); } } return; } // 걸음 격자를 만드는 몇 초 동안은 제자리
-  if (GAME.on && (GAME.phase !== BOTS.phase || BOTS.t0 !== GAME.t0)) { const ng = BOTS.t0 !== undefined && BOTS.t0 !== GAME.t0; BOTS.t0 = GAME.t0; BOTS.phase = GAME.phase; if (GAME.phase === 'count' || ng) for (const b of BOTS) { const me = PLS()[b.pid] || {}, sp = me.spot; b.started = false; b.port = null; b.tskip = null; b.tresId = null; if (sp) { b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); } b.path = null; b.wantPath = false; b.goalN = -1; b.state = null; b.wait = 0; b.last = null; b.hider = RUNR(me.role) && Math.random() < ({ tag: 0.5, zombie: 0.35, cops: 0.35 }[GAME.mode] || 0.4); } }
+  if (GAME.on && (GAME.phase !== BOTS.phase || BOTS.t0 !== GAME.t0)) { const ng = BOTS.t0 !== GAME.t0 && (BOTS.t0 !== undefined || snow() < (GAME.t0 || 0) + 15000); /* v2.9d: 첫 판이 준비 시간 없이 바로 시작돼도 봇을 출발 자리로 */ BOTS.t0 = GAME.t0; BOTS.phase = GAME.phase; if (GAME.phase === 'count' || ng) for (const b of BOTS) { const me = PLS()[b.pid] || {}, sp = me.spot; b.started = false; b.port = null; b.tskip = null; b.tresId = null; if (sp) { b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); } b.path = null; b.wantPath = false; b.goalN = -1; b.state = null; b.wait = 0; b.last = null; b.hider = RUNR(me.role) && Math.random() < ({ tag: 0.5, zombie: 0.35, cops: 0.35 }[GAME.mode] || 0.4); } }
   else if (!GAME.on && BOTS.phase !== GAME.phase) { BOTS.phase = GAME.phase; for (const b of BOTS) { b.path = null; b.wantPath = false; b.state = null; b.hider = false; } }
   let plans = 0; const area = botArea(), planT0 = performance.now();
   { const PL = PLS(), cap = BOTK.plans || (BOTS.length > 12 ? 1 : 2), W = BOTS.filter(o => o.wantPath && !o.hold && !(PL[o.pid] || {}).jail); /* v2.4: 쫓기·달아나기 길을 먼저, 나머지는 기다린 순서대로 (전에는 봇 순서대로라 뒤쪽 봇이 오래 서 있었음) */
@@ -5993,6 +5993,13 @@ if (!DEMO) { const bt = $('#vtBtn'); if (bt) { bt.hidden = false; $('#vtN').hidd
 const AREA = { all: '🏫 학교 전체', in: '🏢 건물 안만', out: '🌳 건물 밖만', yard: '⚽ 운동장 주변만', front: '🏠 학교 앞' }; /* v2.1c: 학교 앞 = 건물 안 + 운동장 주변 · v2.9a: 옥상·높은 곳 포함 */
 function areaOf(sel, mode) { const v = ($(sel) || {}).value || 'all'; if (mode === 'zone') return 'in'; return mode === 'cops' && v === 'in' ? 'all' : AREA[v] ? v : 'all'; } // 경찰과 도둑: 감옥(운동장 가운데)이 밖이라 건물 안만은 없음
 function areaPaint(sel, mode) { const s = $(sel); if (!s) return; const o = s.querySelector('[value=in]'); if (o) { o.disabled = mode === 'cops'; o.textContent = mode === 'cops' ? '🏢 건물 안만 (감옥이 밖이라 안 됨)' : AREA.in; } if (mode === 'cops' && s.value === 'in') s.value = 'all'; }
+/* v2.9d: 점령전 팀별 출발 방 — 1팀 도서실, 2팀 식생활관(급식실), 3팀 강당 */
+const ZHOME = ['도서실', '식생활관', '강당'];
+function roomSpot(name) {
+  const r = ROOMS.find(q => q.name === name); if (!r) return randInside();
+  for (let k = 0; k < 160; k++) { const a = r.a0 + 0.8 + Math.random() * (r.a1 - r.a0 - 1.6), b0 = Math.min(r.b0, r.b1), b = b0 + 0.8 + Math.random() * (Math.abs(r.b1 - r.b0) - 1.6), [X, Y] = r.fr.to(a, b), z = groundZ(X, Y, FL(r.f) + 0.3);
+    if (z > FL(r.f) - 2 && !pointBlocked(X, Y, z + 0.5, 0.3) && !pointBlocked(X, Y, z + 1.0, 0.3) && roomAt(X, Y, r.f) === r) return { X, Y, Z: z, yaw: Math.random() * Math.PI * 2 }; }
+  return randInside(); }
 function randInside() { // 건물 안 아무 곳 (복도에서 걸어서 닿는 자리, 넓은 곳일수록 자주)
   const rs = ROOMS.filter(r => ['class', 'corr', 'hall', 'rest', 'room', 'big'].includes(r.kind) && r.f >= 1 && (r.a1 - r.a0) > 2.2 && (r.b1 - r.b0) > 2.2), tot = rs.reduce((s, r) => s + (r.a1 - r.a0) * (r.b1 - r.b0), 0);
   for (let k = 0; k < 120; k++) { let w = Math.random() * tot, r = rs[0]; for (const q of rs) { w -= (q.a1 - q.a0) * (q.b1 - q.b0); if (w <= 0) { r = q; break; } }
@@ -6414,7 +6421,7 @@ function zoneAssign(ids, cfg, up, runners) { /* 팀 나누기: 직접 고른 팀
   const size = t => ids.filter(k => tm[k] === t).length, rest = ids.filter(k => !tm[k]);
   for (const k of [...shuffle(rest.filter(k => !(ps[k] || {}).bot)), ...shuffle(rest.filter(k => (ps[k] || {}).bot))]) tm[k] = T.slice().sort((a, b) => size(a) - size(b) || Math.random() - 0.5)[0];
   if (T.some(t => !size(t))) { $('#gMsg').textContent = '팀마다 한 명 이상 있어야 해요.'; return null; }
-  ids.forEach(k => { up[`players/${k}/role`] = tm[k]; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; up[`players/${k}/spot`] = (ps[k] || {}).bot ? botInSpot() : randInside(); runners.push(k); });
+  ids.forEach(k => { up[`players/${k}/role`] = tm[k]; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; up[`players/${k}/spot`] = roomSpot(ZHOME[T.indexOf(tm[k])] || '도서실'); runners.push(k); }); /* v2.9d: 팀별 출발 방 */
   return tm;
 }
 function zPickFill() { const ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false)), T = ZT.slice(0, +(($('#gTeams') || {}).value) === 3 ? 3 : 2), Z = BOARD.zTeam = {};
@@ -6715,7 +6722,7 @@ function castToggle(on) {
   document.body.classList.toggle('casting', CAST.on);
   $('#castUI').hidden = !CAST.on;
   if (CAST.on) {
-    CAST.initCam = false; CAST.holdT = 0; CAST.evalT = 0; CAST.awardRk = 0;
+    CAST.initCam = false; CCAM.key = null; CAST.holdT = 0; CAST.evalT = 0; CAST.awardRk = 0;
     $('#castAward').hidden = true; CAST.confOn = false;
     resize();
     castTick(0.016);
@@ -6800,6 +6807,50 @@ function castConfettiStep(dt) {
     g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c; g.fillRect(-p.sz / 2, -p.sz / 3, p.sz, p.sz * 0.6); g.restore();
   }
 }
+/* v2.9d: 감독 카메라 — 선수 둘레를 도는 방식. 벽·천장을 뚫지 않게 매 프레임 확인하고, 멀리 바꿀 때는 '컷'으로 넘김 */
+const CCAM = { key: null, ax: 0, ay: 0, az: 0, at: 0, azW: 0, ang: 0, d: 0, evalT: 0 };
+const ccAng = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+function ccZ(hx, hy, hz, tz, ang, d, dMax, up, cap) { const X = hx + Math.cos(ang) * d, Y = hy + Math.sin(ang) * d; return Math.min(hz + up * Math.min(1, d / Math.max(1, dMax * 0.6)), cap, ceilZ(X, Y, tz + 0.05) - 0.35); }
+function ccRay(hx, hy, hz, tz, ang, dMax, up, cap) { /* 이 방향으로 카메라가 벽에 닿지 않고 물러날 수 있는 거리 */
+  const bx = Math.cos(ang), by = Math.sin(ang); let best = 0;
+  for (let d = 0.3; d <= dMax + 1e-6; d += 0.2) { const X = hx + bx * d, Y = hy + by * d, Z = ccZ(hx, hy, hz, tz, ang, d, dMax, up, cap);
+    if (Z < tz + 0.45 || pointBlocked(X, Y, Z, 0.3)) break; best = d; }
+  return best;
+}
+function castCamSolve(key, tx, ty, tz, yaw, far, dt) {
+  for (const c of ZSAFE) c.off = true;
+  const ind = indoor(tx, ty, tz + 0.5); let cap = ceilZ(tx, ty, tz + 0.05) - 0.3, lo = 0;
+  if (cap - tz < 1.2) { const top = groundZ(tx, ty, cap + 0.9); if (top > tz + 0.3 && top < cap + 1.2) { lo = top - tz; cap = ceilZ(tx, ty, top + 0.05) - 0.3; } } /* 책상·식탁 밑에 숨으면 그 위에서 비스듬히 내려다봄 */
+  const dMax = ind ? 3.2 : (far ? 8.5 : 6.2), up = ind ? 0.75 : (far ? 3.0 : 2.0);
+  let snap = false;
+  if (CCAM.key !== key) { /* 다른 선수로 바뀜: 가까우면서 사이에 벽이 없으면 부드럽게, 아니면 컷 */
+    snap = CCAM.key === null || Math.hypot(tx - CCAM.ax, ty - CCAM.ay) > 6 || Math.abs(tz - CCAM.at) > 1.5 || losBlocked(CCAM.ax, CCAM.ay, CCAM.at + 1.2, tx, ty, tz + 1.2);
+    CCAM.key = key; CCAM.evalT = 0;
+  }
+  if (snap) { CCAM.ax = tx; CCAM.ay = ty; CCAM.at = tz; }
+  else { const k = 1 - Math.exp(-7 * dt); CCAM.ax += (tx - CCAM.ax) * k; CCAM.ay += (ty - CCAM.ay) * k; CCAM.at += (tz - CCAM.at) * k; }
+  const ax = CCAM.ax, ay = CCAM.ay, at = CCAM.at + lo, hz = Math.max(at + 0.6, Math.min(at + 1.35, cap - 0.1));
+  CCAM.evalT -= dt;
+  if (CCAM.evalT <= 0) { /* 0.3초마다 가장 잘 보이는 방향을 고름: 뒤쪽 우선, 지금 방향 유지 우선 */
+    CCAM.evalT = 0.3; const back = yaw + Math.PI, offs = [0, 0.55, -0.55, 1.1, -1.1, 1.7, -1.7, 2.4, -2.4, Math.PI];
+    const cands = offs.map(o => back + o); if (!snap) cands.push(CCAM.azW);
+    let best = null, bs = -1e9;
+    for (const a of cands) { const cd = ccRay(ax, ay, hz, at, a, dMax, up, cap);
+      let sc = Math.min(cd, dMax) / dMax * 100 - Math.abs(ccAng(a, back)) * 7 - (snap ? 0 : Math.abs(ccAng(a, CCAM.azW)) * 14);
+      if (cd < 1.1) sc -= 45; if (sc > bs) { bs = sc; best = a; } }
+    CCAM.azW = best; if (snap) { CCAM.ang = best; CCAM.d = 0; }
+  }
+  if (!snap) CCAM.ang += ccAng(CCAM.azW, CCAM.ang) * (1 - Math.exp(-2.2 * dt));
+  const clr = ccRay(ax, ay, hz, at, CCAM.ang, dMax, up, cap), dw = Math.min(dMax, clr);
+  if (snap) CCAM.d = dw; else if (dw < CCAM.d) CCAM.d = dw; else CCAM.d += (dw - CCAM.d) * (1 - Math.exp(-2.5 * dt)); /* 벽에 닿으면 바로 당기고, 풀리면 천천히 물러남 */
+  let d = Math.max(0.08, CCAM.d), X, Y, Z;
+  for (let i = 0; i < 14; i++) { X = ax + Math.cos(CCAM.ang) * d; Y = ay + Math.sin(CCAM.ang) * d; Z = ccZ(ax, ay, hz, at, CCAM.ang, d, dMax, up, cap);
+    if (d <= 0.1 || (!pointBlocked(X, Y, Z, 0.28) && !losBlocked(ax, ay, hz, X, Y, Z))) break; d = Math.max(0.08, d - 0.25); }
+  CCAM.d = Math.min(CCAM.d, d);
+  if (d < 0.5) Z = Math.max(Z, Math.min(cap, hz + 0.5)); /* 아주 좁은 곳: 머리 위에서 내려다봄 */
+  for (const c of ZSAFE) c.off = false;
+  return { snap, P: W3(X, Y, Z), L: W3(ax, ay, lo ? CCAM.at + 0.5 : at + (d < 0.5 ? 0.2 : 1.15)) };
+}
 function castTick(dt) {
   const m = BOARD.meta || {}, ph = boardPhase(), g = m.game, md = g && MODE[g.mode];
   // 1. 상단 중계 헤더
@@ -6833,33 +6884,27 @@ function castTick(dt) {
     CAST.evalT = 1.6;
     if (CAST.holdT <= 0 || CAST.evHotT > 2.8 || !CAST.tgt || !(BOARD.pos || {})[CAST.tgt]) { castPickTarget(); CAST.holdT = 4.2; }
   }
-  let wantP, wantL;
+  let wantP, wantL, snap = false, follow = false;
   const r1 = CAST.tgt && RP.get(CAST.tgt), r2 = CAST.tgt2 && RP.get(CAST.tgt2);
   if (!CAST.over && r1 && r1.init) {
     const pl1 = (BOARD.players || {})[CAST.tgt] || {};
-    const tx = r2 && r2.init ? (r1.cur.x + r2.cur.x) / 2 : r1.cur.x;
-    const ty = r2 && r2.init ? (r1.cur.y + r2.cur.y) / 2 : r1.cur.y;
-    const tz = r2 && r2.init ? (r1.cur.z + r2.cur.z) / 2 : r1.cur.z;
-    const ind = indoor(tx, ty, tz + 0.5);
-    const yaw = r1.cur.b || 0, distMax = ind ? 3.2 : (r2 ? 8.5 : 6.2), hOff = ind ? 1.85 : (r2 ? 4.4 : 3.4);
-    let bestD = distMax;
-    const bx = -Math.cos(yaw), by = -Math.sin(yaw);
-    for (let d = 0.6; d <= distMax; d += 0.25) {
-      if (pointBlocked(tx + bx * d, ty + by * d, tz + Math.min(hOff, 1.5 + d * 0.35), 0.28)) { bestD = Math.max(0.8, d - 0.35); break; }
-    }
-    wantP = W3(tx + bx * bestD, ty + by * bestD, tz + (ind ? Math.min(hOff, 2.0) : hOff));
-    wantL = W3(tx, ty, tz + 1.2);
-    const nm2 = r2 && (BOARD.players || {})[CAST.tgt2] ? ` ↔ ${(BOARD.players[CAST.tgt2] || {}).name}` : '';
+    /* v2.9d: 두 사람 사이에 벽이 있거나 층이 다르면 가운데(벽 속)를 보지 않고 도망가는 사람만 따라감 */
+    const pair = !!(r2 && r2.init && Math.abs(r2.cur.z - r1.cur.z) < 1.6 && Math.hypot(r2.cur.x - r1.cur.x, r2.cur.y - r1.cur.y) < 9 && !losBlocked(r1.cur.x, r1.cur.y, r1.cur.z + 1.2, r2.cur.x, r2.cur.y, r2.cur.z + 1.2));
+    const tx = pair ? (r1.cur.x + r2.cur.x) / 2 : r1.cur.x, ty = pair ? (r1.cur.y + r2.cur.y) / 2 : r1.cur.y, tz = pair ? Math.min(r1.cur.z, r2.cur.z) : r1.cur.z;
+    const C = castCamSolve(CAST.tgt, tx, ty, tz, r1.cur.b || 0, pair, dt);
+    wantP = C.P; wantL = C.L; snap = C.snap; follow = true;
+    const nm2 = pair && (BOARD.players || {})[CAST.tgt2] ? ` ↔ ${(BOARD.players[CAST.tgt2] || {}).name}` : '';
     setT($('#castWho'), `${roleLabel(pl1)}${pl1.name || '?'}${nm2}`);
     setT($('#castWhere'), placeOf(tx, ty, tz + 0.1));
   } else {
+    if (CCAM.key !== null) { CCAM.key = null; snap = true; } /* 항공샷으로 갈 때도 지붕을 뚫고 날아가지 않게 컷 */
     CAST.orbit += dt * 0.14;
     const cx = 18, cy = -24, rad = 52;
     wantP = W3(cx + Math.cos(CAST.orbit) * rad, cy + Math.sin(CAST.orbit) * rad, 34);
     wantL = W3(cx, cy, 4);
     setT($('#castWho'), '학교 전체 항공샷'); setT($('#castWhere'), '전주서중학교');
   }
-  if (!CAST.initCam) { CAST.camP.copy(wantP); CAST.camL.copy(wantL); CAST.initCam = true; }
+  if (!CAST.initCam || snap || follow) { CAST.camP.copy(wantP); CAST.camL.copy(wantL); CAST.initCam = true; } /* 따라가기는 위 계산기 안에서 이미 부드럽게 움직임 */
   else { const k = 1 - Math.exp(-4.5 * dt); CAST.camP.lerp(wantP, k); CAST.camL.lerp(wantL, k); }
   camera.position.copy(CAST.camP);
   if (CAST.ly || CAST.lp) { /* v2.9b: 중계자가 끈 만큼 보는 방향만 돌림 (자리·따라가기는 그대로) */
