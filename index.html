@@ -324,7 +324,8 @@ body.pkDrag #bRoster .pc{touch-action:none;cursor:grab}
 /* 오른쪽 */
 #bSide{display:grid;grid-template-rows:auto auto minmax(110px,1fr);grid-auto-rows:auto;gap:12px;min-height:0;overflow-y:auto}
 .bTop{display:grid;justify-items:center;gap:8px;padding:14px 12px 12px}
-.bTop #bQr{background:#fff;padding:9px;border-radius:12px;line-height:0}
+.bTop #bQr{background:#fff;padding:9px;border-radius:12px;line-height:0;cursor:zoom-in;position:relative}.bTop #bQr::after{content:'🔍 크게';position:absolute;right:6px;bottom:6px;font:700 12px/1 system-ui,sans-serif;background:rgba(0,0,0,.65);color:#fff;padding:4px 7px;border-radius:8px}
+#qrBig{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out}#qrBig[hidden]{display:none}#qrBig .qb{background:#fff;padding:3vmin;border-radius:3vmin;line-height:0}#qrBig .qc{color:#fff;font:800 clamp(24px,5vmin,52px)/1 system-ui,sans-serif}#qrBig .qc b{font-size:1.5em;letter-spacing:.1em;margin-left:.3em}#qrBig .qh{color:#bbb;font:600 clamp(14px,2.4vmin,22px)/1 system-ui,sans-serif}
 .bTop #bQr img,.bTop #bQr canvas{width:180px!important;height:180px!important}
 .bCode{display:flex;align-items:baseline;gap:12px}.bCode span{font-size:16px;color:var(--muted)}.bCode b{font-family:var(--f-display);font-size:60px;line-height:1;letter-spacing:.06em}
 .bTop .small{text-align:center;font-size:14px}
@@ -649,7 +650,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
     <div id="bMap" hidden><canvas id="bCv"></canvas><div id="bTabs"></div></div>
   </main>
   <aside id="bSide">
-    <div class="bTop panel"><div class="bCode"><span>오늘의 방</span><b id="bCodeTxt">----</b></div><div id="bQr"></div><p class="small">QR을 찍거나 초대 링크로 들어와<br>이름만 넣어요 (방 번호 필요 없음)</p></div>
+    <div class="bTop panel"><div class="bCode"><span>오늘의 방</span><b id="bCodeTxt">----</b></div><div id="bQr" title="누르면 크게 보여요"></div><p class="small">QR을 찍거나 초대 링크로 들어와<br>이름만 넣어요 (방 번호 필요 없음)</p></div>
     <div class="bCnt"><b id="bN">0</b>명 접속 중<small>들어온 적 있음 <span id="bNall">0</span>명</small></div>
     <div id="bFeedWrap" class="panel"><h3 id="bFeedH">들어온 친구</h3><ul id="gFeed"></ul></div>
     <div id="bChat" class="panel"><div class="bChatH"><h3>💬 채팅</h3><button id="bChatT" class="on">켜짐</button><button id="bChatX">지우기</button></div><ul id="bChatL"></ul><div class="bChatI"><input id="bChatIn" maxlength="40" placeholder="선생님 공지 (모두에게 보여요)" autocomplete="off"><button id="bChatGo">보내기</button></div></div>
@@ -5539,10 +5540,14 @@ function keepAlive(on) { // 화면 그리기(requestAnimationFrame)가 0.3초 �
   KA.wk.onmessage = () => { const now = performance.now(); if (frameN !== KA.frame) { KA.frame = frameN; KA.frameT = KA.last = now; return; } if (now - KA.frameT < 300 || !BOARD.on) return;
     const dt = Math.min(0.25, (now - KA.last) / 1000); KA.last = now; if (dt <= 0) return; GAME.playing = GAME.on && snow() >= GAME.t0; botsTick(dt); boardTick(dt); last = now; /* v2.6s: 화면이 돌아왔을 때 멈춘 시간을 또 세지 않게 */ };
 }
+function qrBigOpen(url, code) { let o = $('#qrBig'); if (!o) { o = document.createElement('div'); o.id = 'qrBig'; o.innerHTML = '<div class="qc">오늘의 방 <b></b></div><div class="qb"></div><div class="qh">아무 곳이나 누르면 닫혀요</div>'; o.onclick = () => { o.hidden = true; }; document.body.appendChild(o); addEventListener('keydown', e => { if (e.key === 'Escape') o.hidden = true; }); }
+  o.querySelector('b').textContent = code; const sz = Math.floor(Math.min(innerWidth * 0.8, innerHeight * 0.68)), box = o.querySelector('.qb'); box.innerHTML = ''; o.hidden = false;
+  if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: sz, height: sz, correctLevel: QRCode.CorrectLevel.M }); else box.textContent = url; }
 function teacherOpen(code) { keepAlive(true);
   BOARD.on = true; BOARD.code = code; $('#start').hidden = true; $('#board').hidden = false; document.body.classList.add('board');
   $('#bCodeTxt').textContent = code; const url = location.origin + location.pathname + (DEMO ? '?demo' : ''); /* 방 번호 없는 주소 */
   $('#bQr').innerHTML = ''; if (typeof QRCode !== 'undefined') new QRCode($('#bQr'), { text: url, width: 236, height: 236, correctLevel: QRCode.CorrectLevel.M }); else $('#bQr').textContent = url;
+  $('#bQr').onclick = () => qrBigOpen(url, code);
   const invite = DEMO ? url : location.origin + location.pathname; $('#bLink').onclick = () => { const t = `학교 술래잡기에 들어와요! 이름만 넣으면 돼요 👉 ${invite}`; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#bLink').textContent = '복사됨 ✓'; setTimeout(() => $('#bLink').textContent = '초대 링크 복사', 1500); }).catch(() => { window.prompt('초대 링크를 복사하세요', invite); }); };
   const root = DB.ref(ROOT + code);
   sub(root.child('players'), 'value', s => { BOARD.players = s.val() || {}; BOARD.tList = 0; });
