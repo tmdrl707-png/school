@@ -587,7 +587,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
     <div class="row" style="justify-content:space-between"><h2>연습 게임 · 봇과 함께</h2><button class="ghost" id="dgClose">닫기</button></div>
     <div class="grid-btn" id="dgModes"><button data-m="tag" aria-pressed="true">🔴 술래잡기</button><button data-m="zombie" aria-pressed="false">🧟 좀비 게임</button><button data-m="cops" aria-pressed="false">👮 경찰과 도둑</button><button data-m="treasure" aria-pressed="false">🎁 보물찾기</button><button data-m="zone" aria-pressed="false">🚩 학교 점령전</button></div>
     <p id="dgDesc"></p>
-    <div class="row" id="dgOpt"><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="10" inputmode="numeric" class="minIn"> 분</label><label id="dgTeamWrap" hidden>팀 <select id="dgTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select></label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
+    <div class="row" id="dgOpt"><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분</label><label id="dgTeamWrap" hidden>팀 <select id="dgTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select></label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
     <div class="row" style="gap:6px"><b style="font-size:14px">🎢 재미있는 길</b><span class="grid-btn" id="dgFun"><button data-k="zip" aria-pressed="true">🚡 짚라인</button><button data-k="slide" aria-pressed="true">🛝 미끄럼틀</button><button data-k="lad" aria-pressed="true">🪜 사다리</button><button data-k="pad" aria-pressed="true">🦘 트램펄린·방방</button><button data-k="climb" aria-pressed="true">🧗 기어오르기</button><button data-k="para" aria-pressed="true">🪂 낙하산</button><button data-k="tele" aria-pressed="true">🔭 망원경</button><button data-k="run" aria-pressed="true">🏃 50 m 달리기</button><button data-k="cat" aria-pressed="true">🐱 길고양이</button></span></div>
     <div class="row"><button class="go" id="dgStart">게임 시작</button><button class="ghost" id="dgPlus" hidden>시간 +1분</button><button class="ghost" id="dgZHide" hidden>🙈 점수 가리기</button><button class="ghost" id="dgStop" hidden>게임 끝내기 · 자유놀기로</button></div>
     <p class="small">연습판에서는 이 화면이 선생님 화면 대신 시작과 판정을 맡아요. 수업에서는 선생님 화면에서 시작합니다.</p>
@@ -620,7 +620,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
         <div id="gLast" hidden><span id="gLastTx"></span><button class="ghost" id="gLastAgain"></button><button class="ghost" id="gLastLog">📄 지난 판 기록</button></div>
         <p id="gDesc"></p>
         <div class="gCfg" id="gCfg" hidden>
-          <label>제한 시간 <input type="number" id="gMin" min="1" max="60" step="1" value="10" inputmode="numeric" class="minIn"> 분 <small>(1분 단위, 출발한 뒤부터 셈)</small></label>
+          <label>제한 시간 <input type="number" id="gMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분 <small>(1분 단위, 출발한 뒤부터 셈)</small></label>
           <label id="gHideWrap"><span id="gHideL">숨는 시간</span> <select id="gHide"><option value="20">20초</option><option value="30">30초</option><option value="45">45초</option><option value="60" selected>60초</option><option value="90">90초</option><option value="120">2분</option></select> <small>(경찰은 그동안 못 움직여요)</small></label>
           <label id="gTeamWrap" hidden>팀 <select id="gTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select> <small>(건물 안에서만 해요)</small></label><label id="gPickWrap">정하기 <select id="gPick"><option value="rand" selected>🎲 무작위</option><option value="hand">✋ 끌어서 정하기</option></select></label><button class="ghost" id="gPickRand" hidden>🎲 무작위로 채우기</button><span id="gPickInfo"></span>
           <label id="gItWrap"><span id="gItL">술래</span> <select id="gIt"></select>명 <small id="gItHint"></small></label>
@@ -4567,20 +4567,20 @@ function connProbe() { /* v2.6d: 연결이 살아 있는지 25초마다 서버�
    meta.game: { mode:'tag'|'zombie'|'cops', cfg:{time, countdown, it, spd, rescue}, t0(출발 시각), startT }   meta.result: { winner, reason, survL, endT, players:[…] }
    players/{pid}: role 'it'|'run'|'zom'|'hum'|'cop'|'rob', jail(도둑), spot(출발 자리), caughtT(잡힌 시각), freeT(무적 시작)
    ev: { k:'tag'|'bite'|'arrest'|'rescue'|'touch', f, to, t } */
-const RULES_V = 'v2.9b';
+const RULES_V = 'v2.9c';
 const AUTOFREE = 10000;
 const ROLE = { it: { n: '술래', e: '🔴', c: '#e0453f' }, run: { n: '도망자', e: '🏃', c: '#4fbf7a' }, zom: { n: '좀비', e: '🧟', c: '#6f9a3c' }, hum: { n: '생존자', e: '🙋', c: '#f2b632' }, cop: { n: '경찰', e: '👮', c: '#3f8de0' }, rob: { n: '도둑', e: '🥷', c: '#f0a030' }, tr: { n: '탐험가', e: '🎁', c: '#f2a922' }, zA: { n: '빨강 팀', e: '🟥', c: '#e5484d' }, zB: { n: '파랑 팀', e: '🟦', c: '#3b82f6' }, zC: { n: '노랑 팀', e: '🟨', c: '#e9b400' } };
 const JAILC = '#8c96a3';
 const MODE = {
-  tag: { n: '술래잡기', e: '🔴', c: '#e0453f', H: 'it', R: 'run', S: 'it', spd: 1.1, time: 10, frz: 20000, itL: '술래', spdL: '술래 속도', itN: n => n <= 10 ? 1 : n <= 20 ? 2 : 3,
+  tag: { n: '술래잡기', e: '🔴', c: '#e0453f', H: 'it', R: 'run', S: 'it', spd: 1.1, time: 7, frz: 20000, itL: '술래', spdL: '술래 속도', itN: n => n <= 10 ? 1 : n <= 20 ? 2 : 3,
     d: '술래가 도망자를 터치하면 역할이 바뀌어요. 잡힌 친구가 새 술래가 되어 20초를 센 뒤 출발하고, 잡은 친구는 도망자가 돼요 — 20초 안에 멀리 달아나요! 술래 수는 선생님이 정해요(많을수록 도망자가 어려워요). 술래는 걷기·달리기 속도와 달리기 시간이 더 많아요(기본 10%, 선생님이 정해요). 게임은 끊기지 않고 시간이 끝날 때까지 이어지고, 끝나면 술래를 오래·많이 한 순서가 나와요.' },
-  zombie: { n: '좀비 게임', e: '🧟', c: '#6f9a3c', H: 'zom', R: 'hum', S: 'zom', spd: 1.1, spd2: 0.9, time: 10, frz: 3000, cures: 20, itL: '대장 좀비', spdL: '대장 좀비 속도', spd2L: '감염 좀비 속도', itN: () => 1,
+  zombie: { n: '좀비 게임', e: '🧟', c: '#6f9a3c', H: 'zom', R: 'hum', S: 'zom', spd: 1.1, spd2: 0.9, time: 7, frz: 3000, cures: 20, itL: '대장 좀비', spdL: '대장 좀비 속도', spd2L: '감염 좀비 속도', itN: () => 1,
     d: '학교에 대장 좀비 👑가 나타났어요! 대장은 10% 빠르고 오래 달려요. 좀비에게 터치당하면 나도 좀비가 돼요(3초 뒤부터 움직임, 감염 좀비는 10% 느려요). 학교 곳곳 구석에 치료제 💉 20개가 숨어 있어요(건물 밖만 하는 판은 밖에). 치료제는 사람일 때만 주울 수 있어요. 미리 주워 두었다가 좀비에게 잡히면 30초 안에 💉 버튼으로 스스로 치료해요 — 치료제 없이 잡히면 그대로 좀비예요. 대장 좀비는 치료할 수 없어요. 좀비는 가까이 있는 사람의 기척을 느껴요 — 같은 층 가까이(벽 너머 교실 안도)에 사람이 있으면 잡기 버튼이 주황·빨강으로 빛나요. 끝까지 한 명이라도 살아남으면 생존자 승리!' },
-  cops: { n: '경찰과 도둑', e: '👮', c: '#3f8de0', H: 'cop', R: 'rob', S: 'rob', spd: 1.05, time: 10, frz: 3000, itL: '경찰', spdL: '도둑 속도', itN: n => n <= 6 ? Math.ceil(n / 2) : n <= 12 ? Math.round(n / 3) : Math.round(n / 4),
+  cops: { n: '경찰과 도둑', e: '👮', c: '#3f8de0', H: 'cop', R: 'rob', S: 'rob', spd: 1.05, time: 7, frz: 3000, itL: '경찰', spdL: '도둑 속도', itN: n => n <= 6 ? Math.ceil(n / 2) : n <= 12 ? Math.round(n / 3) : Math.round(n / 4),
     d: '경찰이 도둑을 터치하면 운동장 한가운데 감옥으로 가요. 감옥에 친구가 있으면 학교 어딘가에 🔑 열쇠가 나타나요(도둑 화면에 위치). 자유로운 도둑이 열쇠를 주워 감옥 창살에 닿으면 갇힌 친구가 모두 풀려나요. 열쇠를 든 도둑은 머리 위에 금색 열쇠가 떠 있고, 잡히면 열쇠는 다른 곳으로 가요(설정에서 ✋ 터치를 고르면 감옥 친구를 터치해 한 명씩 구출). 도둑은 5% 더 빨라서 혼자 쫓으면 잘 안 잡혀요 — 막다른 곳으로 몰거나 둘이 함께 잡아요. 시간 안에 도둑을 모두 가두면 경찰 승리! 경찰이 1층 경비실에 들어가면 CCTV 화면이 떠요 — 1~5층·학교 밖을 골라 도둑 위치를 점으로 보고, 같은 교실 경찰끼리 말로 작전을 짜요(선생님이 CCTV를 끈 판에는 안 떠요).' },
-  treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 5, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
+  treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 7, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
     d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' },
-  zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 10, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
+  zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
     d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 빈 구역은 5초, 상대 팀 구역은 10초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 가진 구역은 10초마다 점수가 쌓여요 — 일반 교실 1점, 과학·음악·미술실 같은 특별실 1.5점, 도서실·식생활관 2점, 강당 3점. 끝났을 때 점수가 가장 높은 팀이 승리!' }
 };
 const FREE = { n: '자유놀기', e: '🎈', d: '교정 안을 자유롭게 돌아다녀요. 친구 옆에서 터치하거나 4종 감정표현을 쓸 수 있어요. 게임을 하려면 위에서 술래잡기·좀비 게임·경찰과 도둑·보물찾기·학교 점령전 중 하나를 고르세요.' };
@@ -4612,7 +4612,7 @@ const cureLeft = pl => pl && pl.role === 'zom' && !pl.boss && pl.caughtT ? CUREW
 function selfCure(pid = NET.pid) { const pl = PLS()[pid] || {}; if (!GAME.playing || GAME.mode !== 'zombie' || !pl.cure || cureLeft(pl) <= 0) return false; const root = DB.ref(ROOT + (NET.code || BOARD.code)), now = snow();
   root.update({ [`players/${pid}/role`]: 'hum', [`players/${pid}/cure`]: null, [`players/${pid}/caughtT`]: null, [`players/${pid}/freeT`]: now }); root.child('ev').push({ k: 'cure', f: pid, to: pid, t: now }); return true; }
 const timeLeft = () => Math.max(0, GAME.t0 + (GAME.cfg.time || 5) * 60000 - snow());
-const cfgMin = id => Math.max(1, Math.min(60, Math.round(+$(id).value) || 10));
+const cfgMin = id => Math.max(1, Math.min(60, Math.round(+$(id).value) || 7));
 const mmss = ms => { const s = Math.ceil(ms / 1000); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; };
 
 /* ── 행동 판정 (나·봇 공통): 누가 누구를 터치하면 무슨 일이 생기나 ── */
