@@ -260,6 +260,8 @@ body.annc #toast{top:calc(18% + 78px + var(--sa-t))}
 .gTimer{display:flex;align-items:baseline;gap:14px}.gTimer b{font-family:var(--f-display);font-size:56px;line-height:1;font-variant-numeric:tabular-nums}.gTimer span{font-size:18px;color:var(--muted)}
 #gCnt{font-size:22px;font-weight:700;flex:1 1 auto}
 #gStop,#gPlus{font-size:17px;padding:11px 18px}
+.teamPick{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:2px solid #7c5cff;border-radius:12px;background:#7c5cff1f}.teamPick[hidden]{display:none}.teamPick b{font-size:18px;color:#e6defe}.teamPick small{color:var(--muted)}
+.seg{display:inline-flex;gap:6px}.seg button{font-size:18px;font-weight:700;padding:8px 16px;border-radius:10px;border:2px solid #ffffff30;background:#0f172a;color:#cbd5e1;cursor:pointer}.seg button.on{background:#7c5cff;border-color:#c4b5ff;color:#fff}
 .minIn{width:72px;padding:7px 10px;font-size:18px;text-align:center}
 .aw p{margin:6px 0 4px;font-size:16px}.aw>div{display:flex;flex-wrap:wrap;gap:6px}.aw .mate{font-size:18px;padding:7px 12px}.aw small{color:var(--muted)}
 #gRank p{margin:6px 0 4px;font-size:16px}#gRank p small{color:var(--muted)}#gRank>div{display:flex;flex-wrap:wrap;gap:5px;max-height:30vh;overflow:auto}#gRank .mate{font-size:14px;padding:5px 9px}
@@ -587,7 +589,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
     <div class="row" style="justify-content:space-between"><h2>연습 게임 · 봇과 함께</h2><button class="ghost" id="dgClose">닫기</button></div>
     <div class="grid-btn" id="dgModes"><button data-m="tag" aria-pressed="true">🔴 술래잡기</button><button data-m="zombie" aria-pressed="false">🧟 좀비 게임</button><button data-m="cops" aria-pressed="false">👮 경찰과 도둑</button><button data-m="treasure" aria-pressed="false">🎁 보물찾기</button><button data-m="zone" aria-pressed="false">🚩 학교 점령전</button></div>
     <p id="dgDesc"></p>
-    <div class="row" id="dgOpt"><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분</label><label id="dgTeamWrap" hidden>팀 <select id="dgTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select></label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
+    <div class="row" id="dgOpt"><div id="dgTeamWrap" class="teamPick" hidden><b>팀 수</b> <span class="seg" data-for="dgTeams"><button type="button" data-v="2">🟥🟦 2팀</button><button type="button" data-v="3">🟥🟦🟨 3팀</button></span><select id="dgTeams" hidden><option value="2" selected>2팀</option><option value="3">3팀</option></select></div><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분</label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
     <div class="row" style="gap:6px"><b style="font-size:14px">🎢 재미있는 길</b><span class="grid-btn" id="dgFun"><button data-k="zip" aria-pressed="true">🚡 짚라인</button><button data-k="slide" aria-pressed="true">🛝 미끄럼틀</button><button data-k="lad" aria-pressed="true">🪜 사다리</button><button data-k="pad" aria-pressed="true">🦘 트램펄린·방방</button><button data-k="climb" aria-pressed="true">🧗 기어오르기</button><button data-k="para" aria-pressed="true">🪂 낙하산</button><button data-k="tele" aria-pressed="true">🔭 망원경</button><button data-k="run" aria-pressed="true">🏃 50 m 달리기</button><button data-k="cat" aria-pressed="true">🐱 길고양이</button></span></div>
     <div class="row"><button class="go" id="dgStart">게임 시작</button><button class="ghost" id="dgPlus" hidden>시간 +1분</button><button class="ghost" id="dgZHide" hidden>🙈 점수 가리기</button><button class="ghost" id="dgStop" hidden>게임 끝내기 · 자유놀기로</button></div>
     <p class="small">연습판에서는 이 화면이 선생님 화면 대신 시작과 판정을 맡아요. 수업에서는 선생님 화면에서 시작합니다.</p>
@@ -620,9 +622,10 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
         <div id="gLast" hidden><span id="gLastTx"></span><button class="ghost" id="gLastAgain"></button><button class="ghost" id="gLastLog">📄 지난 판 기록</button></div>
         <p id="gDesc"></p>
         <div class="gCfg" id="gCfg" hidden>
+          <div id="gTeamWrap" class="teamPick" hidden><b>팀 수</b> <span class="seg" data-for="gTeams"><button type="button" data-v="2">🟥🟦 2팀</button><button type="button" data-v="3">🟥🟦🟨 3팀</button></span><select id="gTeams" hidden><option value="2" selected>2팀</option><option value="3">3팀</option></select> <small>먼저 골라요 · 1팀 도서실 · 2팀 식생활관 · 3팀 본교무실에서 출발</small></div>
           <label>제한 시간 <input type="number" id="gMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분 <small>(1분 단위, 출발한 뒤부터 셈)</small></label>
           <label id="gHideWrap"><span id="gHideL">숨는 시간</span> <select id="gHide"><option value="20">20초</option><option value="30">30초</option><option value="45">45초</option><option value="60" selected>60초</option><option value="90">90초</option><option value="120">2분</option></select> <small>(경찰은 그동안 못 움직여요)</small></label>
-          <label id="gTeamWrap" hidden>팀 <select id="gTeams"><option value="2" selected>2팀</option><option value="3">3팀</option></select> <small>(건물 안에서만 해요)</small></label><label id="gPickWrap">정하기 <select id="gPick"><option value="rand" selected>🎲 무작위</option><option value="hand">✋ 끌어서 정하기</option></select></label><button class="ghost" id="gPickRand" hidden>🎲 무작위로 채우기</button><span id="gPickInfo"></span>
+          <label id="gPickWrap">정하기 <select id="gPick"><option value="rand" selected>🎲 무작위</option><option value="hand">✋ 끌어서 정하기</option></select></label><button class="ghost" id="gPickRand" hidden>🎲 무작위로 채우기</button><span id="gPickInfo"></span>
           <label id="gItWrap"><span id="gItL">술래</span> <select id="gIt"></select>명 <small id="gItHint"></small></label>
           <label id="gSpdWrap" hidden><span id="gSpdL">도둑 속도</span> <select id="gSpd"><option value="0.9">−10%</option><option value="0.95">−5%</option><option value="1">같게</option><option value="1.05">+5%</option><option value="1.1" selected>+10%</option><option value="1.2">+20%</option></select></label>
           <label id="gSpd2Wrap" hidden><span>감염 좀비 속도</span> <select id="gSpd2"><option value="0.9" selected>−10%</option><option value="0.95">−5%</option><option value="1">같게</option></select></label>
@@ -5117,11 +5120,11 @@ function rpBuf(r, d) { const now = Date.now(), st = d.t || now, o = now - st, B 
 function rpPos(r) { const B = r.buf; if (!B || !B.length) return null; const rt = Date.now() - r.off - RPD; while (B.length > 2 && B[1].t <= rt) B.shift();
   const a = B[0]; if (rt <= a.t || B.length === 1) return B.length === 1 ? rpEx(B, rt) : a; const c = B[1]; if (rt <= c.t) { const k = (rt - a.t) / Math.max(1, c.t - a.t); return { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k, z: a.z + (c.z - a.z) * k, b: c.b }; } return rpEx(B, rt); }
 function rpEx(B, rt) { const L = B[B.length - 1], K = B[B.length - 2]; if (!K || L.s < 0.5 || rt <= L.t) return L; const g = (L.t - K.t) / 1000; if (g <= 0 || g > 0.6) return L; const vx = (L.x - K.x) / g, vy = (L.y - K.y) / g; if (Math.hypot(vx, vy) > 14) return L; const e = Math.min(rt - L.t, 150) / 1000; return { x: L.x + vx * e, y: L.y + vy * e, z: L.z, b: L.b }; }
-function rpRemove(pid) { const r = RP.get(pid); if (!r) return; scene.remove(r.A.grp); r.A.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); RP.delete(pid); }
+function rpRemove(pid) { const r = RP.get(pid); if (!r) return; bubDrop(pid); scene.remove(r.A.grp); r.A.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); RP.delete(pid); }
 function tagVis(r, dist, dt) { // 이름표 때문에 숨은 곳이 들키지 않게
   if (!GAME.on) return dist < 40; const me = roleOf(NET.pid), tr = roleOf(r.pid); if (!me || !tr || me === tr) return dist < 40; /* 같은 편·관전 */
   if (dist > (r.c ? 3 : 7)) return false; r.losT = (r.losT || 0) - dt; if (r.losT <= 0) { r.losT = 0.25; const z = P.z + 1.35; r.los = !segHit(P.x, P.y, r.cur.x, r.cur.y, Math.min(z, r.cur.z + 0.9), Math.max(z, r.cur.z + 0.9) + 0.05); } return !!r.los; }
-function rpUpdate(dt) {
+function rpUpdate(dt) { bubTick(dt); /* v2.9e */
   const k = Math.min(1, dt * 11), kz = Math.min(1, dt * 14);
   const cast = !!(BOARD.on && typeof CAST !== 'undefined' && CAST.on);
   const refX = cast ? camera.position.x : P.x, refY = cast ? -camera.position.z : P.y;
@@ -6292,10 +6295,44 @@ function chatSend(txt, teacher) { const r = chatRef(); const raw = String(txt ||
   if (!teacher) { CHAT.same = CHAT.lastM === txt ? (CHAT.same || 0) + 1 : 0; CHAT.lastM = txt; } CHAT.lastT = Date.now(); const v = { n: teacher ? '선생님' : (NET.name || '?'), p: teacher ? 'teacher' : NET.pid, m: txt, t: snow() }; if (teacher) v.tc = true; try { Promise.resolve(r.push(v)).catch(e => console.warn('채팅 보내기 실패', e)); } catch (e) { console.warn('채팅 보내기 실패', e); } return true; }
 const CHATSEEN = { s: new Map(), b: new Map() };
 function chatDup(key, v, w) { const M = CHATSEEN[w], now = Date.now(); if (M.size > 300) M.clear(); if (M.has('k' + key)) return true; M.set('k' + key, now); const c = 'c' + (v.p || '') + '|' + v.m, last = M.get(c), t = v.t || now; M.set(c, t); return last !== undefined && Math.abs(t - last) < 1500; } /* v2.6h */
-function chatShow(key, v) { if (!v || !v.m || v.sys) return; if (chatDup(key, v, 's')) return; /* 벌칙 줄은 선생님 화면에만 */ if (!v.tc && !chatOn()) return; if ((v.t || 0) < (NET.joinT || 0) - 60000) return; const box = $('#chatLog'); if (!box) return;
+function chatShow(key, v) { if (!v || !v.m || v.sys) return; if (chatDup(key, v, 's')) return; /* 벌칙 줄은 선생님 화면에만 */ if (!v.tc && !chatOn()) return; if ((v.t || 0) < (NET.joinT || 0) - 60000) return; bubShow(v); const box = $('#chatLog'); if (!box) return;
   const d = document.createElement('div'); d.dataset.k = key; if (v.tc) d.className = 'tc'; const b = document.createElement('b'); b.textContent = (v.tc ? '📢 ' : '') + v.n; d.append(b, document.createTextNode(chatClean(v.m))); box.append(d);
   while (box.children.length > 6) box.firstChild.remove(); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700); }, v.tc ? 25000 : 15000); }
-function chatBoardLine(key, v) { const ul = $('#bChatL'); if (!ul || !v || !v.m) return; if (chatDup(key, v, 'b')) return; const li = document.createElement('li'); li.dataset.k = key; if (v.tc) li.className = 'tc'; if (v.sys) li.className = 'sys'; const b = document.createElement('b'); b.textContent = (v.tc ? '📢 ' : v.sys ? '🚫 ' : '') + v.n; li.append(b, document.createTextNode(chatClean(v.m))); ul.append(li); while (ul.children.length > 40) ul.firstChild.remove(); ul.scrollTop = ul.scrollHeight; }
+function chatBoardLine(key, v) { const ul = $('#bChatL'); if (!ul || !v || !v.m) return; if (chatDup(key, v, 'b')) return; bubShow(v); const li = document.createElement('li'); li.dataset.k = key; if (v.tc) li.className = 'tc'; if (v.sys) li.className = 'sys'; const b = document.createElement('b'); b.textContent = (v.tc ? '📢 ' : v.sys ? '🚫 ' : '') + v.n; li.append(b, document.createTextNode(chatClean(v.m))); ul.append(li); while (ul.children.length > 40) ul.firstChild.remove(); ul.scrollTop = ul.scrollHeight; }
+/* v2.9e: 💬 채팅 말풍선 — 쓴 사람 캐릭터 머리 위에 6초 동안 */
+const BUB = new Map(), BUBT = 6;
+function bubSprite(text) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), F = '700 30px ' + FONT, MW = 420; g.font = F;
+  const lines = []; let cur = '';
+  for (const ch of [...text]) { if (g.measureText(cur + ch).width > MW && cur) { lines.push(cur); cur = ch.trim() ? ch : ''; if (lines.length === 3) break; } else cur += ch; }
+  if (lines.length < 3 && cur) lines.push(cur); else if (lines.length === 3 && cur) lines[2] = lines[2].slice(0, -1) + '…';
+  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 44, lh = 38, h = lines.length * lh + 26, tail = 18;
+  cv.width = 512; cv.height = h + tail + 6; g.font = F;
+  const x0 = (512 - w) / 2; g.fillStyle = 'rgba(255,255,255,.96)'; g.strokeStyle = 'rgba(15,23,42,.35)'; g.lineWidth = 3;
+  roundRect(g, x0, 3, w, h, 20); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(256 - 13, h + 1); g.lineTo(256, h + tail); g.lineTo(256 + 13, h + 1); g.closePath(); g.fill();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, 256, 3 + 13 + lh * i + lh / 2));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));
+  const W = 2.1; sp.scale.set(W, W * cv.height / 512, 1); sp.center.set(0.5, 0); sp.renderOrder = 8; return sp;
+}
+function bubDrop(pid) { const b = BUB.get(pid); if (!b) return; if (b.sp.parent) b.sp.parent.remove(b.sp); b.sp.material.map.dispose(); b.sp.material.dispose(); BUB.delete(pid); }
+function bubShow(v) {
+  if (!v || !v.p || v.tc || v.sys || v.p === 'teacher') return; const txt = chatClean(v.m); if (!txt) return;
+  if (Date.now() - (v.t || Date.now()) + (GAME.offset || 0) > 15000) return; /* 들어오기 전 오래된 말은 띄우지 않음 */
+  bubDrop(v.p); BUB.set(v.p, { sp: bubSprite(txt), t: BUBT });
+}
+function bubTick(dt) {
+  for (const [pid, b] of BUB) {
+    b.t -= dt; if (b.t <= 0) { bubDrop(pid); continue; }
+    const mine = !BOARD.on && pid === NET.pid, r = mine ? null : RP.get(pid);
+    let grp, y, vis;
+    if (mine) { grp = ME.grp; y = (ME.tagY || 1.72) + 0.12 - 0.45 * (P.cr || 0) - 0.75 * (P.pr || 0); vis = !P.first && !(TELE && TELE.on); }
+    else { if (!r || !r.init) continue; grp = r.A.grp; y = r.tag.position.y + 0.26 + (r.waveT > 0 ? 0.75 : 0); vis = r.tag.visible; }
+    if (b.sp.parent !== grp) { if (b.sp.parent) b.sp.parent.remove(b.sp); grp.add(b.sp); }
+    b.sp.position.y = y; b.sp.visible = vis; b.sp.material.opacity = Math.min(1, b.t / 0.5);
+  }
+}
 function chatSub(root, board) { const q = root.child('chat').limitToLast(board ? 40 : 15);
   sub(q, 'child_added', s => board ? chatBoardLine(s.key, s.val()) : chatShow(s.key, s.val()));
   sub(root.child('chat'), 'child_removed', s => document.querySelectorAll(`#chatLog [data-k="${s.key}"], #bChatL [data-k="${s.key}"]`).forEach(e => e.remove())); }
@@ -6424,6 +6461,10 @@ function zoneAssign(ids, cfg, up, runners) { /* 팀 나누기: 직접 고른 팀
   ids.forEach(k => { up[`players/${k}/role`] = tm[k]; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; up[`players/${k}/spot`] = roomSpot(ZHOME[T.indexOf(tm[k])] || '도서실'); runners.push(k); }); /* v2.9d: 팀별 출발 방 */
   return tm;
 }
+/* v2.9e: 점령전 팀 수(2팀/3팀)를 큰 버튼으로 맨 앞에서 고름 */
+function segPaint() { document.querySelectorAll('.seg').forEach(g => { const sel = document.getElementById(g.dataset.for); if (!sel) return; g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value)); }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.seg button'); if (!b) return; e.preventDefault(); const sel = document.getElementById(b.parentNode.dataset.for); if (!sel || sel.value === b.dataset.v) return segPaint(); sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); segPaint(); });
+setTimeout(segPaint, 0);
 function zPickFill() { const ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false)), T = ZT.slice(0, +(($('#gTeams') || {}).value) === 3 ? 3 : 2), Z = BOARD.zTeam = {};
   const hum = ids.filter(k => !BOARD.players[k].bot), bots = ids.filter(k => BOARD.players[k].bot); [...hum, ...bots].forEach((k, i) => { Z[k] = T[i % T.length]; }); BOARD.tList = 0; }
 function zCycle(pid) { const T = ZT.slice(0, +(($('#gTeams') || {}).value) === 3 ? 3 : 2), Z = BOARD.zTeam = BOARD.zTeam || {}, i = T.indexOf(Z[pid]); Z[pid] = T[(i + 1) % T.length]; BOARD.tList = 0; }
