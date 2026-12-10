@@ -4567,7 +4567,7 @@ function connProbe() { /* v2.6d: 연결이 살아 있는지 25초마다 서버�
    meta.game: { mode:'tag'|'zombie'|'cops', cfg:{time, countdown, it, spd, rescue}, t0(출발 시각), startT }   meta.result: { winner, reason, survL, endT, players:[…] }
    players/{pid}: role 'it'|'run'|'zom'|'hum'|'cop'|'rob', jail(도둑), spot(출발 자리), caughtT(잡힌 시각), freeT(무적 시작)
    ev: { k:'tag'|'bite'|'arrest'|'rescue'|'touch', f, to, t } */
-const RULES_V = 'v2.9d';
+const RULES_V = 'v2.9e';
 const AUTOFREE = 10000;
 const ROLE = { it: { n: '술래', e: '🔴', c: '#e0453f' }, run: { n: '도망자', e: '🏃', c: '#4fbf7a' }, zom: { n: '좀비', e: '🧟', c: '#6f9a3c' }, hum: { n: '생존자', e: '🙋', c: '#f2b632' }, cop: { n: '경찰', e: '👮', c: '#3f8de0' }, rob: { n: '도둑', e: '🥷', c: '#f0a030' }, tr: { n: '탐험가', e: '🎁', c: '#f2a922' }, zA: { n: '빨강 팀', e: '🟥', c: '#e5484d' }, zB: { n: '파랑 팀', e: '🟦', c: '#3b82f6' }, zC: { n: '노랑 팀', e: '🟨', c: '#e9b400' } };
 const JAILC = '#8c96a3';
@@ -4581,7 +4581,7 @@ const MODE = {
   treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 7, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
     d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' },
   zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
-    d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 1팀은 도서실, 2팀은 식생활관(3팀은 강당)에서 출발해요. 빈 구역은 5초, 상대 팀 구역은 10초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 가진 구역은 10초마다 점수가 쌓여요 — 일반 교실 1점, 과학·음악·미술실 같은 특별실 1.5점, 도서실·식생활관 2점, 강당 3점. 끝났을 때 점수가 가장 높은 팀이 승리!' }
+    d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 1팀은 도서실, 2팀은 식생활관(3팀은 3층 본교무실)에서 출발해요. 빈 구역은 5초, 상대 팀 구역은 10초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 가진 구역은 10초마다 점수가 쌓여요 — 일반 교실 1점, 과학·음악·미술실 같은 특별실 1.5점, 도서실·식생활관 2점, 강당 3점. 끝났을 때 점수가 가장 높은 팀이 승리!' }
 };
 const FREE = { n: '자유놀기', e: '🎈', d: '교정 안을 자유롭게 돌아다녀요. 친구 옆에서 터치하거나 4종 감정표현을 쓸 수 있어요. 게임을 하려면 위에서 술래잡기·좀비 게임·경찰과 도둑·보물찾기·학교 점령전 중 하나를 고르세요.' };
 const HUNT = r => r === 'it' || r === 'zom' || r === 'cop', RUNR = r => r === 'run' || r === 'hum' || r === 'rob';
@@ -5993,8 +5993,8 @@ if (!DEMO) { const bt = $('#vtBtn'); if (bt) { bt.hidden = false; $('#vtN').hidd
 const AREA = { all: '🏫 학교 전체', in: '🏢 건물 안만', out: '🌳 건물 밖만', yard: '⚽ 운동장 주변만', front: '🏠 학교 앞' }; /* v2.1c: 학교 앞 = 건물 안 + 운동장 주변 · v2.9a: 옥상·높은 곳 포함 */
 function areaOf(sel, mode) { const v = ($(sel) || {}).value || 'all'; if (mode === 'zone') return 'in'; return mode === 'cops' && v === 'in' ? 'all' : AREA[v] ? v : 'all'; } // 경찰과 도둑: 감옥(운동장 가운데)이 밖이라 건물 안만은 없음
 function areaPaint(sel, mode) { const s = $(sel); if (!s) return; const o = s.querySelector('[value=in]'); if (o) { o.disabled = mode === 'cops'; o.textContent = mode === 'cops' ? '🏢 건물 안만 (감옥이 밖이라 안 됨)' : AREA.in; } if (mode === 'cops' && s.value === 'in') s.value = 'all'; }
-/* v2.9d: 점령전 팀별 출발 방 — 1팀 도서실, 2팀 식생활관(급식실), 3팀 강당 */
-const ZHOME = ['도서실', '식생활관', '강당'];
+/* v2.9d: 점령전 팀별 출발 방 — 1팀 도서실, 2팀 식생활관(급식실), 3팀 3층 본교무실 */
+const ZHOME = ['도서실', '식생활관', '본교무실'];
 function roomSpot(name) {
   const r = ROOMS.find(q => q.name === name); if (!r) return randInside();
   for (let k = 0; k < 160; k++) { const a = r.a0 + 0.8 + Math.random() * (r.a1 - r.a0 - 1.6), b0 = Math.min(r.b0, r.b1), b = b0 + 0.8 + Math.random() * (Math.abs(r.b1 - r.b0) - 1.6), [X, Y] = r.fr.to(a, b), z = groundZ(X, Y, FL(r.f) + 0.3);
