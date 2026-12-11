@@ -224,7 +224,7 @@ body.annc #toast{top:calc(18% + 78px + var(--sa-t))}
 #bCure{left:50%;bottom:calc(178px + var(--sa-b));transform:translateX(-50%);padding:14px 26px;border-radius:30px;border:3px solid #fff;background:#2f9e6a;color:#fff;font-size:22px;font-weight:800;box-shadow:0 6px 22px rgba(0,0,0,.4);z-index:16;pointer-events:auto;animation:curePulse 1s ease-in-out infinite}
 @keyframes curePulse{50%{transform:translateX(-50%) scale(1.07)}}
 #ghud #gInfo{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-#ghud.tight{white-space:normal}#ghud.tight #gRole,#ghud.tight #gTime{white-space:nowrap;flex:none}#ghud.tight #gInfo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;line-height:1.25;min-width:0}
+#ghud.tight{white-space:normal}#ghud.tight2{flex-wrap:wrap;justify-content:center;row-gap:3px;padding:5px 8px}#ghud.tight2 #gInfo{flex-basis:100%;text-align:center;-webkit-line-clamp:1;font-size:12.5px}body.hud2 #annc{top:calc(84px + var(--sa-t))}#ghud.tight #gRole,#ghud.tight #gTime{white-space:nowrap;flex:none}#ghud.tight #gInfo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;line-height:1.25;min-width:0}
 .board #ghud{display:none}
 #hint{top:calc(64px + var(--sa-t))!important}
 #result .card{max-width:520px}
@@ -458,6 +458,25 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
 #castUI{position:fixed;inset:0;z-index:18;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:16px 20px;gap:12px}
 #castLookTip{margin-top:6px;padding-left:4px;font-size:12px;color:#fff;opacity:.65;pointer-events:none;text-shadow:0 1px 3px #000}
 #castUI[hidden]{display:none!important}
+#castUI.ros{padding-right:calc(var(--rosW) + 32px)}
+#castUI{--rosW:clamp(210px,21vw,360px)}
+#castUI.rosm{padding-right:190px}
+#castRoster{position:fixed;top:16px;right:16px;width:var(--rosW);max-height:calc(100vh - 32px);display:flex;flex-direction:column;border-radius:16px;background:rgba(10,16,24,.84);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 8px 28px rgba(0,0,0,.4);pointer-events:auto;color:#fff;overflow:hidden}
+#castRoster[hidden]{display:none!important}
+#castRoster.min{width:auto}#castRoster.min #castRosBody{display:none}
+#castRosBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;background:none;border:0;color:#fff;font:inherit;font-size:clamp(15px,1vw,19px);font-weight:800;cursor:pointer;width:100%;text-align:left;white-space:nowrap}
+#castRosBtn i{font-style:normal;font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.14)}
+#castRosBody{overflow:auto;padding:0 12px 12px;display:grid;gap:11px;align-content:start}
+.crG{display:grid;gap:6px}
+.crH{display:flex;align-items:center;gap:6px;font-size:clamp(15px,1vw,19px);font-weight:800;color:var(--c)}
+.crH b{color:#fff;background:var(--c);border-radius:8px;padding:1px 8px;font-size:.92em}
+.crH small{margin-left:auto;color:#d8e4ec;font-size:.85em;font-weight:700;white-space:nowrap}
+.crL{display:flex;flex-wrap:wrap;gap:4px}
+.cr{font-size:clamp(14px,.95vw,18px);font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.1);border:1.5px solid transparent;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cr small{margin-left:4px;color:#ffd84a;font-size:12px}
+.cr.on{border-color:#ffd84a;background:rgba(255,216,74,.24)}
+.cr.off{opacity:.42}
+.crE{font-size:13px;color:#94a3b8}
 #castTop{display:grid;gap:8px;justify-items:center}
 .castHead{display:flex;align-items:center;gap:14px;padding:10px 20px;border-radius:16px;background:rgba(10,16,24,.84);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 8px 28px rgba(0,0,0,.4);max-width:96vw}
 #castMode{padding:5px 12px;border-radius:9px;font-weight:800;font-size:18px;color:#fff}
@@ -667,6 +686,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
     <div class="castHead"><span id="castMode">🎈 자유놀기</span><b id="castClock">LIVE</b><span id="castStat">중계 대기 중</span></div>
     <div id="castTicker" hidden></div>
   </div>
+  <div id="castRoster" hidden><button id="castRosBtn" type="button"><span id="castRosT">👥 누가 어느 편?</span><i id="castRosI">접기 －</i></button><div id="castRosBody"></div></div>
   <div id="castMid"><div id="castFocus">🎥 <span id="castWho">학교 전체 항공샷</span> <small id="castWhere"></small></div><div id="castLookTip">🖱️ 화면을 끌면 보는 방향만 바뀌어요 · 두 번 누르면 원래대로</div></div>
   <div id="castBar">
     <button id="castAuto" aria-pressed="true">🤖 자동 감독 ON</button>
@@ -4886,11 +4906,11 @@ const countOf = (ps, mode, items) => { const m = MODE[mode]; if (!m) return ''; 
   if (mode === 'cops') { const fr = L.filter(p => p.role === 'rob' && !p.jail).length; return `👮 경찰 ${h} · 🥷 자유 ${fr} · 🔒 감옥 ${L.filter(p => p.role === 'rob' && p.jail).length} · ${fr > h ? '🥷 도둑 우세' : fr < h ? '👮 경찰 우세' : '⚖️ 동점'}`; }
   return `${ROLE[m.H].e} ${ROLE[m.H].n} ${h} · ${ROLE[m.R].e} ${ROLE[m.R].n} ${L.filter(p => p.role === m.R).length}`; };
 function ghudFit() { /* v2.9g: 미니맵과 오른쪽 위 버튼 사이 빈 곳만 쓰기 */
-  const h = $('#ghud'); if (!h || h.hidden) return; const W = innerWidth, cx = W / 2; let L = 8, R = W - 8;
+  const h = $('#ghud'); if (!h || h.hidden) { document.body.classList.remove('hud2'); return; } const W = innerWidth, cx = W / 2; let L = 8, R = W - 8;
   const tb = $('#topbtns'); if (tb) { const xs = [...tb.children].filter(b => !b.hidden && b.getClientRects().length).map(b => b.getBoundingClientRect().left); if (xs.length) R = Math.min(...xs) - 8; }
   const mb = $('#mapbox'); if (mb && mb.getClientRects().length) { const q = mb.getBoundingClientRect(); if (q.top < 90 && q.width) L = q.right + 8; }
   const c2 = Math.floor(2 * Math.min(cx - L, R - cx)), wide = c2 >= 540, mw = wide ? Math.min(560, c2) : Math.max(220, Math.floor(R - L)), lx = wide ? '50%' : Math.round((L + R) / 2) + 'px', key = mw + '|' + lx;
-  if (h.dataset.mw !== key) { h.dataset.mw = key; h.style.maxWidth = mw + 'px'; h.style.left = lx; h.classList.toggle('tight', !wide); } }
+  if (h.dataset.mw !== key) { h.dataset.mw = key; h.style.maxWidth = mw + 'px'; h.style.left = lx; h.classList.toggle('tight', !wide); h.classList.toggle('tight2', !wide && R - L < 340); } document.body.classList.toggle('hud2', h.classList.contains('tight2')); } /* v2.9g: 아주 좁으면 정보줄을 아랫줄로 */
 function gameHud() {
   const h = $('#ghud'), th = $('#trHud');
   if (th) th.hidden = !(NET.on && GAME.on && GAME.mode === 'treasure');
@@ -4917,8 +4937,11 @@ function gameHud() {
     return;
   }
   if (P.frozen > 0) { $('#gInfo').textContent = `${Math.ceil(P.frozen)}초 뒤 출발!`; return; }
-  const cl = cureLeft(me); $('#gInfo').textContent = me.jail ? (keyMode() ? keyJailTxt() : '🔒 감옥 — 친구가 터치해 주면 풀려나요') : cl > 0 && me.cure ? `💉 ${Math.ceil(cl / 1000)}초 안에 치료제 쓰기! · ` : (me.cure && me.role === 'hum' ? '💉 치료제 있음 · ' : '') + (keyMode() ? keyHudTxt(me) : '') + countOf(NET.players, GAME.mode, ITEMS.data);
+  const cnt = $('#ghud').classList.contains('tight') ? countShort(countOf(NET.players, GAME.mode, ITEMS.data)) : countOf(NET.players, GAME.mode, ITEMS.data); /* v2.9g: 좁은 폰에서는 짧게 */
+  const cl = cureLeft(me); $('#gInfo').textContent = me.jail ? (keyMode() ? keyJailTxt() : '🔒 감옥 — 친구가 터치해 주면 풀려나요') : cl > 0 && me.cure ? `💉 ${Math.ceil(cl / 1000)}초 안에 치료제 쓰기! · ` : (me.cure && me.role === 'hum' ? '💉 치료제 있음 · ' : '') + (keyMode() ? keyHudTxt(me) : '') + cnt;
 }
+/* '👮 경찰 5 · 🥷 자유 16 · 🔒 감옥 0 · 🥷 도둑 우세' → '👮5 🥷16 🔒0 · 🥷우세' */
+const countShort = t => String(t).replace(/(\S) (?:경찰|자유|감옥|술래|도망자|좀비|생존자|남은 치료제) (\d)/g, '$1$2').replace(/ (?:도둑|경찰) 우세/g, '우세').replace(/(\d) · (?=\S\d)/gu, '$1 ');
 const winText = r => r.winner === 'draw' ? '무승부' : r.winner === 'none' ? '시간 끝!' : r.winner === 'tr' ? '🎁 보물찾기 종료!' : `${(ROLE[r.winner] || ROLE.run).e} ${(ROLE[r.winner] || ROLE.run).n} 승리!`;
 function buildAwards(mode, players) {
   const L = (players || []).slice(); if (!L.length) return [];
@@ -5318,7 +5341,7 @@ function tagVis(r, dist, dt) { // 이름표 때문에 숨은 곳이 들키지 �
   if (dist > (r.c ? 3 : 7)) return false; r.losT = (r.losT || 0) - dt; if (r.losT <= 0) { r.losT = 0.25; const z = P.z + 1.35; r.los = !segHit(P.x, P.y, r.cur.x, r.cur.y, Math.min(z, r.cur.z + 0.9), Math.max(z, r.cur.z + 0.9) + 0.05); } return !!r.los; }
 function rpUpdate(dt) { bubTick(dt); /* v2.9e */
   const k = Math.min(1, dt * 11), kz = Math.min(1, dt * 14);
-  const cast = !!(BOARD.on && typeof CAST !== 'undefined' && CAST.on);
+  const cast = !!(BOARD.on && typeof CAST !== 'undefined' && (CAST.on || CAST.rec)); /* v2.9g: 뒤에서 녹화할 때도 중계 기준 */
   const refX = cast ? camera.position.x : P.x, refY = cast ? -camera.position.z : P.y;
   for (const r of RP.values()) {
     if (!r.init) continue;
@@ -5330,7 +5353,7 @@ function rpUpdate(dt) { bubTick(dt); /* v2.9e */
     r.A.grp.position.copy(W3(r.cur.x, r.cur.y, r.cur.z)); r.A.grp.rotation.y = r.cur.b;
     r.cr += ((r.c ? 1 : 0) - r.cr) * Math.min(1, dt * 12); r.pr = (r.pr || 0) + ((r.c === 2 ? 1 : 0) - (r.pr || 0)) * Math.min(1, dt * 8); r.waveT = Math.max(0, r.waveT - dt);
     if (dist < (TELE.on || cast ? 200 : 60)) animAvatar(r.A, { speed: r.s, cr: r.cr, pr: r.pr, onGround: !r.a, climb: false, wave: r.waveT, em: r.em || 1 }, dt); chuteSet(r.A, r.a === 2, dt, r.s);
-    r.tag.position.y = (r.A.tagY || 1.72) - 0.45 * r.cr - 0.75 * r.pr; r.tag.visible = cast ? dist < 120 : !TELE.on && tagVis(r, dist, dt);
+    r.tag.position.y = (r.A.tagY || 1.72) - 0.45 * r.cr - 0.75 * r.pr; r.tag.visible = cast ? dist < 120 && camera.position.distanceTo(r.A.grp.position) > 2.2 : !TELE.on && tagVis(r, dist, dt); /* v2.9g: 중계 카메라 바로 앞 친구 이름표는 화면을 가려서 숨김 */
     const showE = r.waveT > 0 && (cast || tagVis(r, dist, dt) || (r.em === 2 && dist < 26 && roleOf(NET.pid) === roleOf(r.pid)));
     r.emo.visible = showE;
     if (showE) {
@@ -6386,10 +6409,10 @@ function botKey(b, me, pl, cands, area) { // 도둑 봇: 열쇠를 들었으면 
 /* ── v2.3 낮과 밤: cfg.night (좀비 게임은 처음부터 밤, 나머지는 낮 — 선생님이 바꿀 수 있음). 하늘·안개·빛 세기와 색만 바꿈(빛 개수는 그대로라 휴대폰 부담 거의 없음)
    밤: 짙은 남색 하늘·달·별, 안개 22~150 m, 달빛 그림자, 가로등 불빛, 유리창 불빛. 건물 안에 들어가면 복도 불이 켜진 것처럼 밝아짐 ── */
 const NIGHT = { k: 0, ik: 0, init: false, fx: null };
-const nightWant = () => (!BOARD.on || (typeof CAST !== 'undefined' && CAST.on)) && (GAME.on || GAME.phase === 'end') && !!(GAME.cfg || {}).night;
+const nightWant = () => (!BOARD.on || (typeof CAST !== 'undefined' && (CAST.on || CAST.rec))) && (GAME.on || GAME.phase === 'end') && !!(GAME.cfg || {}).night;
 const DAYC = { bg: new THREE.Color('#bcd6e8'), fog: new THREE.Color('#c9dbe6'), hs: new THREE.Color('#eef5ff'), hg: new THREE.Color('#d3cdc2'), sun: new THREE.Color('#fff3df') };
 const NITC = { bg: new THREE.Color('#0a1226'), fog: new THREE.Color('#0c1530'), hs: new THREE.Color('#6d84c6'), hg: new THREE.Color('#2a2c38'), sun: new THREE.Color('#a8bfff'), ins: new THREE.Color('#5d6c99') }, _nc = new THREE.Color();
-function nightTick(dt) { const cast = !!(BOARD.on && typeof CAST !== 'undefined' && CAST.on); if (BOARD.on && !cast) return; const w = nightWant() ? 1 : 0, px = cast ? camera.position.x : P.x, py = cast ? -camera.position.z : P.y, pz = cast ? camera.position.y : P.z, ind = w && indoor(px, py, pz + 0.05) ? 1 : 0, k0 = NIGHT.k, i0 = NIGHT.ik;
+function nightTick(dt) { const cast = !!(BOARD.on && typeof CAST !== 'undefined' && (CAST.on || CAST.rec)); if (BOARD.on && !cast) return; const w = nightWant() ? 1 : 0, px = cast ? camera.position.x : P.x, py = cast ? -camera.position.z : P.y, pz = cast ? camera.position.y : P.z, ind = w && indoor(px, py, pz + 0.05) ? 1 : 0, k0 = NIGHT.k, i0 = NIGHT.ik;
   NIGHT.k += Math.sign(w - NIGHT.k) * Math.min(Math.abs(w - NIGHT.k), dt / 2.5); NIGHT.ik += Math.sign(ind - NIGHT.ik) * Math.min(Math.abs(ind - NIGHT.ik), dt / 0.7);
   if (NIGHT.k > 0.001 && NIGHT.fx) NIGHT.fx.sky.position.copy(camera.position);
   if (NIGHT.init && k0 === NIGHT.k && i0 === NIGHT.ik) return; NIGHT.init = true; nightApply(NIGHT.k, NIGHT.ik); }
@@ -6717,7 +6740,7 @@ function zoneHudPaint(dt) {
   ZONE.capK = key; if (cw.hidden === !!key) cw.hidden = !key;
 }
 function zoneTick(dt) {
-  const cast = BOARD.on && typeof CAST !== 'undefined' && CAST.on, on = zOn() && (!BOARD.on || cast);
+  const cast = BOARD.on && typeof CAST !== 'undefined' && (CAST.on || CAST.rec), on = zOn() && (!BOARD.on || cast);
   if (on && !ZONE.im) zoneMeshInit();
   if (ZONE.im) { ZONE.im.visible = ZONE.ims.visible = on; if (on && ZONE.drawn !== ZONE.ver) zonePaint3D(); }
   zoneHudPaint(dt);
@@ -6988,6 +7011,48 @@ function castSyncRP(dt) {
     rpRefresh(k);
   }
 }
+/* ══════════ v2.9g 중계 화면 오른쪽 위 명단 ══════════
+   누가 술래·좀비·경찰…인지 이름만 간단히. 접기/펴기(이 PC에 기억), 이름 누르면 그 친구를 비춤(자동 감독 꺼짐). 녹화 영상에도 같이 그려짐 */
+CAST.rosMin = (() => { try { const v = localStorage.getItem('jjs-rosMin'); return v === null ? innerWidth < 900 : v === '1'; } catch (e) { return false; } })();
+const castEsc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function castRoster() {
+  const m = BOARD.meta || {}, g = m.game, ph = boardPhase(); if (!g || !MODE[g.mode] || !(ph === 'count' || ph === 'play' || ph === 'end')) return null;
+  const ps = BOARD.players || {}, mode = g.mode, K = Object.keys(ps).filter(k => ps[k] && ps[k].role).sort((a, b) => (ps[a].n || 0) - (ps[b].n || 0) || String(ps[a].name || '').localeCompare(String(ps[b].name || '')));
+  const it = (k, mk, t) => ({ k, n: ps[k].name || '?', mk: mk || '', t: t || '', off: ps[k].online === false });
+  const G = (role, n, list, sub) => ({ e: ROLE[role].e, n: n || ROLE[role].n, c: ROLE[role].c, list, sub: sub || '' });
+  const of = f => K.filter(f);
+  if (mode === 'tag') return [G('it', 0, of(k => ps[k].role === 'it').map(k => it(k))), G('run', 0, of(k => ps[k].role === 'run').map(k => it(k)))];
+  if (mode === 'zombie') return [G('zom', 0, of(k => ps[k].role === 'zom').sort((a, b) => (ps[b].boss ? 1 : 0) - (ps[a].boss ? 1 : 0)).map(k => it(k, ps[k].boss ? '👑' : ''))), G('hum', 0, of(k => ps[k].role === 'hum').map(k => it(k, ps[k].cure ? '💉' : '')))];
+  if (mode === 'cops') return [G('cop', 0, of(k => ps[k].role === 'cop').map(k => it(k))), G('rob', '자유 도둑', of(k => ps[k].role === 'rob' && !ps[k].jail).map(k => it(k, ps[k].key ? '🔑' : ''))), { e: '🔒', n: '감옥', c: '#94a3b8', list: of(k => ps[k].role === 'rob' && ps[k].jail).map(k => it(k)), sub: '' }];
+  if (mode === 'treasure') return [G('tr', '탐험가 순위', of(k => ps[k].role === 'tr').sort((a, b) => (ps[b].score || 0) - (ps[a].score || 0) || (ps[b].gold || 0) - (ps[a].gold || 0)).map((k, i) => it(k, (ps[k].score || 0) > 0 && i < 3 ? ['🥇', '🥈', '🥉'][i] : '', (ps[k].score || 0) + '점')))];
+  if (mode === 'zone') { const D = ZONE.data || {}, sc = D.sc || {}, c = zCounts(), hide = !!D.hide; return zTeamsOf(g).map(t => G(t, 0, of(k => ps[k].role === t).map(k => it(k)), (hide ? '' : Math.floor(sc[t] || 0) + '점 · ') + (c[t] || 0) + '곳')); }
+  return null;
+}
+let castRosH = '';
+function castRosterUI() {
+  const el = $('#castRoster'); if (!el) return; const R = castRoster(), show = !!R && $('#castAward').hidden, min = !!CAST.rosMin;
+  if (el.hidden === show) el.hidden = !show; el.classList.toggle('min', min); $('#castUI').classList.toggle('ros', show && !min); $('#castUI').classList.toggle('rosm', show && min);
+  setT($('#castRosT'), min ? '👥 명단' : '👥 누가 어느 편?'); setT($('#castRosI'), min ? '펴기 ＋' : '접기 －');
+  if (!show || min) return;
+  const html = R.map(gr => `<div class="crG" style="--c:${gr.c}"><div class="crH">${gr.e} ${castEsc(gr.n)} <b>${gr.list.length}</b>${gr.sub ? `<small>${castEsc(gr.sub)}</small>` : ''}</div><div class="crL">${gr.list.length ? gr.list.map(q => `<span class="cr${q.k === CAST.tgt ? ' on' : ''}${q.off ? ' off' : ''}" data-k="${castEsc(q.k)}" title="누르면 이 친구를 비춰요">${q.mk}${castEsc(q.n)}${q.t ? `<small>${castEsc(q.t)}</small>` : ''}</span>`).join('') : '<span class="crE">없음</span>'}</div></div>`).join('');
+  if (html !== castRosH) { castRosH = html; $('#castRosBody').innerHTML = html; }
+}
+{ const b = $('#castRosBtn'); if (b) b.onclick = () => { CAST.rosMin = !CAST.rosMin; try { localStorage.setItem('jjs-rosMin', CAST.rosMin ? '1' : '0'); } catch (e) { } castRosH = ''; castRosterUI(); };
+  const bd = $('#castRosBody'); if (bd) bd.onclick = e => { const c = e.target.closest('.cr'); if (!c || !c.dataset.k) return; CAST.auto = false; CAST.over = false; CAST.tgt = c.dataset.k; CAST.tgt2 = null; CAST.holdT = 0; const a = $('#castAuto'); if (a) { a.setAttribute('aria-pressed', 'false'); a.textContent = '🤖 자동 감독 OFF'; } castRosterUI(); }; }
+/* 녹화 영상용: 오른쪽 위에 같은 명단을 그림. 넘치면 글씨를 줄임 */
+function recRoster(g, R, W, H) {
+  const pw = 272, x0 = W - pw - 14, y0 = 14, F = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  const lay = (k, draw) => { let y = y0 + 12; const hs = 17 * k, ns = 14 * k, ch = Math.round(ns + 9 * k), gap = 4 * k;
+    for (const gr of R) { g.font = F(hs); if (draw) { g.fillStyle = gr.c; g.fillText(`${gr.e} ${gr.n}  ${gr.list.length}`, x0 + 12, y + hs / 2); if (gr.sub) { g.fillStyle = '#d8e4ec'; g.font = F(13 * k); const sw = g.measureText(gr.sub).width; g.fillText(gr.sub, x0 + pw - 12 - sw, y + hs / 2); } }
+      y += hs + 6 * k; let x = x0 + 12; g.font = F(ns);
+      const L = gr.list.length ? gr.list : [{ n: '없음', mk: '', t: '', none: 1 }];
+      for (const q of L) { const tx = q.mk + q.n + (q.t ? ' ' + q.t : ''); const w = Math.min(pw - 24, g.measureText(tx).width + 14 * k); if (x + w > x0 + pw - 12) { x = x0 + 12; y += ch + gap; }
+        if (draw) { if (!q.none) { recRR(g, x, y, w, ch, 6 * k); g.fillStyle = q.k === CAST.tgt ? 'rgba(255,216,74,.35)' : 'rgba(255,255,255,.12)'; g.fill(); } g.fillStyle = q.none ? '#94a3b8' : q.off ? 'rgba(255,255,255,.5)' : '#fff'; g.fillText(tx, x + 7 * k, y + ch / 2, w - 12 * k); }
+        x += w + gap; }
+      y += ch + 12 * k; }
+    return y - y0; };
+  let k = 1; g.textBaseline = 'middle'; while (k > 0.55 && lay(k, false) > H - 2 * y0) k -= 0.08;
+  const h = Math.min(H - 2 * y0, lay(k, false)); recRR(g, x0, y0, pw, h, 14); g.fillStyle = 'rgba(10,16,24,.8)'; g.fill(); g.save(); g.beginPath(); g.rect(x0, y0, pw, h); g.clip(); lay(k, true); g.restore(); return x0; }
 function castCandidates() {
   const ps = BOARD.players || {}, pos = BOARD.pos || {};
   return Object.keys(pos).filter(k => ps[k] && pos[k] && ps[k].online !== false).sort((a, b) => (ps[a].bot ? 1 : 0) - (ps[b].bot ? 1 : 0) || (ps[a].n || 0) - (ps[b].n || 0));
@@ -7106,6 +7171,7 @@ function castTick(dt) {
     const onN = Object.values(BOARD.players || {}).filter(p => p && p.online !== false).length;
     setT($('#castClock'), 'LIVE'); setT($('#castStat'), `현재 ${onN}명 접속 중`);
   }
+  if (CAST.on && (CAST.rosT = (CAST.rosT || 0) - dt) <= 0) { CAST.rosT = 0.25; castRosterUI(); } /* v2.9g 명단 */
   // 2. 실시간 중계 티커
   const tk = $('#castTicker');
   if (CAST.tickT > 0) { CAST.tickT -= dt; if (CAST.tickT <= 0 && !CAST.tickQ.length) tk.hidden = true; }
@@ -7165,7 +7231,7 @@ function castTick(dt) {
   $('#castBack').onclick = () => castToggle(false);
   const lookReset = () => { CAST.ly = CAST.lp = 0; CAST.drag = null; };
   $('#castLook').onclick = lookReset;
-  const lookOK = e => CAST.on && !e.target.closest('button, select, input, #castAward:not([hidden]), #castTicker');
+  const lookOK = e => CAST.on && !e.target.closest('button, select, input, #castAward:not([hidden]), #castTicker, #castRoster');
   addEventListener('pointerdown', e => { if (!lookOK(e) || e.button > 0) return; CAST.drag = { x: e.clientX, y: e.clientY, ly: CAST.ly, lp: CAST.lp, id: e.pointerId }; });
   addEventListener('pointermove', e => { const D = CAST.drag; if (!D || !CAST.on || e.pointerId !== D.id) return; const k = 3.2 / Math.max(600, innerWidth); CAST.ly = D.ly - (e.clientX - D.x) * k; CAST.lp = Math.max(-1.3, Math.min(1.3, D.lp - (e.clientY - D.y) * k)); });
   addEventListener('pointerup', e => { if (CAST.drag && e.pointerId === CAST.drag.id) CAST.drag = null; });
@@ -7277,9 +7343,9 @@ function recStart(g) { const mime = recMime(); if (!mime || !HTMLCanvasElement.p
   REC.g.fillStyle = '#0f1519'; REC.g.fillRect(0, 0, 1280, 720);
   let mr; try { mr = new MediaRecorder(REC.cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { REC.key = recKey(g); return; }
   REC.chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
-  Object.assign(REC, { mr, on: true, key: recKey(g), mode: g.mode, t0: Date.now(), mime, endT: 0, bg: 0, bdt: 0 }); CAST.initCam = false; CCAM.key = null;
-  try { mr.start(1000); } catch (e) { REC.on = false; REC.mr = null; } recUI(); }
-function recStop() { if (!REC.on) return; const mr = REC.mr, mode = REC.mode, t0 = REC.t0, mime = REC.mime, chunks = REC.chunks; REC.on = false; REC.mr = null;
+  CAST.rec = true; Object.assign(REC, { mr, on: true, key: recKey(g), mode: g.mode, t0: Date.now(), mime, endT: 0, bg: 0, bdt: 0 }); CAST.initCam = false; CCAM.key = null;
+  try { mr.start(1000); } catch (e) { REC.on = false; REC.mr = null; CAST.rec = false; } recUI(); }
+function recStop() { if (!REC.on) return; const mr = REC.mr, mode = REC.mode, t0 = REC.t0, mime = REC.mime, chunks = REC.chunks; REC.on = false; REC.mr = null; CAST.rec = false;
   mr.onstop = () => { const blob = new Blob(chunks, { type: mime.split(';')[0] }); if (blob.size < 20000) { recUI(); return; } const d = new Date(t0), p = n => String(n).padStart(2, '0'), md = MODE[mode] || {};
     const name = `중계 ${String(md.n || mode).replace(/[^\p{L}\p{N} ]/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
     REC.list.unshift({ blob, name, url: URL.createObjectURL(blob) }); while (REC.list.length > 2) URL.revokeObjectURL(REC.list.pop().url);
@@ -7300,12 +7366,13 @@ function recRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x 
 function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 720; if (!g || !c.width) return;
   const k = Math.max(W / c.width, H / c.height), w = c.width * k, h = c.height * k; try { g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); } catch (e) { return; }
   const F = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`, tx = sel => ($(sel) || {}).textContent || '';
+  const RR = CAST.rosMin ? null : castRoster(), RX = RR ? recRoster(g, RR, W, H) - 10 : W - 20;
   g.textBaseline = 'middle'; let x = 20;
   const md = tx('#castMode'), clk = tx('#castClock'), st = tx('#castStat'); g.font = F(24);
   const w1 = g.measureText(md).width + 28; recRR(g, x, 18, w1, 44, 12); g.fillStyle = ($('#castMode') || {}).style?.background || '#334155'; g.fill(); g.fillStyle = '#fff'; g.fillText(md, x + 14, 41); x += w1 + 8;
   g.font = F(28); const w2 = g.measureText(clk).width + 28; recRR(g, x, 18, w2, 44, 12); g.fillStyle = 'rgba(0,0,0,.72)'; g.fill(); g.fillStyle = '#ffd84a'; g.fillText(clk, x + 14, 41); x += w2 + 8;
-  g.font = F(20); const w3 = Math.min(W - x - 20, g.measureText(st).width + 28); if (st && w3 > 40) { recRR(g, x, 18, w3, 44, 12); g.fillStyle = 'rgba(0,0,0,.6)'; g.fill(); g.fillStyle = '#fff'; g.fillText(st, x + 14, 41, w3 - 28); }
-  const tk = $('#castTicker'); if (tk && !tk.hidden && tk.textContent) { g.font = F(26); const t = tk.textContent, tw = Math.min(W - 80, g.measureText(t).width + 40); recRR(g, (W - tw) / 2, 78, tw, 50, 14); g.fillStyle = 'rgba(15,21,25,.85)'; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, W / 2, 104, tw - 40); g.textAlign = 'left'; }
+  g.font = F(20); const w3 = Math.min(RX - x, g.measureText(st).width + 28); if (st && w3 > 40) { recRR(g, x, 18, w3, 44, 12); g.fillStyle = 'rgba(0,0,0,.6)'; g.fill(); g.fillStyle = '#fff'; g.fillText(st, x + 14, 41, w3 - 28); }
+  const tk = $('#castTicker'); if (tk && !tk.hidden && tk.textContent) { g.font = F(26); const t = tk.textContent, tw = Math.min(W - 80, 2 * (RX - W / 2), g.measureText(t).width + 40); recRR(g, (W - tw) / 2, 78, tw, 50, 14); g.fillStyle = 'rgba(15,21,25,.85)'; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, W / 2, 104, tw - 40); g.textAlign = 'left'; }
   const who = '🎥 ' + tx('#castWho'), wh = tx('#castWhere'); g.font = F(22); const ww = g.measureText(who).width; g.font = F(17); const wwh = wh ? g.measureText(wh).width + 12 : 0; recRR(g, 20, H - 62, ww + wwh + 32, 44, 12); g.fillStyle = 'rgba(0,0,0,.62)'; g.fill();
   g.font = F(22); g.fillStyle = '#fff'; g.fillText(who, 36, H - 40); if (wh) { g.font = F(17); g.fillStyle = '#cbd5e1'; g.fillText(wh, 36 + ww + 12, H - 40); } }
 let last = performance.now(), hudT = 0, miniT = 0; const DBG = { cam: null };
