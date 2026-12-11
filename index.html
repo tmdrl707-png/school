@@ -4762,7 +4762,7 @@ const MODE = {
   zombie: { n: '좀비 게임', e: '🧟', c: '#6f9a3c', H: 'zom', R: 'hum', S: 'zom', spd: 1.1, spd2: 0.9, time: 7, frz: 3000, cures: 20, itL: '대장 좀비', spdL: '대장 좀비 속도', spd2L: '감염 좀비 속도', itN: () => 1,
     d: '학교에 대장 좀비 👑가 나타났어요! 대장은 10% 빠르고 오래 달려요. 좀비에게 터치당하면 나도 좀비가 돼요(3초 뒤부터 움직임, 감염 좀비는 10% 느려요). 학교 곳곳 구석에 치료제 💉 20개가 숨어 있어요(건물 밖만 하는 판은 밖에). 치료제는 사람일 때만 주울 수 있어요. 미리 주워 두었다가 좀비에게 잡히면 30초 안에 💉 버튼으로 스스로 치료해요 — 치료제 없이 잡히면 그대로 좀비예요. 대장 좀비는 치료할 수 없어요. 좀비는 가까이 있는 사람의 기척을 느껴요 — 같은 층 가까이(벽 너머 교실 안도)에 사람이 있으면 잡기 버튼이 주황·빨강으로 빛나요. 끝까지 한 명이라도 살아남으면 생존자 승리!' },
   cops: { n: '경찰과 도둑', e: '👮', c: '#3f8de0', H: 'cop', R: 'rob', S: 'rob', spd: 1.05, time: 7, frz: 3000, itL: '경찰', spdL: '도둑 속도', itN: n => n <= 6 ? Math.ceil(n / 2) : n <= 12 ? Math.round(n / 3) : Math.round(n / 4),
-    d: '경찰이 도둑을 터치하면 운동장 한가운데 감옥으로 가요. 감옥에 친구가 있으면 학교 어딘가에 🔑 열쇠가 나타나요(도둑 화면에 위치). 자유로운 도둑이 열쇠를 주워 감옥 창살에 닿으면 갇힌 친구가 모두 풀려나요. 열쇠를 든 도둑은 머리 위에 금색 열쇠가 떠 있고, 잡히면 열쇠는 다른 곳으로 가요(설정에서 ✋ 터치를 고르면 감옥 친구를 터치해 한 명씩 구출). 도둑은 5% 더 빨라서 혼자 쫓으면 잘 안 잡혀요 — 막다른 곳으로 몰거나 둘이 함께 잡아요. 시간 안에 도둑을 모두 가두면 경찰 승리! 경찰이 1층 경비실에 들어가면 CCTV 화면이 떠요 — 1~5층·학교 밖을 골라 도둑 위치를 점으로 보고, 같은 교실 경찰끼리 말로 작전을 짜요(선생님이 CCTV를 끈 판에는 안 떠요).' },
+    d: '경찰이 도둑을 터치하면 운동장 한가운데 감옥으로 가요. 감옥에 친구가 있으면 학교 어딘가에 🔑 열쇠가 나타나요(도둑 화면에 위치). 자유로운 도둑이 열쇠를 주워 감옥 창살에 닿으면 갇힌 친구가 모두 풀려나요. 열쇠를 든 도둑은 머리 위에 금색 열쇠가 떠 있고, 잡히면 열쇠는 다른 곳으로 가요(설정에서 ✋ 터치를 고르면 감옥 친구를 터치해 한 명씩 구출). 도둑은 5% 더 빨라서 혼자 쫓으면 잘 안 잡혀요 — 막다른 곳으로 몰거나 둘이 함께 잡아요. 도둑을 모두 가두면 그 자리에서 경찰 승리! 시간이 끝나면 자유로운 도둑 수와 경찰 수를 비교해 많은 쪽이 이겨요(같으면 무승부). 경찰이 1층 경비실에 들어가면 CCTV 화면이 떠요 — 1~5층·학교 밖을 골라 도둑 위치를 점으로 보고, 같은 교실 경찰끼리 말로 작전을 짜요(선생님이 CCTV를 끈 판에는 안 떠요).' },
   treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 7, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
     d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' },
   zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
@@ -4883,7 +4883,7 @@ const countOf = (ps, mode, items) => { const m = MODE[mode]; if (!m) return ''; 
   if (mode === 'treasure') { const td = typeof TRES !== 'undefined' && TRES.data ? Object.values(TRES.data).filter(v => v && !v.by).length : 0; const top = L.filter(p => p && p.role === 'tr').sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0))[0]; return `🎁 남은 보물 ${td}` + (top && top.score ? ` · 👑 1위 ${top.name} ${top.score}점` : ''); }
   const h = L.filter(p => p.role === m.H).length;
   if (mode === 'zombie') { const left = items ? Object.values(items).filter(it => !it.by).length : 0; return `🧟 좀비 ${h} · 🙋 생존자 ${L.filter(p => p.role === 'hum').length}` + (items ? ` · 💉 남은 치료제 ${left}` : ''); }
-  if (mode === 'cops') return `👮 경찰 ${h} · 🥷 자유 ${L.filter(p => p.role === 'rob' && !p.jail).length} · 🔒 감옥 ${L.filter(p => p.role === 'rob' && p.jail).length}`;
+  if (mode === 'cops') { const fr = L.filter(p => p.role === 'rob' && !p.jail).length; return `👮 경찰 ${h} · 🥷 자유 ${fr} · 🔒 감옥 ${L.filter(p => p.role === 'rob' && p.jail).length} · ${fr > h ? '🥷 도둑 우세' : fr < h ? '👮 경찰 우세' : '⚖️ 동점'}`; }
   return `${ROLE[m.H].e} ${ROLE[m.H].n} ${h} · ${ROLE[m.R].e} ${ROLE[m.R].n} ${L.filter(p => p.role === m.R).length}`; };
 function ghudFit() { /* v2.9g: 미니맵과 오른쪽 위 버튼 사이 빈 곳만 쓰기 */
   const h = $('#ghud'); if (!h || h.hidden) return; const W = innerWidth, cx = W / 2; let L = 8, R = W - 8;
@@ -5061,7 +5061,7 @@ function hostTick(root) {
   const left = Object.keys(ps).filter(k => mode === 'zombie' ? ps[k].role === 'hum' : ps[k].role === 'rob' && !ps[k].jail).length;
   if (mode === 'zombie') { if (!left) hostEnd(root, 'zom', '모두 좀비가 됐어요'); else if (over) hostEnd(root, 'hum', `시간 종료 — 생존자 ${left}명이 끝까지 살아남았어요`); return; }
   if (!over && left) keyHost(root, ps, g, now);
-  if (!left) hostEnd(root, 'cop', '도둑을 모두 가뒀어요'); else if (over) hostEnd(root, 'rob', `시간 종료 — 자유로운 도둑 ${left}명이 남았어요`);
+  if (!left) hostEnd(root, 'cop', '도둑을 모두 가뒀어요'); else if (over) { const v = copsTally(ps, '시간 종료'); hostEnd(root, v.w, v.why); } /* v2.9g: 숫자 비교 */
 }
 const CCTV = { open: false, f: 1, inRoom: false, t: 0 };
 const cctvOn = () => (NET.meta || {}).cctv !== false; /* v2.6u: 선생님이 끌 수 있음 (기본 켜짐) */
@@ -5142,6 +5142,7 @@ function hostEnd(root, winner, reason, heal) {
   const m = BOARD.meta, g = m && m.game, ps = BOARD.players, mode = g && g.mode; if (!g || m.phase === 'end' || m.phase === 'lobby') return; if (!heal && HOST.endFor === g.startT && Date.now() - (HOST.endAt || 0) < 4000) return; HOST.endFor = g.startT; HOST.endAt = Date.now();
   const now = typeof heal === 'number' ? heal : g.endT || snow();
   if (mode === 'zone' && winner === 'draw' && heal === true) { const v = zoneJudge(zoneFinal(g), zTeamsOf(g)); winner = v.w; reason = '선생님이 끝냈어요 — ' + v.why; }
+  if (mode === 'cops' && winner === 'draw' && heal === true) { const v = copsTally(ps, '선생님이 끝냈어요'); winner = v.w; reason = v.why; } /* v2.9g: 선생님이 일찍 끝내도 그때 숫자로 */
   const catches = {}, caught = {}, rescues = {}, gims = {};
   for (const e of HOST.ev) {
     if (e.k === 'tag' || e.k === 'bite' || e.k === 'arrest') { catches[e.f] = (catches[e.f] || 0) + 1; caught[e.to] = (caught[e.to] || 0) + 1; }
@@ -5182,7 +5183,9 @@ function judgeOf(ps, g, now) {
   if (mode === 'tag') return over ? { w: 'none', why: `마지막 술래: ${K.filter(k => ps[k].role === 'it').map(nm).join(', ') || '없음'}` } : null;
   const left = K.filter(k => mode === 'zombie' ? ps[k].role === 'hum' : ps[k].role === 'rob' && !ps[k].jail).length;
   if (mode === 'zombie') return !left ? { w: 'zom', why: '모두 좀비가 됐어요' } : over ? { w: 'hum', why: `시간 종료 — 생존자 ${left}명이 끝까지 살아남았어요` } : null;
-  if (mode === 'cops') return !left ? { w: 'cop', why: '도둑을 모두 가뒀어요' } : over ? { w: 'rob', why: `시간 종료 — 자유로운 도둑 ${left}명이 남았어요` } : null; return null; }
+  if (mode === 'cops') return !left ? { w: 'cop', why: '도둑을 모두 가뒀어요' } : over ? copsTally(ps, '시간 종료') : null; return null; }
+/* v2.9g: 경찰과 도둑 — 시간이 끝나면 '자유로운 도둑 수'와 '경찰 수'를 비교 (많은 쪽 승리, 같으면 무승부). 모두 가두면 그 자리에서 경찰 승리 */
+function copsTally(ps, pre) { const K = Object.keys(ps || {}), c = K.filter(k => ps[k].role === 'cop').length, f = K.filter(k => ps[k].role === 'rob' && !ps[k].jail).length, t = `${pre} — 자유로운 도둑 ${f}명 : 경찰 ${c}명`; return f > c ? { w: 'rob', why: t + ' → 도둑이 더 많아요' } : f < c ? { w: 'cop', why: t + ' → 경찰이 더 많아요' } : { w: 'draw', why: t + ' → 같아요' }; }
 function hostLobby(root) { const up = { 'meta/phase': 'lobby', 'meta/game': null, 'meta/result': null, 'meta/sel': BOARD.mode || 'free', items: null, key: null, treasures: null, zone: null }; TRK.on = false; for (const k in BOARD.players) { up[`players/${k}/boss`] = null; up[`players/${k}/cure`] = null; up[`players/${k}/key`] = null; up[`players/${k}/passT`] = null; up[`players/${k}/role`] = null; up[`players/${k}/jail`] = null; up[`players/${k}/spot`] = null; up[`players/${k}/caughtT`] = null; up[`players/${k}/freeT`] = null; up[`players/${k}/score`] = null; up[`players/${k}/gold`] = null; up[`players/${k}/gim`] = null; } root.update(up); }
 function feedLine(txt) { const ul = $('#gFeed'); if (!ul) return; const li = document.createElement('li'); li.textContent = txt; ul.prepend(li); while (ul.children.length > 12) ul.lastChild.remove(); }
 function hostFeed(e) {
