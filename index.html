@@ -452,6 +452,7 @@ body.zoneOn #toast{top:calc(18% + 104px + var(--sa-t))!important}body.zoneOn #an
 #bCastBtn{flex:none;white-space:nowrap;font-size:16px;padding:10px 16px;background:linear-gradient(135deg,#2563eb,#4f46e5);border:0;color:#fff;font-weight:800;border-radius:10px}
 @media (max-width:1700px){#bHead #bCastBtn{font-size:14px;padding:8px 12px}}
 body.casting #board{display:none!important}
+#bRecDot{align-self:center;font:700 13px/1 system-ui,sans-serif;color:#ff6b6b;background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.4);padding:7px 10px;border-radius:999px;white-space:nowrap;animation:recBl 1.6s infinite}#bRecDot[hidden]{display:none}@keyframes recBl{50%{opacity:.45}}
 body.casting #game{display:block!important}
 body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body.casting #emoteBar,body.casting #tensionFx,body.casting #heartDot{display:none!important}
 #castUI{position:fixed;inset:0;z-index:18;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:16px 20px;gap:12px}
@@ -623,12 +624,12 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
         <button class="bMode" data-m="treasure" aria-pressed="false"><span class="e">🎁</span>보물찾기</button>
         <button class="bMode" data-m="zone" aria-pressed="false"><span class="e">🚩</span>학교 점령전</button>
       </div>
-      <button id="bCastBtn" title="전자칠판 전체 화면 중계 모드 (실시간 티커·감독 카메라·4관왕 시상식)">📺 중계 모드</button><button class="ghost" id="bCctvBtn" aria-pressed="true" hidden title="경찰과 도둑: 경찰이 경비실에서 CCTV를 볼 수 있는지">📹 CCTV 켬</button><button class="ghost" id="bLocBtn" aria-pressed="false" title="학생 위치를 칠판에 보일지">🙈 위치 가림</button><button class="ghost" id="bMapBtn" aria-pressed="false" hidden>🗺 지도 보기</button><button class="ghost" id="bFS">⛶ 전체 화면</button>
+      <span id="bRecDot" hidden title="이번 판 중계 화면을 녹화하고 있어요. 중계 모드를 안 볼 때는 자동 감독 화면으로 녹화돼요">● 중계 녹화 중</span><button id="bCastBtn" title="전자칠판 전체 화면 중계 모드 (실시간 티커·감독 카메라·4관왕 시상식)">📺 중계 모드</button><button class="ghost" id="bCctvBtn" aria-pressed="true" hidden title="경찰과 도둑: 경찰이 경비실에서 CCTV를 볼 수 있는지">📹 CCTV 켬</button><button class="ghost" id="bLocBtn" aria-pressed="false" title="학생 위치를 칠판에 보일지">🙈 위치 가림</button><button class="ghost" id="bMapBtn" aria-pressed="false" hidden>🗺 지도 보기</button><button class="ghost" id="bFS">⛶ 전체 화면</button>
     </div>
     <div id="bGame" class="panel">
       <div id="gGate" hidden><b>🚪 학생들이 대기실에 있어요</b><span id="gGateN"></span><button class="go" id="gOpen">▶ 시작 — 모두 교정으로</button></div>
       <div id="gLobby">
-        <div id="gLast" hidden><span id="gLastTx"></span><button class="ghost" id="gLastAgain"></button><button class="ghost" id="gLastLog">📄 지난 판 기록</button></div>
+        <div id="gLast" hidden><span id="gLastTx"></span><button class="ghost" id="gLastAgain"></button><button class="ghost" id="gLastLog">📄 지난 판 기록</button><button class="ghost" id="gLastRec" hidden>🎬 지난 판 중계 영상</button></div>
         <p id="gDesc"></p>
         <div class="gCfg" id="gCfg" hidden>
           <div id="gTeamWrap" class="teamPick" hidden><b>팀 수</b> <span class="seg" data-for="gTeams"><button type="button" data-v="2">🟥🟦 2팀</button><button type="button" data-v="3">🟥🟦🟨 3팀</button></span><select id="gTeams" hidden><option value="2" selected>2팀</option><option value="3">3팀</option></select> <small>먼저 골라요 · 1팀 도서실 · 2팀 식생활관 · 3팀 본교무실에서 출발</small></div>
@@ -644,7 +645,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
         </div>
       </div>
       <div id="gPlay" hidden><div class="gTimer"><b id="gClock">0:00</b><span id="gPhase"></span></div><div id="gCnt"></div><button class="ghost" id="gPlus">⏱ +1분 늘리기</button><button class="ghost" id="gZHide" hidden>🙈 점수 가리기</button><button class="ghost" id="gStop">게임 끝내기</button></div>
-      <div id="gEnd" hidden><div class="gWin" id="gWin"></div><div class="gEndTx"><div id="gWhy"></div><div id="gStats"></div><div id="gRank" hidden></div><div id="gAuto" class="gAuto"></div></div><button class="go" id="gAgain">한 판 더</button><button class="ghost" id="gLobbyBtn">🎈 자유놀기로</button><button class="ghost" id="gLogBtn">📄 기록 내려받기</button><label class="logAnon"><input type="checkbox" id="gLogAnon" checked> 이름 대신 번호로</label></div>
+      <div id="gEnd" hidden><div class="gWin" id="gWin"></div><div class="gEndTx"><div id="gWhy"></div><div id="gStats"></div><div id="gRank" hidden></div><div id="gAuto" class="gAuto"></div></div><button class="go" id="gAgain">한 판 더</button><button class="ghost" id="gLobbyBtn">🎈 자유놀기로</button><button class="ghost" id="gLogBtn">📄 기록 내려받기</button><label class="logAnon"><input type="checkbox" id="gLogAnon" checked> 이름 대신 번호로</label><button class="ghost" id="gRecBtn" hidden>🎬 중계 영상 내려받기</button><label class="logAnon"><input type="checkbox" id="gRecAuto"> 판 끝나면 중계 영상 자동 저장</label></div>
     </div>
     <div id="bRoster"></div>
     <div id="bMap" hidden><canvas id="bCv"></canvas><div id="bTabs"></div></div>
@@ -4870,7 +4871,7 @@ function applyMeta(m) {
     }
     if (GAME.phase === 'play' && prev === 'count' && BELL.playBell !== GAME.t0) { BELL.playBell = GAME.t0; bellBanner('딩동댕동~ 게임 시작!', (MODE[GAME.mode] || {}).n || '', (MODE[GAME.mode] || {}).c || '#ffd84a'); }
     if (GAME.phase === 'end' && GAME.result && GAME.result.endT !== resultShown) { resultShown = GAME.result.endT; bellBanner('딩동댕동~ 게임 끝!', winText(GAME.result), '#ffd84a'); showResult(); }
-    if (GAME.phase === 'lobby' && prev !== 'lobby') { P.jail = myJail = false; P.role = myRole = null; P.spd = 1; if (prev !== 'end') hideResult(); }
+    if (GAME.phase === 'lobby' && prev !== 'lobby') { P.jail = myJail = false; P.role = myRole = null; P.spd = 1; const wasRes = !$('#result').hidden; hideResult(); if (prev === 'end' && wasRes) toast('🎈 자유놀기 시간이에요', '선생님이 자유놀기로 바꿨어요'); } /* v2.9g: 선생님이 자유놀기로 바꾸면 결과창도 닫힘 (전에는 계속 떠 있었음) */
     applyMe(me);
     for (const k of RP.keys()) rpRefresh(k);
     updateMenuLock();
@@ -5248,6 +5249,7 @@ function teacherGameSetup(root) {
   $('#gLobbyBtn').onclick = () => { BOARD.mode = 'free'; BOARD.pk = ''; hostLobby(root); };
   $('#gLastAgain').onclick = () => { const L = BOARD.lastRes; if (!L || !MODE[L.mode] || boardPhase() !== 'lobby') return; BOARD.mode = L.mode; BOARD.pk = ''; root.child('meta/sel').set(BOARD.mode); }; /* v2.5b: 지난 판 게임을 다시 골라 둠 (설정 확인 뒤 '게임 시작') */
   $('#gLastLog').onclick = () => downloadLog($('#gLogAnon').checked);
+  $('#gLastRec') && ($('#gLastRec').onclick = () => recSave()); $('#gRecBtn') && ($('#gRecBtn').onclick = () => recSave()); $('#gRecAuto') && ($('#gRecAuto').onchange = e => { REC.auto = e.target.checked; try { localStorage.setItem('jjs-recAuto', REC.auto ? '1' : '0'); } catch (er) { } }); try { recUI(); } catch (er) { }
   sub(root.child('meta'), 'value', s => { const m = BOARD.meta = s.val() || {}; // 다시 열었을 때: 진행 중인 게임이나 골라 둔 메뉴를 이어받음
     if (m.game && (m.phase === 'count' || m.phase === 'play' || m.phase === 'end')) { if (BOARD.mode !== m.game.mode && (m.phase !== 'end' || !BOARD.metaSeen)) { BOARD.mode = m.game.mode; BOARD.pk = ''; } }
     else if ((!BOARD.metaSeen || m.sel !== BOARD.lastSel) && m.sel && (m.sel === 'free' || MODE[m.sel])) { BOARD.mode = m.sel; BOARD.pk = ''; } /* v2.5b: 다른 화면이 고른 게임(저절로 자유놀기 포함)도 따라감 */
@@ -7252,6 +7254,57 @@ Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 4000))]).then
 try { renderer.compile(scene, camera); scene.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && renderer.initTexture(m.map)); }); } catch (e) { console.warn(e); }
 function readyCheck() { if (frameN > 2 && fontsOK && $('#goBtn').disabled && !NOLIB) { $('#goBtn').disabled = false; $('#goBtn').textContent = '입장'; } }
 
+function castView(dt) {
+  AV.visible = false; BLOB.visible = false;
+  castSyncRP(dt); rpUpdate(dt); castTick(dt);
+  updateLOD(camera.position, -1);
+  { const gx = Math.round(camera.position.x / 10) * 10, gy = Math.round(-camera.position.z / 10) * 10, key = gx + ',' + gy;
+    if (key !== shadowKey || shadowDirty) { shadowKey = key; shadowDirty = false; sun.position.copy(W3(gx, gy, 0)).addScaledVector(SUN_DIR, 160); sun.target.position.copy(W3(gx, gy, 0)); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; } }
+  renderer.render(scene, camera);
+}
+/* ══════════ v2.9g 판마다 중계 영상 녹화 (선생님 화면) ══════════
+   출발 카운트부터 끝난 뒤 4초까지. 중계 모드를 보고 있으면 그 화면 그대로, 안 보고 있으면 뒤에서 자동 감독 시점으로 그려서 녹화.
+   영상은 이 탭의 메모리에만 있음(최근 2판) — 새로고침하면 사라지므로 자동 저장을 켜 두거나 끝나자마자 내려받기 */
+const REC = { on: false, mr: null, chunks: [], cv: null, g: null, key: null, mode: '', t0: 0, mime: '', endT: 0, bg: 0, bdt: 0, list: [], auto: true };
+try { REC.auto = localStorage.getItem('jjs-recAuto') !== '0'; } catch (e) { }
+function recMime() { for (const m of ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch (e) { } return ''; }
+const recKey = g => g ? (g.startT || g.t0) : null;
+function recStart(g) { const mime = recMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { REC.key = recKey(g); return; }
+  if (!REC.cv) { REC.cv = document.createElement('canvas'); REC.cv.width = 1280; REC.cv.height = 720; REC.g = REC.cv.getContext('2d'); }
+  REC.g.fillStyle = '#0f1519'; REC.g.fillRect(0, 0, 1280, 720);
+  let mr; try { mr = new MediaRecorder(REC.cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { REC.key = recKey(g); return; }
+  REC.chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  Object.assign(REC, { mr, on: true, key: recKey(g), mode: g.mode, t0: Date.now(), mime, endT: 0, bg: 0, bdt: 0 }); CAST.initCam = false; CCAM.key = null;
+  try { mr.start(1000); } catch (e) { REC.on = false; REC.mr = null; } recUI(); }
+function recStop() { if (!REC.on) return; const mr = REC.mr, mode = REC.mode, t0 = REC.t0, mime = REC.mime, chunks = REC.chunks; REC.on = false; REC.mr = null;
+  mr.onstop = () => { const blob = new Blob(chunks, { type: mime.split(';')[0] }); if (blob.size < 20000) { recUI(); return; } const d = new Date(t0), p = n => String(n).padStart(2, '0'), md = MODE[mode] || {};
+    const name = `중계 ${String(md.n || mode).replace(/[^\p{L}\p{N} ]/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
+    REC.list.unshift({ blob, name, url: URL.createObjectURL(blob) }); while (REC.list.length > 2) URL.revokeObjectURL(REC.list.pop().url);
+    recUI(); if (REC.auto) recSave(); };
+  try { mr.stop(); } catch (e) { } recUI(); }
+function recSave() { const o = REC.list[0]; if (!o) { toast(REC.on ? '아직 녹화 중이에요' : '녹화된 중계가 없어요', REC.on ? '판이 끝나면 내려받을 수 있어요' : ''); return; } const a = document.createElement('a'); a.href = o.url; a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); }
+function recUI() { const d = $('#bRecDot'); if (d) d.hidden = !REC.on; const has = !!REC.list.length; for (const id of ['#gRecBtn', '#gLastRec']) { const b = $(id); if (b) b.hidden = !has; } const c = $('#gRecAuto'); if (c) c.checked = REC.auto; }
+function recTick(dt) { if (!BOARD.on) return; const m = BOARD.meta || {}, ph = boardPhase(), g = m.game;
+  if (!REC.on) { if (g && (ph === 'count' || ph === 'play') && REC.key !== recKey(g)) recStart(g); if (!REC.on) return; }
+  if (!g || recKey(g) !== REC.key || ph === 'lobby') { recStop(); return; }
+  if (ph === 'end') { if (!REC.endT) REC.endT = performance.now(); else if (performance.now() - REC.endT > 4000) { recStop(); return; } }
+  if (CAST.on) return; /* 중계를 보고 있으면 그 화면을 씀 (위 loop에서) */
+  REC.bdt += dt; REC.bg -= dt; if (REC.bg > 0) return; REC.bg = 1 / 20; const step = Math.min(0.25, REC.bdt); REC.bdt = 0;
+  const sv = [CAST.auto, CAST.over, CAST.ly, CAST.lp]; CAST.auto = true; CAST.over = false; CAST.ly = CAST.lp = 0; /* 안 볼 때는 자동 감독(AI) 시점 */
+  try { castView(step); } finally { [CAST.auto, CAST.over, CAST.ly, CAST.lp] = sv; }
+  recFrame(); }
+function recRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 720; if (!g || !c.width) return;
+  const k = Math.max(W / c.width, H / c.height), w = c.width * k, h = c.height * k; try { g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); } catch (e) { return; }
+  const F = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`, tx = sel => ($(sel) || {}).textContent || '';
+  g.textBaseline = 'middle'; let x = 20;
+  const md = tx('#castMode'), clk = tx('#castClock'), st = tx('#castStat'); g.font = F(24);
+  const w1 = g.measureText(md).width + 28; recRR(g, x, 18, w1, 44, 12); g.fillStyle = ($('#castMode') || {}).style?.background || '#334155'; g.fill(); g.fillStyle = '#fff'; g.fillText(md, x + 14, 41); x += w1 + 8;
+  g.font = F(28); const w2 = g.measureText(clk).width + 28; recRR(g, x, 18, w2, 44, 12); g.fillStyle = 'rgba(0,0,0,.72)'; g.fill(); g.fillStyle = '#ffd84a'; g.fillText(clk, x + 14, 41); x += w2 + 8;
+  g.font = F(20); const w3 = Math.min(W - x - 20, g.measureText(st).width + 28); if (st && w3 > 40) { recRR(g, x, 18, w3, 44, 12); g.fillStyle = 'rgba(0,0,0,.6)'; g.fill(); g.fillStyle = '#fff'; g.fillText(st, x + 14, 41, w3 - 28); }
+  const tk = $('#castTicker'); if (tk && !tk.hidden && tk.textContent) { g.font = F(26); const t = tk.textContent, tw = Math.min(W - 80, g.measureText(t).width + 40); recRR(g, (W - tw) / 2, 78, tw, 50, 14); g.fillStyle = 'rgba(15,21,25,.85)'; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, W / 2, 104, tw - 40); g.textAlign = 'left'; }
+  const who = '🎥 ' + tx('#castWho'), wh = tx('#castWhere'); g.font = F(22); const ww = g.measureText(who).width; g.font = F(17); const wwh = wh ? g.measureText(wh).width + 12 : 0; recRR(g, 20, H - 62, ww + wwh + 32, 44, 12); g.fillStyle = 'rgba(0,0,0,.62)'; g.fill();
+  g.font = F(22); g.fillStyle = '#fff'; g.fillText(who, 36, H - 40); if (wh) { g.font = F(17); g.fillStyle = '#cbd5e1'; g.fillText(wh, 36 + ww + 12, H - 40); } }
 let last = performance.now(), hudT = 0, miniT = 0; const DBG = { cam: null };
 renderer.shadowMap.autoUpdate = false;
 function loop(now) {
@@ -7263,14 +7316,8 @@ function loop(now) {
   netSend(dt); if (!BOARD.on) rpUpdate(dt); fxUpdate(dt); botsTick(dt); demoTick(dt); itemsTick(dt); tresTick(dt); zoneTick(dt); stallUpdate(dt); jailVisTick(); funTick(); yardVisTick(); nightTick(dt); runTick(dt); catTick(dt); bangTip(); slideHint();
   if (BOARD.on) {
     boardTick(raw);
-    if (CAST.on) {
-      AV.visible = false; BLOB.visible = false;
-      castSyncRP(dt); rpUpdate(dt); castTick(dt);
-      updateLOD(camera.position, -1);
-      { const gx = Math.round(camera.position.x / 10) * 10, gy = Math.round(-camera.position.z / 10) * 10, key = gx + ',' + gy;
-        if (key !== shadowKey || shadowDirty) { shadowKey = key; shadowDirty = false; sun.position.copy(W3(gx, gy, 0)).addScaledVector(SUN_DIR, 160); sun.target.position.copy(W3(gx, gy, 0)); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; } }
-      renderer.render(scene, camera);
-    }
+    if (CAST.on) { castView(dt); if (REC.on) recFrame(); }
+    recTick(raw);
     frameN++; requestAnimationFrame(loop); return;
   }
   tensionTick(dt);
