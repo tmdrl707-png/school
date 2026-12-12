@@ -618,7 +618,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
     <div class="row" style="justify-content:space-between"><h2>연습 게임 · 봇과 함께</h2><button class="ghost" id="dgClose">닫기</button></div>
     <div class="grid-btn" id="dgModes"><button data-m="tag" aria-pressed="true">🔴 술래잡기</button><button data-m="zombie" aria-pressed="false">🧟 좀비 게임</button><button data-m="cops" aria-pressed="false">👮 경찰과 도둑</button><button data-m="treasure" aria-pressed="false">🎁 보물찾기</button><button data-m="zone" aria-pressed="false">🚩 학교 점령전</button></div>
     <p id="dgDesc"></p>
-    <div class="row" id="dgOpt"><div id="dgTeamWrap" class="teamPick" hidden><b>팀 수</b> <span class="seg" data-for="dgTeams"><button type="button" data-v="2">🟥🟦 2팀</button><button type="button" data-v="3">🟥🟦🟨 3팀</button></span><select id="dgTeams" hidden><option value="2" selected>2팀</option><option value="3">3팀</option></select></div><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분</label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
+    <div class="row" id="dgOpt"><div id="dgTeamWrap" class="teamPick" hidden><b>팀 수</b> <span class="seg" data-for="dgTeams"><button type="button" data-v="2">🟥🟦 2팀</button><button type="button" data-v="3">🟥🟦🟨 3팀</button></span><select id="dgTeams" hidden><option value="2" selected>2팀</option><option value="3">3팀</option></select></div><label>제한 시간 <input type="number" id="dgMin" min="1" max="60" step="1" value="7" inputmode="numeric" class="minIn"> 분</label><label>범위 <select id="dgArea"><option value="all" selected>🏫 학교 전체</option><option value="in">🏢 건물 안만</option><option value="out">🌳 건물 밖만</option><option value="yard">⚽ 운동장 주변만</option><option value="front">🏠 학교 앞 (건물 안+운동장 주변)</option></select></label><label>시간 <select id="dgNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label><label id="dgWinWrap" hidden>승리 <select id="dgWin"><option value="maj" selected>⚖️ 숫자 비교</option><option value="all">🔒 모두 가두기</option></select></label><label id="dgResWrap" hidden>구출 <select id="dgRes"><option value="key" selected>🔑 열쇠</option><option value="one">✋ 터치</option></select></label></div>
     <div class="row" style="gap:6px"><b style="font-size:14px">🎢 재미있는 길</b><span class="grid-btn" id="dgFun"><button data-k="zip" aria-pressed="true">🚡 짚라인</button><button data-k="slide" aria-pressed="true">🛝 미끄럼틀</button><button data-k="lad" aria-pressed="true">🪜 사다리</button><button data-k="pad" aria-pressed="true">🦘 트램펄린·방방</button><button data-k="climb" aria-pressed="true">🧗 기어오르기</button><button data-k="para" aria-pressed="true">🪂 낙하산</button><button data-k="tele" aria-pressed="true">🔭 망원경</button><button data-k="run" aria-pressed="true">🏃 50 m 달리기</button><button data-k="cat" aria-pressed="true">🐱 길고양이</button></span></div>
     <div class="row"><button class="go" id="dgStart">게임 시작</button><button class="ghost" id="dgPlus" hidden>시간 +1분</button><button class="ghost" id="dgZHide" hidden>🙈 점수 가리기</button><button class="ghost" id="dgStop" hidden>게임 끝내기 · 자유놀기로</button></div>
     <p class="small">연습판에서는 이 화면이 선생님 화면 대신 시작과 판정을 맡아요. 수업에서는 선생님 화면에서 시작합니다.</p>
@@ -659,7 +659,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
           <label id="gSpdWrap" hidden><span id="gSpdL">도둑 속도</span> <select id="gSpd"><option value="0.9">−10%</option><option value="0.95">−5%</option><option value="1">같게</option><option value="1.05">+5%</option><option value="1.1" selected>+10%</option><option value="1.2">+20%</option></select></label>
           <label id="gSpd2Wrap" hidden><span>감염 좀비 속도</span> <select id="gSpd2"><option value="0.9" selected>−10%</option><option value="0.95">−5%</option><option value="1">같게</option></select></label>
 
-          <label id="gResWrap" hidden>구출 <select id="gRes"><option value="key" selected>🔑 열쇠 (감옥 전체)</option><option value="one">✋ 터치 (한 명씩)</option></select></label><label id="gNightWrap" hidden>시간 <select id="gNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label>
+          <label id="gWinWrap" hidden>승리 <select id="gWin"><option value="maj" selected>⚖️ 숫자 비교 (자유 도둑 vs 경찰)</option><option value="all">🔒 모두 가두기</option></select></label><label id="gResWrap" hidden>구출 <select id="gRes"><option value="key" selected>🔑 열쇠 (감옥 전체)</option><option value="one">✋ 터치 (한 명씩)</option></select></label><label id="gNightWrap" hidden>시간 <select id="gNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label>
           <button class="go" id="gStart">게임 시작</button><span id="gMsg"></span>
         </div>
       </div>
@@ -4782,7 +4782,7 @@ const MODE = {
   zombie: { n: '좀비 게임', e: '🧟', c: '#6f9a3c', H: 'zom', R: 'hum', S: 'zom', spd: 1.1, spd2: 0.9, time: 7, frz: 3000, cures: 20, itL: '대장 좀비', spdL: '대장 좀비 속도', spd2L: '감염 좀비 속도', itN: () => 1,
     d: '학교에 대장 좀비 👑가 나타났어요! 대장은 10% 빠르고 오래 달려요. 좀비에게 터치당하면 나도 좀비가 돼요(3초 뒤부터 움직임, 감염 좀비는 10% 느려요). 학교 곳곳 구석에 치료제 💉 20개가 숨어 있어요(건물 밖만 하는 판은 밖에). 치료제는 사람일 때만 주울 수 있어요. 미리 주워 두었다가 좀비에게 잡히면 30초 안에 💉 버튼으로 스스로 치료해요 — 치료제 없이 잡히면 그대로 좀비예요. 대장 좀비는 치료할 수 없어요. 좀비는 가까이 있는 사람의 기척을 느껴요 — 같은 층 가까이(벽 너머 교실 안도)에 사람이 있으면 잡기 버튼이 주황·빨강으로 빛나요. 끝까지 한 명이라도 살아남으면 생존자 승리!' },
   cops: { n: '경찰과 도둑', e: '👮', c: '#3f8de0', H: 'cop', R: 'rob', S: 'rob', spd: 1.05, time: 7, frz: 3000, itL: '경찰', spdL: '도둑 속도', itN: n => n <= 6 ? Math.ceil(n / 2) : n <= 12 ? Math.round(n / 3) : Math.round(n / 4),
-    d: '경찰이 도둑을 터치하면 운동장 한가운데 감옥으로 가요. 감옥에 친구가 있으면 학교 어딘가에 🔑 열쇠가 나타나요(도둑 화면에 위치). 자유로운 도둑이 열쇠를 주워 감옥 창살에 닿으면 갇힌 친구가 모두 풀려나요. 열쇠를 든 도둑은 머리 위에 금색 열쇠가 떠 있고, 잡히면 열쇠는 다른 곳으로 가요(설정에서 ✋ 터치를 고르면 감옥 친구를 터치해 한 명씩 구출). 도둑은 5% 더 빨라서 혼자 쫓으면 잘 안 잡혀요 — 막다른 곳으로 몰거나 둘이 함께 잡아요. 도둑을 모두 가두면 그 자리에서 경찰 승리! 시간이 끝나면 자유로운 도둑 수와 경찰 수를 비교해 많은 쪽이 이겨요(같으면 무승부). 경찰이 1층 경비실에 들어가면 CCTV 화면이 떠요 — 1~5층·학교 밖을 골라 도둑 위치를 점으로 보고, 같은 교실 경찰끼리 말로 작전을 짜요(선생님이 CCTV를 끈 판에는 안 떠요).' },
+    d: '경찰이 도둑을 터치하면 운동장 한가운데 감옥으로 가요. 감옥에 친구가 있으면 학교 어딘가에 🔑 열쇠가 나타나요(도둑 화면에 위치). 자유로운 도둑이 열쇠를 주워 감옥 창살에 닿으면 갇힌 친구가 모두 풀려나요. 열쇠를 든 도둑은 머리 위에 금색 열쇠가 떠 있고, 잡히면 열쇠는 다른 곳으로 가요(설정에서 ✋ 터치를 고르면 감옥 친구를 터치해 한 명씩 구출). 도둑은 5% 더 빨라서 혼자 쫓으면 잘 안 잡혀요 — 막다른 곳으로 몰거나 둘이 함께 잡아요. 도둑을 모두 가두면 그 자리에서 경찰 승리! 시간이 끝났을 때는 선생님이 고른 승리 규칙대로 — ⚖️ 숫자 비교: 자유로운 도둑 수와 경찰 수 중 많은 쪽 승리(같으면 무승부) / 🔒 모두 가두기: 한 명이라도 남으면 도둑 승리. 경찰이 1층 경비실에 들어가면 CCTV 화면이 떠요 — 1~5층·학교 밖을 골라 도둑 위치를 점으로 보고, 같은 교실 경찰끼리 말로 작전을 짜요(선생님이 CCTV를 끈 판에는 안 떠요).' },
   treasure: { n: '보물찾기', e: '🎁', c: '#f2a922', H: 'tr', R: 'tr', S: 'tr', spd: 1, time: 7, frz: 0, kind: 'score', itL: '', spdL: '', itN: () => 0,
     d: '개인전 점수 경쟁! 학교 곳곳에 숨겨진 보물을 찾아요. 일반 보물(민트 상자)은 1점, 황금 보물(금빛 기둥 상자)은 3점이에요. 제한 시간 안에 점수를 가장 많이 모은 친구가 우승! 보물이 25% 이하로 줄어들면 새 보물이 다시 나타나요.' },
   zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
@@ -4903,7 +4903,7 @@ const countOf = (ps, mode, items) => { const m = MODE[mode]; if (!m) return ''; 
   if (mode === 'treasure') { const td = typeof TRES !== 'undefined' && TRES.data ? Object.values(TRES.data).filter(v => v && !v.by).length : 0; const top = L.filter(p => p && p.role === 'tr').sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0))[0]; return `🎁 남은 보물 ${td}` + (top && top.score ? ` · 👑 1위 ${top.name} ${top.score}점` : ''); }
   const h = L.filter(p => p.role === m.H).length;
   if (mode === 'zombie') { const left = items ? Object.values(items).filter(it => !it.by).length : 0; return `🧟 좀비 ${h} · 🙋 생존자 ${L.filter(p => p.role === 'hum').length}` + (items ? ` · 💉 남은 치료제 ${left}` : ''); }
-  if (mode === 'cops') { const fr = L.filter(p => p.role === 'rob' && !p.jail).length; return `👮 경찰 ${h} · 🥷 자유 ${fr} · 🔒 감옥 ${L.filter(p => p.role === 'rob' && p.jail).length} · ${fr > h ? '🥷 도둑 우세' : fr < h ? '👮 경찰 우세' : '⚖️ 동점'}`; }
+  if (mode === 'cops') { const fr = L.filter(p => p.role === 'rob' && !p.jail).length, gc = ((BOARD.on ? (BOARD.meta || {}).game : GAME) || {}).cfg; return `👮 경찰 ${h} · 🥷 자유 ${fr} · 🔒 감옥 ${L.filter(p => p.role === 'rob' && p.jail).length}` + (copsRule(gc) === 'maj' ? ` · ${fr > h ? '🥷 도둑 우세' : fr < h ? '👮 경찰 우세' : '⚖️ 동점'}` : ''); }
   return `${ROLE[m.H].e} ${ROLE[m.H].n} ${h} · ${ROLE[m.R].e} ${ROLE[m.R].n} ${L.filter(p => p.role === m.R).length}`; };
 function ghudFit() { /* v2.9g: 미니맵과 오른쪽 위 버튼 사이 빈 곳만 쓰기 */
   const h = $('#ghud'); if (!h || h.hidden) { document.body.classList.remove('hud2'); return; } const W = innerWidth, cx = W / 2; let L = 8, R = W - 8;
@@ -5084,7 +5084,7 @@ function hostTick(root) {
   const left = Object.keys(ps).filter(k => mode === 'zombie' ? ps[k].role === 'hum' : ps[k].role === 'rob' && !ps[k].jail).length;
   if (mode === 'zombie') { if (!left) hostEnd(root, 'zom', '모두 좀비가 됐어요'); else if (over) hostEnd(root, 'hum', `시간 종료 — 생존자 ${left}명이 끝까지 살아남았어요`); return; }
   if (!over && left) keyHost(root, ps, g, now);
-  if (!left) hostEnd(root, 'cop', '도둑을 모두 가뒀어요'); else if (over) { const v = copsTally(ps, '시간 종료'); hostEnd(root, v.w, v.why); } /* v2.9g: 숫자 비교 */
+  if (!left) hostEnd(root, 'cop', '도둑을 모두 가뒀어요'); else if (over) { const v = copsTally(ps, '시간 종료', g.cfg); hostEnd(root, v.w, v.why); } /* v2.9g: 승리 규칙(cfg.win) */
 }
 const CCTV = { open: false, f: 1, inRoom: false, t: 0 };
 const cctvOn = () => (NET.meta || {}).cctv !== false; /* v2.6u: 선생님이 끌 수 있음 (기본 켜짐) */
@@ -5165,7 +5165,7 @@ function hostEnd(root, winner, reason, heal) {
   const m = BOARD.meta, g = m && m.game, ps = BOARD.players, mode = g && g.mode; if (!g || m.phase === 'end' || m.phase === 'lobby') return; if (!heal && HOST.endFor === g.startT && Date.now() - (HOST.endAt || 0) < 4000) return; HOST.endFor = g.startT; HOST.endAt = Date.now();
   const now = typeof heal === 'number' ? heal : g.endT || snow();
   if (mode === 'zone' && winner === 'draw' && heal === true) { const v = zoneJudge(zoneFinal(g), zTeamsOf(g)); winner = v.w; reason = '선생님이 끝냈어요 — ' + v.why; }
-  if (mode === 'cops' && winner === 'draw' && heal === true) { const v = copsTally(ps, '선생님이 끝냈어요'); winner = v.w; reason = v.why; } /* v2.9g: 선생님이 일찍 끝내도 그때 숫자로 */
+  if (mode === 'cops' && winner === 'draw' && heal === true && copsRule(g.cfg) === 'maj') { const v = copsTally(ps, '선생님이 끝냈어요', g.cfg); winner = v.w; reason = v.why; } /* v2.9g: 선생님이 일찍 끝내도 그때 숫자로 */
   const catches = {}, caught = {}, rescues = {}, gims = {};
   for (const e of HOST.ev) {
     if (e.k === 'tag' || e.k === 'bite' || e.k === 'arrest') { catches[e.f] = (catches[e.f] || 0) + 1; caught[e.to] = (caught[e.to] || 0) + 1; }
@@ -5206,9 +5206,11 @@ function judgeOf(ps, g, now) {
   if (mode === 'tag') return over ? { w: 'none', why: `마지막 술래: ${K.filter(k => ps[k].role === 'it').map(nm).join(', ') || '없음'}` } : null;
   const left = K.filter(k => mode === 'zombie' ? ps[k].role === 'hum' : ps[k].role === 'rob' && !ps[k].jail).length;
   if (mode === 'zombie') return !left ? { w: 'zom', why: '모두 좀비가 됐어요' } : over ? { w: 'hum', why: `시간 종료 — 생존자 ${left}명이 끝까지 살아남았어요` } : null;
-  if (mode === 'cops') return !left ? { w: 'cop', why: '도둑을 모두 가뒀어요' } : over ? copsTally(ps, '시간 종료') : null; return null; }
+  if (mode === 'cops') return !left ? { w: 'cop', why: '도둑을 모두 가뒀어요' } : over ? copsTally(ps, '시간 종료', g.cfg) : null; return null; }
 /* v2.9g: 경찰과 도둑 — 시간이 끝나면 '자유로운 도둑 수'와 '경찰 수'를 비교 (많은 쪽 승리, 같으면 무승부). 모두 가두면 그 자리에서 경찰 승리 */
-function copsTally(ps, pre) { const K = Object.keys(ps || {}), c = K.filter(k => ps[k].role === 'cop').length, f = K.filter(k => ps[k].role === 'rob' && !ps[k].jail).length, t = `${pre} — 자유로운 도둑 ${f}명 : 경찰 ${c}명`; return f > c ? { w: 'rob', why: t + ' → 도둑이 더 많아요' } : f < c ? { w: 'cop', why: t + ' → 경찰이 더 많아요' } : { w: 'draw', why: t + ' → 같아요' }; }
+/* v2.9g: 경찰과 도둑 승리 규칙 — 'all' 모두 가둬야 경찰 승(시간 끝에 한 명이라도 남으면 도둑 승) / 'maj' 숫자 비교(기본) */
+const copsRule = cfg => (cfg || {}).win === 'all' ? 'all' : 'maj';
+function copsTally(ps, pre, cfg) { const K = Object.keys(ps || {}), c = K.filter(k => ps[k].role === 'cop').length, f = K.filter(k => ps[k].role === 'rob' && !ps[k].jail).length, t = `${pre} — 자유로운 도둑 ${f}명 : 경찰 ${c}명`; if (copsRule(cfg) === 'all') return { w: 'rob', why: `${pre} — 자유로운 도둑 ${f}명이 끝까지 남았어요` }; return f > c ? { w: 'rob', why: t + ' → 도둑이 더 많아요' } : f < c ? { w: 'cop', why: t + ' → 경찰이 더 많아요' } : { w: 'draw', why: t + ' → 같아요' }; }
 function hostLobby(root) { const up = { 'meta/phase': 'lobby', 'meta/game': null, 'meta/result': null, 'meta/sel': BOARD.mode || 'free', items: null, key: null, treasures: null, zone: null }; TRK.on = false; for (const k in BOARD.players) { up[`players/${k}/boss`] = null; up[`players/${k}/cure`] = null; up[`players/${k}/key`] = null; up[`players/${k}/passT`] = null; up[`players/${k}/role`] = null; up[`players/${k}/jail`] = null; up[`players/${k}/spot`] = null; up[`players/${k}/caughtT`] = null; up[`players/${k}/freeT`] = null; up[`players/${k}/score`] = null; up[`players/${k}/gold`] = null; up[`players/${k}/gim`] = null; } root.update(up); }
 function feedLine(txt) { const ul = $('#gFeed'); if (!ul) return; const li = document.createElement('li'); li.textContent = txt; ul.prepend(li); while (ul.children.length > 12) ul.lastChild.remove(); }
 function hostFeed(e) {
@@ -5222,7 +5224,7 @@ const boardPhase = () => { const m = BOARD.meta || {}; return !m.phase || m.phas
 function paintModes() {
   const ph = boardPhase(), live = ph === 'count' || ph === 'play', md = BOARD.mode, M = MODE[md], isTr = md === 'treasure' || md === 'zone';
   document.querySelectorAll('.bMode').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.m === md)); b.disabled = live && b.dataset.m !== md; });
-  $('#gCfg').hidden = md === 'free'; $('#gItWrap').hidden = !M || isTr; $('#gHideWrap').hidden = !M || isTr; $('#gPickWrap').hidden = !M || md === 'treasure'; $('#gTeamWrap').hidden = md !== 'zone'; $('#gResWrap').hidden = md !== 'cops'; $('#gSpdWrap').hidden = !M || isTr; $('#gSpd2Wrap').hidden = md !== 'zombie'; areaPaint('#gArea', md); if ($('#gNightWrap')) $('#gNightWrap').hidden = !M;
+  $('#gCfg').hidden = md === 'free'; $('#gItWrap').hidden = !M || isTr; $('#gHideWrap').hidden = !M || isTr; $('#gPickWrap').hidden = !M || md === 'treasure'; $('#gTeamWrap').hidden = md !== 'zone'; $('#gResWrap').hidden = md !== 'cops'; if ($('#gWinWrap')) $('#gWinWrap').hidden = md !== 'cops'; $('#gSpdWrap').hidden = !M || isTr; $('#gSpd2Wrap').hidden = md !== 'zombie'; areaPaint('#gArea', md); if ($('#gNightWrap')) $('#gNightWrap').hidden = !M;
   if (M) { $('#gItL').textContent = M.itL; $('#gSpdL').textContent = M.spdL; if (BOARD.spdFor !== md) { BOARD.spdFor = md; if ($('#gNight')) $('#gNight').value = md === 'zombie' ? 'night' : 'day'; $('#gSpd').value = String(M.spd); $('#gMin').value = String(M.time); { const hs = $('#gHide'); if (hs) { hs.value = md === 'cops' ? '60' : '20'; $('#gHideL').textContent = md === 'cops' ? '도둑이 숨는 시간' : md === 'tag' ? '도망자가 달아나는 시간' : '출발 전 준비 시간'; } } if (M.spd2) $('#gSpd2').value = String(M.spd2); } $('#gIt').dataset.n = ''; }
   $('#gDesc').textContent = md === 'free' ? FREE.d : M.d;
 }
@@ -5256,7 +5258,7 @@ function boardGame() {
 }
 function teacherGameSetup(root) {
   BOARD.mode = 'free'; BOARD.cfg = {}; BOARD.pk = ''; BOARD.rk = 0; BOARD.feedKind = ''; BOARD.metaSeen = false; BOARD.spdFor = '';
-  const readCfg = () => { BOARD.cfg = { time: cfgMin('#gMin'), countdown: +($('#gHide') || {}).value || 20, it: +$('#gIt').value || 1, spd: +$('#gSpd').value || 1, spd2: +$('#gSpd2').value || 1, cures: MODE.zombie.cures, rescue: $('#gRes').value || 'key', night: ($('#gNight') || {}).value === 'night', hand: pickHand(), area: areaEff(BOARD.mode), teams: +($('#gTeams') || {}).value === 3 ? 3 : 2 }; }; /* hand는 꼭 true/false — undefined면 실제 서버가 시작을 거부했음(v1.0까지) */
+  const readCfg = () => { BOARD.cfg = { time: cfgMin('#gMin'), countdown: +($('#gHide') || {}).value || 20, it: +$('#gIt').value || 1, spd: +$('#gSpd').value || 1, spd2: +$('#gSpd2').value || 1, cures: MODE.zombie.cures, rescue: $('#gRes').value || 'key', win: ($('#gWin') || {}).value === 'all' ? 'all' : 'maj', night: ($('#gNight') || {}).value === 'night', hand: pickHand(), area: areaEff(BOARD.mode), teams: +($('#gTeams') || {}).value === 3 ? 3 : 2 }; }; /* hand는 꼭 true/false — undefined면 실제 서버가 시작을 거부했음(v1.0까지) */
   document.querySelectorAll('.bMode').forEach(b => b.onclick = () => {
     const ph = boardPhase(); if (ph === 'count' || ph === 'play') return;
     BOARD.mode = b.dataset.m; BOARD.pk = '';
@@ -6153,7 +6155,7 @@ function demoSync() { BOARD.code = NET.code; BOARD.root = DB.ref(ROOT + NET.code
   const pos = {}; for (const r of RP.values()) if (r.init) pos[r.pid] = { x: r.cur.x, y: r.cur.y, z: r.cur.z }; pos[NET.pid] = { x: P.x, y: P.y, z: P.z, i: inputLv() }; BOARD.pos = pos; const now = Date.now(); BOARD.seen = {}; for (const k in pos) BOARD.seen[k] = now; } // 연습판 진행 탭은 화면의 캐릭터 위치로
 function demoPaint() {
   document.querySelectorAll('#dgModes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === DEMOHOST.mode))); areaPaint('#dgArea', DEMOHOST.mode);
-  if (DEMOHOST.nightFor !== DEMOHOST.mode && $('#dgNight')) { DEMOHOST.nightFor = DEMOHOST.mode; $('#dgNight').value = DEMOHOST.mode === 'zombie' ? 'night' : 'day'; if ($('#dgMin') && MODE[DEMOHOST.mode]) $('#dgMin').value = String(MODE[DEMOHOST.mode].time); } if ($('#dgResWrap')) $('#dgResWrap').hidden = DEMOHOST.mode !== 'cops'; /* v2.8 */ if ($('#dgTeamWrap')) $('#dgTeamWrap').hidden = DEMOHOST.mode !== 'zone';
+  if (DEMOHOST.nightFor !== DEMOHOST.mode && $('#dgNight')) { DEMOHOST.nightFor = DEMOHOST.mode; $('#dgNight').value = DEMOHOST.mode === 'zombie' ? 'night' : 'day'; if ($('#dgMin') && MODE[DEMOHOST.mode]) $('#dgMin').value = String(MODE[DEMOHOST.mode].time); } if ($('#dgResWrap')) $('#dgResWrap').hidden = DEMOHOST.mode !== 'cops'; if ($('#dgWinWrap')) $('#dgWinWrap').hidden = DEMOHOST.mode !== 'cops'; /* v2.8 */ if ($('#dgTeamWrap')) $('#dgTeamWrap').hidden = DEMOHOST.mode !== 'zone';
   const live = GAME.on || GAME.phase === 'end';
   $('#dgDesc').textContent = live ? `지금 ${MODE[GAME.mode] ? MODE[GAME.mode].n : '게임'} 중이에요.` : MODE[DEMOHOST.mode].d;
   $('#dgStart').hidden = live; $('#dgStop').hidden = !live; $('#dgPlus').hidden = !GAME.on; $('#dgZHide').hidden = !(GAME.on && GAME.mode === 'zone'); setT($('#dgZHide'), (ZONE.data || {}).hide ? '👀 점수 공개하기' : '🙈 점수 가리기'); $('#dgModes').hidden = live; $('#dgOpt').hidden = live;
@@ -6162,7 +6164,7 @@ function openDemoG() { if (!NET.on) return; uiOpen = true; if (document.pointerL
 function closeDemoG() { $('#demoG').hidden = true; if ($('#menu').hidden && $('#elev').hidden && $('#result').hidden) uiOpen = false; }
 function demoStart() {
   demoSync(); const n = Object.keys(NET.players).filter(k => NET.players[k].online !== false).length;
-  const M = MODE[DEMOHOST.mode]; BOARD.mode = DEMOHOST.mode; BOARD.cfg = { time: cfgMin('#dgMin'), countdown: DEMOHOST.mode === 'treasure' || DEMOHOST.mode === 'zone' ? 5 : 20, teams: +($('#dgTeams') || {}).value === 3 ? 3 : 2, it: M.itN(n), spd: M.spd, spd2: M.spd2 ?? 1, cures: M.cures || 0, rescue: ($('#dgRes') || {}).value || 'key', night: ($('#dgNight') || {}).value === 'night', area: areaOf('#dgArea', DEMOHOST.mode) }; BOARD.root.child('meta/area').set(($('#dgArea') || {}).value || 'all');
+  const M = MODE[DEMOHOST.mode]; BOARD.mode = DEMOHOST.mode; BOARD.cfg = { time: cfgMin('#dgMin'), countdown: DEMOHOST.mode === 'treasure' || DEMOHOST.mode === 'zone' ? 5 : 20, teams: +($('#dgTeams') || {}).value === 3 ? 3 : 2, it: M.itN(n), spd: M.spd, spd2: M.spd2 ?? 1, cures: M.cures || 0, rescue: ($('#dgRes') || {}).value || 'key', win: ($('#dgWin') || {}).value === 'all' ? 'all' : 'maj', night: ($('#dgNight') || {}).value === 'night', area: areaOf('#dgArea', DEMOHOST.mode) }; BOARD.root.child('meta/area').set(($('#dgArea') || {}).value || 'all');
   DEMOHOST.on = true; DEMOHOST.t = 0; hostStart(BOARD.root); closeDemoG();
 }
 function demoLobby() { demoSync(); BOARD.mode = 'free'; hostLobby(BOARD.root); DEMOHOST.on = false; }
@@ -6978,6 +6980,7 @@ function tresMini(g, px, py, myF) {
 const CAST = { on: false, auto: true, over: false, tgt: null, tgt2: null, holdT: 0, evalT: 0, evHot: null, evHotT: 0, tickQ: [], tickT: 0, camP: new THREE.Vector3(), camL: new THREE.Vector3(), initCam: false, ly: 0, lp: 0, drag: null, orbit: 0, awardRk: 0, conf: [], confOn: false };
 function castToggle(on) {
   if (!BOARD.on) return;
+  if (on && !CAST.on) tickClear();
   CAST.on = !!on;
   document.body.classList.toggle('casting', CAST.on);
   $('#castUI').hidden = !CAST.on;
@@ -7000,8 +7003,10 @@ function castFeed(e, txt) {
   }
   if (!txt) return;
   if (e.k === 'treasure' && e.tier !== 3) return; // 일반 1점 보물은 티커 도배 방지
+  if (!CAST.on && !CAST.rec) return; /* v2.9g: 중계·녹화 안 할 때 쌓이면 다음 판 첫머리에 지난 소식이 뜸 */
   CAST.tickQ.push(txt); if (CAST.tickQ.length > 6) CAST.tickQ.shift();
 }
+function tickClear() { CAST.tickQ.length = 0; CAST.tickT = 0; const tk = $('#castTicker'); if (tk) tk.hidden = true; }
 function castSyncRP(dt) {
   const ps = BOARD.players || {}, pos = BOARD.pos || {};
   for (const k of [...RP.keys()]) if (!ps[k] || !pos[k]) rpRemove(k);
@@ -7173,6 +7178,7 @@ function castTick(dt) {
   }
   if (CAST.on && (CAST.rosT = (CAST.rosT || 0) - dt) <= 0) { CAST.rosT = 0.25; castRosterUI(); } /* v2.9g 명단 */
   // 2. 실시간 중계 티커
+  { const gk = g ? (g.startT || g.t0) : null; if (CAST.gk !== gk) { CAST.gk = gk; tickClear(); } } /* v2.9g: 판이 바뀌면 지난 소식 비움 */
   const tk = $('#castTicker');
   if (CAST.tickT > 0) { CAST.tickT -= dt; if (CAST.tickT <= 0 && !CAST.tickQ.length) tk.hidden = true; }
   if (CAST.tickT <= 0 && CAST.tickQ.length) {
@@ -7338,22 +7344,46 @@ const REC = { on: false, mr: null, chunks: [], cv: null, g: null, key: null, mod
 try { REC.auto = localStorage.getItem('jjs-recAuto') !== '0'; } catch (e) { }
 function recMime() { for (const m of ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } catch (e) { } return ''; }
 const recKey = g => g ? (g.startT || g.t0) : null;
-function recStart(g) { const mime = recMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { REC.key = recKey(g); return; }
+/* v2.9g: 크롬 MediaRecorder의 mp4(조각 mp4, 길이 정보 없음)는 윈도우 '미디어 플레이어'에서 검은 화면·길이 0으로 나옴(선생님 확인)
+   → WebCodecs로 한 장씩 인코딩해서 mp4-muxer로 '보통 mp4'(앞쪽에 길이·목차, H.264)를 만듦. 안 되는 브라우저만 예전 방식 */
+const REC_MUX = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';
+function recLib() { if (window.Mp4Muxer) return Promise.resolve(true); if (!REC.libP) REC.libP = new Promise(r => { const sc = document.createElement('script'); sc.src = REC_MUX; sc.onload = () => r(!!window.Mp4Muxer); sc.onerror = () => r(false); document.head.appendChild(sc); }); return REC.libP; }
+async function recProbe() { if (REC.wc !== undefined || REC.probing) return; REC.probing = true; let wc = null;
+  try { if (window.VideoEncoder && window.VideoFrame && await recLib()) for (const [mc, codec] of [['avc', 'avc1.42001f'], ['avc', 'avc1.4d401f'], ['avc', 'avc1.640028'], ['vp9', 'vp09.00.31.08']]) {
+    const cfg = { codec, width: 1280, height: 720, bitrate: 2500000, framerate: 30 }; if (mc === 'avc') cfg.avc = { format: 'avc' };
+    try { const r = await VideoEncoder.isConfigSupported(cfg); if (r && r.supported) { wc = { mc, cfg }; break; } } catch (e) { } } } catch (e) { }
+  REC.wc = wc; REC.probing = false; }
+function recStart(g) {
   if (!REC.cv) { REC.cv = document.createElement('canvas'); REC.cv.width = 1280; REC.cv.height = 720; REC.g = REC.cv.getContext('2d'); }
   REC.g.fillStyle = '#0f1519'; REC.g.fillRect(0, 0, 1280, 720);
+  tickClear(); const base = { on: true, key: recKey(g), mode: g.mode, t0: Date.now(), p0: performance.now(), endT: 0, bg: 0, bdt: 0, fN: 0, lastTs: -1e9, enc: null, mx: null, mr: null };
+  if (REC.wc) { try {
+      const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: REC.wc.mc, width: 1280, height: 720, frameRate: 30 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      const enc = new VideoEncoder({ output: (ch, meta) => { try { mx.addVideoChunk(ch, meta); } catch (e) { console.warn('녹화 묶기', e); } }, error: e => { console.warn('녹화 인코더', e); REC.encErr = true; } });
+      enc.configure(REC.wc.cfg); REC.encErr = false;
+      CAST.rec = true; Object.assign(REC, base, { enc, mx, mime: 'video/mp4' }); CAST.initCam = false; CCAM.key = null; recUI(); return;
+    } catch (e) { console.warn('WebCodecs 녹화 실패 → 예전 방식', e); } }
+  const mime = recMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { REC.key = recKey(g); return; }
   let mr; try { mr = new MediaRecorder(REC.cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { REC.key = recKey(g); return; }
   REC.chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
-  CAST.rec = true; Object.assign(REC, { mr, on: true, key: recKey(g), mode: g.mode, t0: Date.now(), mime, endT: 0, bg: 0, bdt: 0 }); CAST.initCam = false; CCAM.key = null;
+  CAST.rec = true; Object.assign(REC, base, { mr, mime }); CAST.initCam = false; CCAM.key = null;
   try { mr.start(1000); } catch (e) { REC.on = false; REC.mr = null; CAST.rec = false; } recUI(); }
-function recStop() { if (!REC.on) return; const mr = REC.mr, mode = REC.mode, t0 = REC.t0, mime = REC.mime, chunks = REC.chunks; REC.on = false; REC.mr = null; CAST.rec = false;
-  mr.onstop = () => { const blob = new Blob(chunks, { type: mime.split(';')[0] }); if (blob.size < 20000) { recUI(); return; } const d = new Date(t0), p = n => String(n).padStart(2, '0'), md = MODE[mode] || {};
-    const name = `중계 ${String(md.n || mode).replace(/[^\p{L}\p{N} ]/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
-    REC.list.unshift({ blob, name, url: URL.createObjectURL(blob) }); while (REC.list.length > 2) URL.revokeObjectURL(REC.list.pop().url);
-    recUI(); if (REC.auto) recSave(); };
+/* recFrame 끝에서 부름: 지금 녹화 캔버스를 한 장 인코딩 (초당 30장까지, 밀리면 건너뜀) */
+function recPush() { const enc = REC.enc; if (!enc || REC.encErr || enc.state !== 'configured') return; const ts = Math.round((performance.now() - REC.p0) * 1000);
+  if (ts - REC.lastTs < 32000 || enc.encodeQueueSize > 6) return; let vf; try { vf = new VideoFrame(REC.cv, { timestamp: ts, duration: 33333 }); enc.encode(vf, { keyFrame: REC.fN % 60 === 0 }); REC.fN++; REC.lastTs = ts; } catch (e) { console.warn('녹화 한 장', e); } finally { if (vf) vf.close(); } }
+function recDone(blob, ext, mode, t0) { if (!blob || blob.size < 20000) { recUI(); return; } const d = new Date(t0), p = n => String(n).padStart(2, '0'), md = MODE[mode] || {};
+  const name = `중계 ${String(md.n || mode).replace(/[^\p{L}\p{N} ]/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+  REC.list.unshift({ blob, name, url: URL.createObjectURL(blob) }); while (REC.list.length > 2) URL.revokeObjectURL(REC.list.pop().url);
+  recUI(); if (REC.auto) recSave(); }
+function recStop() { if (!REC.on) return; const mode = REC.mode, t0 = REC.t0, mime = REC.mime; REC.on = false; CAST.rec = false;
+  if (REC.enc) { const enc = REC.enc, mx = REC.mx; REC.enc = REC.mx = null; recUI(); toast('🎬 중계 영상 만드는 중…', '');
+    (async () => { try { await enc.flush(); enc.close(); mx.finalize(); recDone(new Blob([mx.target.buffer], { type: 'video/mp4' }), 'mp4', mode, t0); } catch (e) { console.warn('녹화 마무리', e); toast('중계 영상을 만들지 못했어요', ''); recUI(); } })(); return; }
+  const mr = REC.mr, chunks = REC.chunks; REC.mr = null; if (!mr) { recUI(); return; }
+  mr.onstop = () => recDone(new Blob(chunks, { type: mime.split(';')[0] }), mime.includes('mp4') ? 'mp4' : 'webm', mode, t0);
   try { mr.stop(); } catch (e) { } recUI(); }
 function recSave() { const o = REC.list[0]; if (!o) { toast(REC.on ? '아직 녹화 중이에요' : '녹화된 중계가 없어요', REC.on ? '판이 끝나면 내려받을 수 있어요' : ''); return; } const a = document.createElement('a'); a.href = o.url; a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); }
 function recUI() { const d = $('#bRecDot'); if (d) d.hidden = !REC.on; const has = !!REC.list.length; for (const id of ['#gRecBtn', '#gLastRec']) { const b = $(id); if (b) b.hidden = !has; } const c = $('#gRecAuto'); if (c) c.checked = REC.auto; }
-function recTick(dt) { if (!BOARD.on) return; const m = BOARD.meta || {}, ph = boardPhase(), g = m.game;
+function recTick(dt) { if (!BOARD.on) return; if (REC.wc === undefined) recProbe(); const m = BOARD.meta || {}, ph = boardPhase(), g = m.game;
   if (!REC.on) { if (g && (ph === 'count' || ph === 'play') && REC.key !== recKey(g)) recStart(g); if (!REC.on) return; }
   if (!g || recKey(g) !== REC.key || ph === 'lobby') { recStop(); return; }
   if (ph === 'end') { if (!REC.endT) REC.endT = performance.now(); else if (performance.now() - REC.endT > 4000) { recStop(); return; } }
@@ -7374,7 +7404,7 @@ function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 72
   g.font = F(20); const w3 = Math.min(RX - x, g.measureText(st).width + 28); if (st && w3 > 40) { recRR(g, x, 18, w3, 44, 12); g.fillStyle = 'rgba(0,0,0,.6)'; g.fill(); g.fillStyle = '#fff'; g.fillText(st, x + 14, 41, w3 - 28); }
   const tk = $('#castTicker'); if (tk && !tk.hidden && tk.textContent) { g.font = F(26); const t = tk.textContent, tw = Math.min(W - 80, 2 * (RX - W / 2), g.measureText(t).width + 40); recRR(g, (W - tw) / 2, 78, tw, 50, 14); g.fillStyle = 'rgba(15,21,25,.85)'; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, W / 2, 104, tw - 40); g.textAlign = 'left'; }
   const who = '🎥 ' + tx('#castWho'), wh = tx('#castWhere'); g.font = F(22); const ww = g.measureText(who).width; g.font = F(17); const wwh = wh ? g.measureText(wh).width + 12 : 0; recRR(g, 20, H - 62, ww + wwh + 32, 44, 12); g.fillStyle = 'rgba(0,0,0,.62)'; g.fill();
-  g.font = F(22); g.fillStyle = '#fff'; g.fillText(who, 36, H - 40); if (wh) { g.font = F(17); g.fillStyle = '#cbd5e1'; g.fillText(wh, 36 + ww + 12, H - 40); } }
+  g.font = F(22); g.fillStyle = '#fff'; g.fillText(who, 36, H - 40); if (wh) { g.font = F(17); g.fillStyle = '#cbd5e1'; g.fillText(wh, 36 + ww + 12, H - 40); } recPush(); }
 let last = performance.now(), hudT = 0, miniT = 0; const DBG = { cam: null };
 renderer.shadowMap.autoUpdate = false;
 function loop(now) {
