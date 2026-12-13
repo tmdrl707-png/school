@@ -5597,8 +5597,8 @@ function keepAlive(on) { // 화면 그리기(requestAnimationFrame)가 0.3초 �
   if (KA.wk) { KA.wk.terminate(); KA.wk = null; } if (!on || typeof Worker === 'undefined') return;
   try { KA.wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' }))); } catch (e) { return; }
   KA.last = KA.frameT = performance.now(); KA.frame = frameN;
-  KA.wk.onmessage = () => { const now = performance.now(); if (frameN !== KA.frame) { KA.frame = frameN; KA.frameT = KA.last = now; return; } if (now - KA.frameT < 300 || !BOARD.on) return;
-    const dt = Math.min(0.25, (now - KA.last) / 1000); KA.last = now; if (dt <= 0) return; GAME.playing = GAME.on && snow() >= GAME.t0; botsTick(dt); boardTick(dt); try { recKA(dt); } catch (e) { } last = now; /* v2.6s: 화면이 돌아왔을 때 멈춘 시간을 또 세지 않게 */ };
+  KA.wk.onmessage = () => { if (!BOARD.on) return; try { recKA(); } catch (e) { } const now = performance.now(); if (now - last < 60) return; /* v2.9g: 0.3초 완전 멈춤만 보던 것 → 그리기가 느려져도(가려진 창 초당 1~2장) 빈 시간을 채움 */
+    const dt = Math.min(0.25, (now - last) / 1000); KA.last = now; if (dt <= 0) return; GAME.playing = GAME.on && snow() >= GAME.t0; botsTick(dt); boardTick(dt); last = now; /* v2.6s: 화면이 돌아왔을 때 멈춘 시간을 또 세지 않게 */ };
 }
 function qrBigOpen(url, code) { let o = $('#qrBig'); if (!o) { o = document.createElement('div'); o.id = 'qrBig'; o.innerHTML = '<div class="qc">오늘의 방 <b></b></div><div class="qb"></div><div class="qh">아무 곳이나 누르면 닫혀요</div>'; o.onclick = () => { o.hidden = true; }; document.body.appendChild(o); addEventListener('keydown', e => { if (e.key === 'Escape') o.hidden = true; }); }
   o.querySelector('b').textContent = code; const sz = Math.floor(Math.min(innerWidth * 0.8, innerHeight * 0.68)), box = o.querySelector('.qb'); box.innerHTML = ''; o.hidden = false;
@@ -7379,6 +7379,7 @@ try { renderer.compile(scene, camera); scene.traverse(o => { const ms = o.materi
 function readyCheck() { if (frameN > 2 && fontsOK && $('#goBtn').disabled && !NOLIB) { $('#goBtn').disabled = false; $('#goBtn').textContent = '입장'; } }
 
 function castView(dt) {
+  CAST.lastCV = performance.now();
   AV.visible = false; BLOB.visible = false;
   castSyncRP(dt); rpUpdate(dt); castTick(dt);
   updateLOD(camera.position, -1);
@@ -7405,7 +7406,7 @@ async function recProbe() { if (REC.wc !== undefined || REC.probing) return; REC
 function recStart(g) {
   if (!REC.cv) { REC.cv = document.createElement('canvas'); REC.cv.width = 1280; REC.cv.height = 720; REC.g = REC.cv.getContext('2d'); }
   REC.g.fillStyle = '#0f1519'; REC.g.fillRect(0, 0, 1280, 720);
-  tickClear(); const base = { on: true, key: recKey(g), mode: g.mode, t0: Date.now(), p0: performance.now(), endT: 0, bg: 0, bdt: 0, fN: 0, lastTs: -1e9, enc: null, mx: null, mr: null };
+  tickClear(); REC.nextT = REC.lastR = REC.nextC = 0; const base = { on: true, key: recKey(g), mode: g.mode, t0: Date.now(), p0: performance.now(), endT: 0, bg: 0, bdt: 0, fN: 0, lastTs: -1e9, enc: null, mx: null, mr: null };
   if (REC.wc) { try {
       const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: REC.wc.mc, width: 1280, height: 720, frameRate: 20 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
       const enc = new VideoEncoder({ output: (ch, meta) => { try { mx.addVideoChunk(ch, meta); } catch (e) { console.warn('녹화 묶기', e); } }, error: e => { console.warn('녹화 인코더', e); REC.encErr = true; } });
@@ -7435,18 +7436,18 @@ function recUI() { const d = $('#bRecDot'); if (d) d.hidden = !REC.on; const has
 /* v2.9g: 선생님 화면 탭이 뒤로 가거나 창이 가려지면 화면 그리기가 멈춰 영상이 비었음(선생님 파일: 83초 빈칸) → 워커 박자(50 ms)로 계속 그려서 녹화 */
 function recSize(on) { if (on) { if (!REC.small) { REC.small = true; renderer.setPixelRatio(1); renderer.setSize(1280, 720, false); camera.aspect = 16 / 9; camera.updateProjectionMatrix(); } }
   else if (REC.small) { REC.small = false; setPR(Q.pr); } }
-function recKA(dt) { if (!BOARD.on) return; if (CAST.on && REC.on) { REC.kb = (REC.kb || 0) - dt; if (REC.kb <= 0) { const t0 = performance.now(); castView(dt); recFrame(); REC.kb = Math.min(0.25, Math.max(0.045, (performance.now() - t0) * 1.6 / 1000)); } } recTick(dt); }
+function recKA() { if (!BOARD.on) return; const now = performance.now(); if (CAST.on && REC.on) { if (now - (REC.lastF || 0) > 60 && now >= (REC.nextC || 0)) { const t0 = now; castView(Math.min(0.25, (now - (CAST.lastCV || now)) / 1000) || 0.05); recFrame(); REC.nextC = performance.now() + Math.max(0, (performance.now() - t0) * 0.6); } return; } recTick(0); }
 function recTick(dt) { if (!BOARD.on) return; if (REC.wc === undefined) recProbe(); const m = BOARD.meta || {}, ph = boardPhase(), g = m.game;
   if (!REC.on) { if (g && (ph === 'count' || ph === 'play') && REC.key !== recKey(g)) recStart(g); if (!REC.on) return; }
   if (!g || recKey(g) !== REC.key || ph === 'lobby') { recStop(); return; }
   if (ph === 'end') { if (!REC.endT) REC.endT = performance.now(); else if (performance.now() - REC.endT > 4000) { recStop(); return; } }
   if (CAST.on) return; /* 중계를 보고 있으면 그 화면을 씀 (위 loop에서) */
-  REC.bdt += dt; REC.bg -= dt; if (REC.bg > 0) return; REC.bg = REC.bgI || 1 / 20; const step = Math.min(0.25, REC.bdt); REC.bdt = 0; recSize(true); const rt0 = performance.now();
+  const rn = performance.now(); if (rn < (REC.nextT || 0)) return; const step = Math.min(0.25, (rn - (REC.lastR || rn)) / 1000) || 0.05; REC.lastR = rn; recSize(true); const rt0 = rn;
   const sv = [CAST.auto, CAST.over, CAST.ly, CAST.lp]; CAST.auto = true; CAST.over = false; CAST.ly = CAST.lp = 0; /* 안 볼 때는 자동 감독(AI) 시점 */
   try { castView(step); } finally { [CAST.auto, CAST.over, CAST.ly, CAST.lp] = sv; }
-  recFrame(); { const ms = performance.now() - rt0; REC.bgI = Math.min(0.25, Math.max(0.05, ms * 1.6 / 1000)); } /* v2.9g: 그리기+읽어 오기 시간으로 — 느린 PC는 녹화 장 수를 줄여 화면이 버벅이지 않게 */ }
+  recFrame(); { const ms = performance.now() - rt0; REC.bgI = Math.min(0.25, Math.max(0.05, ms * 1.6 / 1000)); REC.nextT = rt0 + REC.bgI * 1000; } /* v2.9g: 그리기+읽어 오기 시간으로 — 느린 PC는 녹화 장 수를 줄여 화면이 버벅이지 않게 */ }
 function recRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 720; if (!g || !c.width) return;
+function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 720; if (!g || !c.width) return; REC.lastF = performance.now();
   const k = Math.max(W / c.width, H / c.height), w = c.width * k, h = c.height * k; try { g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); } catch (e) { return; }
   const F = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`, tx = sel => ($(sel) || {}).textContent || '';
   const RR = CAST.rosMin ? null : castRoster(), RX = RR ? recRoster(g, RR, W, H) - 10 : W - 20;
