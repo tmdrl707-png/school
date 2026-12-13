@@ -7406,7 +7406,7 @@ async function recProbe() { if (REC.wc !== undefined || REC.probing) return; REC
 function recStart(g) {
   if (!REC.cv) { REC.cv = document.createElement('canvas'); REC.cv.width = 1280; REC.cv.height = 720; REC.g = REC.cv.getContext('2d'); }
   REC.g.fillStyle = '#0f1519'; REC.g.fillRect(0, 0, 1280, 720);
-  tickClear(); REC.nextT = REC.lastR = REC.nextC = 0; const base = { on: true, key: recKey(g), mode: g.mode, t0: Date.now(), p0: performance.now(), endT: 0, bg: 0, bdt: 0, fN: 0, lastTs: -1e9, enc: null, mx: null, mr: null };
+  tickClear(); REC.nextT = REC.lastR = REC.nextC = 0; recHid.sum = 0; recHid.t = document.hidden ? performance.now() : 0; setTimeout(recTitle, 0); const base = { on: true, key: recKey(g), mode: g.mode, t0: Date.now(), p0: performance.now(), endT: 0, bg: 0, bdt: 0, fN: 0, lastTs: -1e9, enc: null, mx: null, mr: null };
   if (REC.wc) { try {
       const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: REC.wc.mc, width: 1280, height: 720, frameRate: 20 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
       const enc = new VideoEncoder({ output: (ch, meta) => { try { mx.addVideoChunk(ch, meta); } catch (e) { console.warn('녹화 묶기', e); } }, error: e => { console.warn('녹화 인코더', e); REC.encErr = true; } });
@@ -7425,7 +7425,7 @@ function recDone(blob, ext, mode, t0) { if (!blob || blob.size < 20000) { recUI(
   const name = `중계 ${String(md.n || mode).replace(/[^\p{L}\p{N} ]/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
   REC.list.unshift({ blob, name, url: URL.createObjectURL(blob) }); while (REC.list.length > 2) URL.revokeObjectURL(REC.list.pop().url);
   recUI(); if (REC.auto) recSave(); }
-function recStop() { if (!REC.on) return; recSize(false); const mode = REC.mode, t0 = REC.t0, mime = REC.mime; REC.on = false; CAST.rec = false;
+function recStop() { if (!REC.on) return; recSize(false); setTimeout(recTitle, 0); const mode = REC.mode, t0 = REC.t0, mime = REC.mime; REC.on = false; CAST.rec = false;
   if (REC.enc) { const enc = REC.enc, mx = REC.mx; REC.enc = REC.mx = null; recUI(); toast('🎬 중계 영상 만드는 중…', '');
     (async () => { try { await enc.flush(); enc.close(); mx.finalize(); recDone(new Blob([mx.target.buffer], { type: 'video/mp4' }), 'mp4', mode, t0); } catch (e) { console.warn('녹화 마무리', e); toast('중계 영상을 만들지 못했어요', ''); recUI(); } })(); return; }
   const mr = REC.mr, chunks = REC.chunks; REC.mr = null; if (!mr) { recUI(); return; }
@@ -7434,6 +7434,11 @@ function recStop() { if (!REC.on) return; recSize(false); const mode = REC.mode,
 function recSave() { const o = REC.list[0]; if (!o) { toast(REC.on ? '아직 녹화 중이에요' : '녹화된 중계가 없어요', REC.on ? '판이 끝나면 내려받을 수 있어요' : ''); return; } const a = document.createElement('a'); a.href = o.url; a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); }
 function recUI() { const d = $('#bRecDot'); if (d) d.hidden = !REC.on; const has = !!REC.list.length; for (const id of ['#gRecBtn', '#gLastRec']) { const b = $(id); if (b) b.hidden = !has; } const c = $('#gRecAuto'); if (c) c.checked = REC.auto; }
 /* v2.9g: 선생님 화면 탭이 뒤로 가거나 창이 가려지면 화면 그리기가 멈춰 영상이 비었음(선생님 파일: 83초 빈칸) → 워커 박자(50 ms)로 계속 그려서 녹화 */
+/* v2.9g: 같은 창의 다른 탭으로 가면(학생으로 함께 할 때 등) 크롬이 이 탭 그리기를 거의 멈춰 영상이 비는 것 — 탭 제목으로 알리고, 돌아오면 몇 초 가려졌는지 알려 줌 */
+const recHid = { t: 0, sum: 0, title: '' };
+document.addEventListener('visibilitychange', () => { if (!BOARD.on) return; const now = performance.now();
+  if (document.hidden) { if (REC.on) recHid.t = now; } else if (recHid.t) { recHid.sum += now - recHid.t; recHid.t = 0; const s = Math.round(recHid.sum / 1000); if (s >= 3) toast(`🎬 녹화 중 이 탭이 ${s}초 가려져 있었어요`, '그동안 영상이 끊겼을 수 있어요 · 학생으로 함께 하려면 탭 말고 새 창(Ctrl+N)에서 여세요'); } });
+function recTitle() { if (!recHid.title) recHid.title = document.title; const want = REC.on ? '🔴 녹화 중 — 이 탭을 띄워 두세요' : recHid.title; if (document.title !== want) document.title = want; }
 function recSize(on) { if (on) { if (!REC.small) { REC.small = true; renderer.setPixelRatio(1); renderer.setSize(1280, 720, false); camera.aspect = 16 / 9; camera.updateProjectionMatrix(); } }
   else if (REC.small) { REC.small = false; setPR(Q.pr); } }
 function recKA() { if (!BOARD.on) return; const now = performance.now(); if (CAST.on && REC.on) { if (now - (REC.lastF || 0) > 60 && now >= (REC.nextC || 0) - 20) { const t0 = now; castView(Math.min(0.25, (now - (CAST.lastCV || now)) / 1000) || 0.05); recFrame(); REC.nextC = performance.now() + Math.max(0, (performance.now() - t0) * 0.6); } return; } recTick(0); }
