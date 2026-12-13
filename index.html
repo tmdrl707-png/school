@@ -7450,10 +7450,12 @@ function recTick(dt) { if (!BOARD.on) return; if (REC.wc === undefined) recProbe
   const rn = performance.now(); if (rn < (REC.nextT || 0) - 12) return; /* 워커 50 ms 박자와 엇갈려 한 박자씩 건너뛰던 것 */ const step = Math.min(0.25, (rn - (REC.lastR || rn)) / 1000) || 0.05; REC.lastR = rn; recSize(true); const rt0 = rn;
   const sv = [CAST.auto, CAST.over, CAST.ly, CAST.lp]; CAST.auto = true; CAST.over = false; CAST.ly = CAST.lp = 0; /* 안 볼 때는 자동 감독(AI) 시점 */
   try { castView(step); } finally { [CAST.auto, CAST.over, CAST.ly, CAST.lp] = sv; }
-  recFrame(); { const ms = performance.now() - rt0; REC.bgI = Math.min(0.25, Math.max(0.033, ms * 1.4 / 1000)); REC.nextT = rt0 + REC.bgI * 1000; } /* v2.9g: 그리기+읽어 오기 시간으로 — 느린 PC는 녹화 장 수를 줄여 화면이 버벅이지 않게 */ }
+  recFrame(); { const ms = performance.now() - rt0; REC.bgI = Math.min(0.25, Math.max(0.033, ms * 1.25 / 1000)); REC.nextT = rt0 + REC.bgI * 1000; } /* v2.9g: 그리기+읽어 오기 시간으로 — 느린 PC는 녹화 장 수를 줄여 화면이 버벅이지 않게 */ }
 function recRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 720; if (!g || !c.width) return; REC.lastF = performance.now();
   const k = Math.max(W / c.width, H / c.height), w = c.width * k, h = c.height * k; try { g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); } catch (e) { return; }
+  const g0 = g; /* v2.9g: 글상자·명단은 0.25초마다만 다시 그려 두고 매 장엔 붙이기만 (매 장 글자 배치하느라 느렸음) */
+  { const now = performance.now(); if (!REC.ov) { REC.ov = document.createElement('canvas'); REC.ov.width = W; REC.ov.height = H; REC.og = REC.ov.getContext('2d'); } if (now - (REC.ovT || 0) >= 250) { REC.ovT = now; const g = REC.og; g.clearRect(0, 0, W, H);
   const F = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`, tx = sel => ($(sel) || {}).textContent || '';
   const RR = CAST.rosMin ? null : castRoster(), RX = RR ? recRoster(g, RR, W, H) - 10 : W - 20;
   g.textBaseline = 'middle'; let x = 20;
@@ -7463,7 +7465,7 @@ function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 72
   g.font = F(20); const w3 = Math.min(RX - x, g.measureText(st).width + 28); if (st && w3 > 40) { recRR(g, x, 18, w3, 44, 12); g.fillStyle = 'rgba(0,0,0,.6)'; g.fill(); g.fillStyle = '#fff'; g.fillText(st, x + 14, 41, w3 - 28); }
   const tk = $('#castTicker'); if (tk && !tk.hidden && tk.textContent) { g.font = F(26); const t = tk.textContent, tw = Math.min(W - 80, 2 * (RX - W / 2), g.measureText(t).width + 40); recRR(g, (W - tw) / 2, 78, tw, 50, 14); g.fillStyle = 'rgba(15,21,25,.85)'; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, W / 2, 104, tw - 40); g.textAlign = 'left'; }
   const who = '🎥 ' + tx('#castWho'), wh = tx('#castWhere'); g.font = F(22); const ww = g.measureText(who).width; g.font = F(17); const wwh = wh ? g.measureText(wh).width + 12 : 0; recRR(g, 20, H - 62, ww + wwh + 32, 44, 12); g.fillStyle = 'rgba(0,0,0,.62)'; g.fill();
-  g.font = F(22); g.fillStyle = '#fff'; g.fillText(who, 36, H - 40); if (wh) { g.font = F(17); g.fillStyle = '#cbd5e1'; g.fillText(wh, 36 + ww + 12, H - 40); } recPush(); }
+  g.font = F(22); g.fillStyle = '#fff'; g.fillText(who, 36, H - 40); if (wh) { g.font = F(17); g.fillStyle = '#cbd5e1'; g.fillText(wh, 36 + ww + 12, H - 40); } } } g0.drawImage(REC.ov, 0, 0); recPush(); }
 let last = performance.now(), hudT = 0, miniT = 0; const DBG = { cam: null };
 renderer.shadowMap.autoUpdate = false;
 function loop(now) {
