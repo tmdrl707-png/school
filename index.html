@@ -5595,7 +5595,7 @@ const BOARD = { on: false, code: '', floor: -1, players: {}, pos: {}, t: 0, tLis
 const KA = { wk: null, last: 0, frame: -1, frameT: 0 };
 function keepAlive(on) { // 화면 그리기(requestAnimationFrame)가 0.3초 넘게 멈추면 50 ms마다 진행만 대신 함 (Worker 타이머는 창을 내려도 느려지지 않음)
   if (KA.wk) { KA.wk.terminate(); KA.wk = null; } if (!on || typeof Worker === 'undefined') return;
-  try { KA.wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' }))); } catch (e) { return; }
+  try { KA.wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 25)'], { type: 'text/javascript' }))); } catch (e) { return; }
   KA.last = KA.frameT = performance.now(); KA.frame = frameN;
   KA.wk.onmessage = () => { if (!BOARD.on) return; try { recKA(); } catch (e) { } const now = performance.now(); if (now - last < 60) return; /* v2.9g: 0.3초 완전 멈춤만 보던 것 → 그리기가 느려져도(가려진 창 초당 1~2장) 빈 시간을 채움 */
     const dt = Math.min(0.25, (now - last) / 1000); KA.last = now; if (dt <= 0) return; GAME.playing = GAME.on && snow() >= GAME.t0; botsTick(dt); boardTick(dt); last = now; /* v2.6s: 화면이 돌아왔을 때 멈춘 시간을 또 세지 않게 */ };
@@ -7400,7 +7400,7 @@ const REC_MUX = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js
 function recLib() { if (window.Mp4Muxer) return Promise.resolve(true); if (!REC.libP) REC.libP = new Promise(r => { const sc = document.createElement('script'); sc.src = REC_MUX; sc.onload = () => r(!!window.Mp4Muxer); sc.onerror = () => r(false); document.head.appendChild(sc); }); return REC.libP; }
 async function recProbe() { if (REC.wc !== undefined || REC.probing) return; REC.probing = true; let wc = null;
   try { if (window.VideoEncoder && window.VideoFrame && await recLib()) for (const [mc, codec] of [['avc', 'avc1.42001f'], ['avc', 'avc1.4d401f'], ['avc', 'avc1.640028'], ['vp9', 'vp09.00.31.08']]) {
-    const cfg = { codec, width: 1280, height: 720, bitrate: 6000000, framerate: 20 }; /* v2.9g: 2.5 Mbps·30장 기준 → 한 장 10 KB라 흐렸음 */ if (mc === 'avc') cfg.avc = { format: 'avc' };
+    const cfg = { codec, width: 1280, height: 720, bitrate: 8000000, framerate: 30 }; /* v2.9g: 초당 30장까지 (선생님 PC 한 장 약 5 ms) */ /* v2.9g: 2.5 Mbps·30장 기준 → 한 장 10 KB라 흐렸음 */ if (mc === 'avc') cfg.avc = { format: 'avc' };
     try { const r = await VideoEncoder.isConfigSupported(cfg); if (r && r.supported) { wc = { mc, cfg }; break; } } catch (e) { } } } catch (e) { }
   REC.wc = wc; REC.probing = false; }
 function recStart(g) {
@@ -7408,7 +7408,7 @@ function recStart(g) {
   REC.g.fillStyle = '#0f1519'; REC.g.fillRect(0, 0, 1280, 720);
   tickClear(); REC.nextT = REC.lastR = REC.nextC = 0; recHid.sum = 0; recHid.t = document.hidden ? performance.now() : 0; setTimeout(recTitle, 0); const base = { on: true, key: recKey(g), mode: g.mode, t0: Date.now(), p0: performance.now(), endT: 0, bg: 0, bdt: 0, fN: 0, lastTs: -1e9, enc: null, mx: null, mr: null };
   if (REC.wc) { try {
-      const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: REC.wc.mc, width: 1280, height: 720, frameRate: 20 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+      const mx = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: REC.wc.mc, width: 1280, height: 720, frameRate: 30 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
       const enc = new VideoEncoder({ output: (ch, meta) => { try { mx.addVideoChunk(ch, meta); } catch (e) { console.warn('녹화 묶기', e); } }, error: e => { console.warn('녹화 인코더', e); REC.encErr = true; } });
       enc.configure(REC.wc.cfg); REC.encErr = false;
       CAST.rec = true; Object.assign(REC, base, { enc, mx, mime: 'video/mp4' }); CAST.initCam = false; CCAM.key = null; recUI(); return;
@@ -7420,7 +7420,7 @@ function recStart(g) {
   try { mr.start(1000); } catch (e) { REC.on = false; REC.mr = null; CAST.rec = false; } recUI(); }
 /* recFrame 끝에서 부름: 지금 녹화 캔버스를 한 장 인코딩 (초당 30장까지, 밀리면 건너뜀) */
 function recPush() { const enc = REC.enc; if (!enc || REC.encErr || enc.state !== 'configured') return; const ts = Math.round((performance.now() - REC.p0) * 1000);
-  if (ts - REC.lastTs < 45000 || enc.encodeQueueSize > 10) return; let vf; try { vf = new VideoFrame(REC.cv, { timestamp: ts, duration: 50000 }); enc.encode(vf, { keyFrame: REC.fN % 40 === 0 }); REC.fN++; REC.lastTs = ts; } catch (e) { console.warn('녹화 한 장', e); } finally { if (vf) vf.close(); } }
+  if (ts - REC.lastTs < 30000 || enc.encodeQueueSize > 12) return; let vf; try { vf = new VideoFrame(REC.cv, { timestamp: ts, duration: 33333 }); enc.encode(vf, { keyFrame: REC.fN % 60 === 0 }); REC.fN++; REC.lastTs = ts; } catch (e) { console.warn('녹화 한 장', e); } finally { if (vf) vf.close(); } }
 function recDone(blob, ext, mode, t0) { if (!blob || blob.size < 20000) { recUI(); return; } const d = new Date(t0), p = n => String(n).padStart(2, '0'), md = MODE[mode] || {};
   const name = `중계 ${String(md.n || mode).replace(/[^\p{L}\p{N} ]/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
   REC.list.unshift({ blob, name, url: URL.createObjectURL(blob) }); while (REC.list.length > 2) URL.revokeObjectURL(REC.list.pop().url);
@@ -7447,10 +7447,10 @@ function recTick(dt) { if (!BOARD.on) return; if (REC.wc === undefined) recProbe
   if (!g || recKey(g) !== REC.key || ph === 'lobby') { recStop(); return; }
   if (ph === 'end') { if (!REC.endT) REC.endT = performance.now(); else if (performance.now() - REC.endT > 4000) { recStop(); return; } }
   if (CAST.on) return; /* 중계를 보고 있으면 그 화면을 씀 (위 loop에서) */
-  const rn = performance.now(); if (rn < (REC.nextT || 0) - 20) return; /* 워커 50 ms 박자와 엇갈려 한 박자씩 건너뛰던 것 */ const step = Math.min(0.25, (rn - (REC.lastR || rn)) / 1000) || 0.05; REC.lastR = rn; recSize(true); const rt0 = rn;
+  const rn = performance.now(); if (rn < (REC.nextT || 0) - 12) return; /* 워커 50 ms 박자와 엇갈려 한 박자씩 건너뛰던 것 */ const step = Math.min(0.25, (rn - (REC.lastR || rn)) / 1000) || 0.05; REC.lastR = rn; recSize(true); const rt0 = rn;
   const sv = [CAST.auto, CAST.over, CAST.ly, CAST.lp]; CAST.auto = true; CAST.over = false; CAST.ly = CAST.lp = 0; /* 안 볼 때는 자동 감독(AI) 시점 */
   try { castView(step); } finally { [CAST.auto, CAST.over, CAST.ly, CAST.lp] = sv; }
-  recFrame(); { const ms = performance.now() - rt0; REC.bgI = Math.min(0.25, Math.max(0.05, ms * 1.6 / 1000)); REC.nextT = rt0 + REC.bgI * 1000; } /* v2.9g: 그리기+읽어 오기 시간으로 — 느린 PC는 녹화 장 수를 줄여 화면이 버벅이지 않게 */ }
+  recFrame(); { const ms = performance.now() - rt0; REC.bgI = Math.min(0.25, Math.max(0.033, ms * 1.4 / 1000)); REC.nextT = rt0 + REC.bgI * 1000; } /* v2.9g: 그리기+읽어 오기 시간으로 — 느린 PC는 녹화 장 수를 줄여 화면이 버벅이지 않게 */ }
 function recRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function recFrame() { const c = renderer.domElement, g = REC.g, W = 1280, H = 720; if (!g || !c.width) return; REC.lastF = performance.now();
   const k = Math.max(W / c.width, H / c.height), w = c.width * k, h = c.height * k; try { g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h); } catch (e) { return; }
