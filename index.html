@@ -4154,6 +4154,21 @@ function findLedge() {
 }
 let INPT = 0, INPL = 0; /* v2.3b: 마지막으로 움직이는 조작·시점 조작을 한 시각 */
 const inputLv = () => { const n = performance.now(); return n - INPT < 5000 ? 2 : n - INPL < 5000 ? 1 : 0; };
+const UNST = { x: 0, y: 0, z: 0, t: 0 };
+function unstickTick(dt) { /* v2.9g: 움직이려는데 8초 넘게 거의 제자리면 자동으로 빼냄 */
+  const pressing = performance.now() - INPT < 400, busy = P.frozen > 0 || P.hold || TELE.on || ELV.riding || P.zip || P.slide || P.bang || P.para || P.onLad || myJail;
+  const mv = Math.hypot(P.x - UNST.x, P.y - UNST.y) + Math.abs(P.z - UNST.z);
+  if (!pressing || busy || mv > 0.6) { if (!pressing || busy || mv > 0.6) { UNST.x = P.x; UNST.y = P.y; UNST.z = P.z; } if (busy || mv > 0.6) UNST.t = 0; return; }
+  UNST.t += dt; if (UNST.t < 8) return; UNST.t = 0;
+  let n = -1; try { if (typeof NAV !== 'undefined' && (NAV.ready || NAV.q)) { n = navSnap(P.x, P.y, P.z, 3); if (n >= 0) n = navJit(n, 1.2); } } catch (e) { n = -1; }
+  P.climb = null; P.vx = P.vy = P.vz = 0; P.crouch = P.prone = false;
+  if (n >= 0) { P.x = NX_(n); P.y = NY_(n); P.z = groundZ(P.x, P.y, NAV.Z[n] + 0.3); }
+  else { let ok = false; const z0 = P.z; out: for (const r of [0.7, 1.2, 1.8, 2.5]) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + P.body, x2 = P.x + Math.cos(a) * r, y2 = P.y + Math.sin(a) * r, gz = groundZ(x2, y2, z0 + 0.6);
+      if (Math.abs(gz - z0) > 0.7 || segHit(P.x, P.y, x2, y2, z0 + 0.3, z0 + 1.4)) continue; P.x = x2; P.y = y2; P.z = gz; ok = true; break out; }
+    if (!ok) P.z = groundZ(P.x, P.y, P.z + 0.5); }
+  P.visZ = P.lastG = P.z; P.onGround = true; UNST.x = P.x; UNST.y = P.y; UNST.z = P.z;
+  toast('끼어서 못 움직이는 것 같아 살짝 옮겼어요', '');
+  if (NET.on && GAME.playing) DB.ref(ROOT + NET.code).child('ev').push({ k: 'stuck', to: NET.pid, why: 'auto', t: snow() }); }
 function stepPhysics(dt) {
   if (ELV.riding) { P.vx = P.vy = P.vz = 0; P.speed = 0; P.z = P.visZ = ELV.z; P.onGround = true; P.lastG = P.z; AV.position.copy(W3(P.x, P.y, P.visZ)); AV.rotation.y = P.body; BLOB.visible = false; return; } // 엘리베이터 타고 가는 중
   let ix = 0, iy = 0;
@@ -4842,7 +4857,7 @@ const mmss = ms => { const s = Math.ceil(ms / 1000); return `${(s / 60) | 0}:${S
 function actionOf(actor, target) {
   const pl = PLS(), a = pl[actor] || {}, t = pl[target] || {};
   if (!GAME.playing) return GAME.on ? null : { k: 'touch', label: '터치하기' };
-  const now = snow(), frozen = HUNT(a.role) && a.caughtT && now - a.caughtT < freezeMs(), immune = t.freeT && now - t.freeT < IMMUNE;
+  const now = snow(), frozen = HUNT(a.role) && a.caughtT && now - a.caughtT < freezeMs(), immune = GAME.mode !== 'cops' && t.freeT && now - t.freeT < IMMUNE; /* v2.9g: 경찰과 도둑은 풀려나도 무적 없음 */
   const back = a.caughtBy === target && a.caughtT && now - a.caughtT < freezeMs() + TAGBACK; /* 방금 나를 잡은 친구 */
   if (GAME.mode === 'tag') return a.role === 'it' && t.role === 'run' && !frozen && !immune && !back ? { k: 'tag', label: '잡기' } : null;
   if (GAME.mode === 'zombie') { if (a.role === 'zom' && t.role === 'hum' && !frozen && !immune) return { k: 'bite', label: '잡기' }; return null; } /* 치료제는 나에게만 (selfCure) */
@@ -5412,7 +5427,7 @@ function tryLog() { // v2.3b: 잡기 버튼을 눌렀는데 못 잡음 — 가�
   if (!NET.on || !GAME.playing || Date.now() - TRYT < 1000) return; TRYT = Date.now(); const ps = NET.players, me = ps[NET.pid] || {}; let best = null, bd = 1e9;
   for (const r of RP.values()) { if (!r.init) continue; const t = ps[r.pid] || {}; if (!t.role || HUNT(t.role) || t.jail || (GAME.mode === 'zombie' && t.role !== 'hum')) continue; const d = Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y); if (d < bd) { bd = d; best = r; } }
   const e = { k: 'try', f: NET.pid, t: snow() }; if (!best || bd > 15) e.why = 'none'; else { const t = ps[best.pid] || {}, dz = best.tgt.z - P.z; e.to = best.pid; e.d = +bd.toFixed(1); if (Math.abs(dz) > 0.3) e.dz = +dz.toFixed(1);
-    const now = snow(); e.why = t.freeT && now - t.freeT < IMMUNE ? 'immune' : HUNT(me.role) && me.caughtT && now - me.caughtT < freezeMs() ? 'frozen' : !zNear(best) ? 'height' : bd > CATCH_H ? 'far' : segHit(P.x, P.y, best.tgt.x, best.tgt.y, Math.max(P.z, best.tgt.z) + 0.75, Math.max(P.z, best.tgt.z) + 1.05) ? 'wall' : 'other'; }
+    const now = snow(); e.why = GAME.mode !== 'cops' && t.freeT && now - t.freeT < IMMUNE ? 'immune' : HUNT(me.role) && me.caughtT && now - me.caughtT < freezeMs() ? 'frozen' : !zNear(best) ? 'height' : bd > CATCH_H ? 'far' : segHit(P.x, P.y, best.tgt.x, best.tgt.y, Math.max(P.z, best.tgt.z) + 0.75, Math.max(P.z, best.tgt.z) + 1.05) ? 'wall' : 'other'; }
   DB.ref(ROOT + NET.code).child('ev').push(e);
   const tip = e.why === 'far' && e.d <= 8 ? [`조금 더 가까이! ${e.d} m`, `${CATCH_H} m 안에서 잡혀요`] : e.why === 'height' && e.d <= 6 ? ['높이가 달라요', '같은 층·같은 높이에서만 잡혀요'] : e.why === 'wall' ? ['벽 너머예요', '벽이 없는 쪽으로 다가가요'] : e.why === 'immune' ? ['방금 풀려난 친구예요', '3초 동안은 안 잡혀요'] : null; if (tip) toast(tip[0], tip[1]); } /* v2.6e: 못 잡은 까닭을 짧게 */
 function actUI() { const b = $('#bAct'); if (!b) return; const h = huntOn() && P.frozen <= 0 && !P.hold; b.classList.toggle('hunt', h);
@@ -7473,7 +7488,7 @@ renderer.shadowMap.autoUpdate = false;
 function loop(now) {
   const raw = Math.max(0, (now - last) / 1000); last = now; // 첫 프레임 시각이 last보다 앞설 수 있어 음수 방지
   const dt = Math.min(0.25, raw);   // 느린 기기에서도 실제 시간만큼 움직이도록(0.25초까지), 한 번에 더 길면 잘라냄
-  if (started && !uiOpen) stepPhysics(dt); else stepPhysics(0.0001);
+  if (started && !uiOpen) { stepPhysics(dt); unstickTick(dt); } else stepPhysics(0.0001);
   updateDoors(P.x, P.y, P.z, dt); elvUpdate(dt); if (started && !uiOpen) ballUpdate(dt);
   GAME.playing = GAME.on && snow() >= GAME.t0; P.hold = GAME.on && !GAME.playing && (HUNT(P.role) || GAME.mode === 'zone'); /* v2.9g: 점령전은 모두 자기 팀 방에서 기다림 */
   netSend(dt); if (!BOARD.on) rpUpdate(dt); fxUpdate(dt); botsTick(dt); demoTick(dt); itemsTick(dt); tresTick(dt); zoneTick(dt); stallUpdate(dt); jailVisTick(); funTick(); yardVisTick(); nightTick(dt); runTick(dt); catTick(dt); bangTip(); slideHint();
