@@ -667,7 +667,7 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
           <label id="gSpdWrap" hidden><span id="gSpdL">도둑 속도</span> <select id="gSpd"><option value="0.9">−10%</option><option value="0.95">−5%</option><option value="1">같게</option><option value="1.05">+5%</option><option value="1.1" selected>+10%</option><option value="1.2">+20%</option></select></label>
           <label id="gSpd2Wrap" hidden><span>감염 좀비 속도</span> <select id="gSpd2"><option value="0.9" selected>−10%</option><option value="0.95">−5%</option><option value="1">같게</option></select></label>
 
-          <label id="gTrWrap" hidden>방식 <select id="gTrTeam"><option value="1" selected>🙋 개인전</option><option value="2">🟥🟦 2팀</option><option value="3">🟥🟦🟨 3팀</option></select></label><label id="gWinWrap" hidden>승리 <select id="gWin"><option value="maj" selected>⚖️ 숫자 비교 (자유 도둑 vs 경찰)</option><option value="all">🔒 모두 가두기</option></select></label><label id="gResWrap" hidden>구출 <select id="gRes"><option value="key" selected>🔑 열쇠 (감옥 전체)</option><option value="one">✋ 터치 (한 명씩)</option></select></label><label id="gNightWrap" hidden>시간 <select id="gNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label>
+          <label id="gTrWrap" hidden>방식 <select id="gTrTeam"><option value="1" selected>🙋 개인전</option><option value="2">🟥🟦 2팀</option><option value="3">🟥🟦🟨 3팀</option></select></label><label id="gWinWrap" hidden>승리 <select id="gWinSel"><option value="maj" selected>⚖️ 숫자 비교 (자유 도둑 vs 경찰)</option><option value="all">🔒 모두 가두기</option></select></label><label id="gResWrap" hidden>구출 <select id="gRes"><option value="key" selected>🔑 열쇠 (감옥 전체)</option><option value="one">✋ 터치 (한 명씩)</option></select></label><label id="gNightWrap" hidden>시간 <select id="gNight"><option value="day" selected>🌞 낮</option><option value="night">🌙 밤</option></select></label>
           <button class="go" id="gStart">게임 시작</button><span id="gMsg"></span>
         </div>
       </div>
@@ -5288,7 +5288,7 @@ function boardGame() {
 }
 function teacherGameSetup(root) {
   BOARD.mode = 'free'; BOARD.cfg = {}; BOARD.pk = ''; BOARD.rk = 0; BOARD.feedKind = ''; BOARD.metaSeen = false; BOARD.spdFor = '';
-  const readCfg = () => { BOARD.cfg = { time: cfgMin('#gMin'), countdown: +($('#gHide') || {}).value || 20, it: +$('#gIt').value || 1, spd: +$('#gSpd').value || 1, spd2: +$('#gSpd2').value || 1, cures: MODE.zombie.cures, rescue: $('#gRes').value || 'key', win: ($('#gWin') || {}).value === 'all' ? 'all' : 'maj', tteam: +(($('#gTrTeam') || {}).value) || 1, night: ($('#gNight') || {}).value === 'night', hand: pickHand(), area: areaEff(BOARD.mode), teams: +($('#gTeams') || {}).value === 3 ? 3 : 2 }; }; /* hand는 꼭 true/false — undefined면 실제 서버가 시작을 거부했음(v1.0까지) */
+  const readCfg = () => { BOARD.cfg = { time: cfgMin('#gMin'), countdown: +($('#gHide') || {}).value || 20, it: +$('#gIt').value || 1, spd: +$('#gSpd').value || 1, spd2: +$('#gSpd2').value || 1, cures: MODE.zombie.cures, rescue: $('#gRes').value || 'key', win: ($('#gWinSel') || {}).value === 'all' ? 'all' : 'maj', tteam: +(($('#gTrTeam') || {}).value) || 1, night: ($('#gNight') || {}).value === 'night', hand: pickHand(), area: areaEff(BOARD.mode), teams: +($('#gTeams') || {}).value === 3 ? 3 : 2 }; }; /* hand는 꼭 true/false — undefined면 실제 서버가 시작을 거부했음(v1.0까지) */
   document.querySelectorAll('.bMode').forEach(b => b.onclick = () => {
     const ph = boardPhase(); if (ph === 'count' || ph === 'play') return;
     BOARD.mode = b.dataset.m; BOARD.pk = '';
