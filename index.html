@@ -4857,7 +4857,7 @@ const mmss = ms => { const s = Math.ceil(ms / 1000); return `${(s / 60) | 0}:${S
 function actionOf(actor, target) {
   const pl = PLS(), a = pl[actor] || {}, t = pl[target] || {};
   if (!GAME.playing) return GAME.on ? null : { k: 'touch', label: '터치하기' };
-  const now = snow(), frozen = HUNT(a.role) && a.caughtT && now - a.caughtT < freezeMs(), immune = GAME.mode !== 'cops' && t.freeT && now - t.freeT < IMMUNE; /* v2.9g: 경찰과 도둑은 풀려나도 무적 없음 */
+  const now = snow(), frozen = HUNT(a.role) && a.caughtT && now - a.caughtT < freezeMs(), immune = t.freeT && now - t.freeT < (GAME.mode === 'cops' ? 1000 : IMMUNE); /* v2.9g: 경찰과 도둑은 풀려난 뒤 1초만 무적 (12/14 선생님) */
   const back = a.caughtBy === target && a.caughtT && now - a.caughtT < freezeMs() + TAGBACK; /* 방금 나를 잡은 친구 */
   if (GAME.mode === 'tag') return a.role === 'it' && t.role === 'run' && !frozen && !immune && !back ? { k: 'tag', label: '잡기' } : null;
   if (GAME.mode === 'zombie') { if (a.role === 'zom' && t.role === 'hum' && !frozen && !immune) return { k: 'bite', label: '잡기' }; return null; } /* 치료제는 나에게만 (selfCure) */
@@ -5427,7 +5427,7 @@ function tryLog() { // v2.3b: 잡기 버튼을 눌렀는데 못 잡음 — 가�
   if (!NET.on || !GAME.playing || Date.now() - TRYT < 1000) return; TRYT = Date.now(); const ps = NET.players, me = ps[NET.pid] || {}; let best = null, bd = 1e9;
   for (const r of RP.values()) { if (!r.init) continue; const t = ps[r.pid] || {}; if (!t.role || HUNT(t.role) || t.jail || (GAME.mode === 'zombie' && t.role !== 'hum')) continue; const d = Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y); if (d < bd) { bd = d; best = r; } }
   const e = { k: 'try', f: NET.pid, t: snow() }; if (!best || bd > 15) e.why = 'none'; else { const t = ps[best.pid] || {}, dz = best.tgt.z - P.z; e.to = best.pid; e.d = +bd.toFixed(1); if (Math.abs(dz) > 0.3) e.dz = +dz.toFixed(1);
-    const now = snow(); e.why = GAME.mode !== 'cops' && t.freeT && now - t.freeT < IMMUNE ? 'immune' : HUNT(me.role) && me.caughtT && now - me.caughtT < freezeMs() ? 'frozen' : !zNear(best) ? 'height' : bd > CATCH_H ? 'far' : segHit(P.x, P.y, best.tgt.x, best.tgt.y, Math.max(P.z, best.tgt.z) + 0.75, Math.max(P.z, best.tgt.z) + 1.05) ? 'wall' : 'other'; }
+    const now = snow(); e.why = t.freeT && now - t.freeT < (GAME.mode === 'cops' ? 1000 : IMMUNE) ? 'immune' : HUNT(me.role) && me.caughtT && now - me.caughtT < freezeMs() ? 'frozen' : !zNear(best) ? 'height' : bd > CATCH_H ? 'far' : segHit(P.x, P.y, best.tgt.x, best.tgt.y, Math.max(P.z, best.tgt.z) + 0.75, Math.max(P.z, best.tgt.z) + 1.05) ? 'wall' : 'other'; }
   DB.ref(ROOT + NET.code).child('ev').push(e);
   const tip = e.why === 'far' && e.d <= 8 ? [`조금 더 가까이! ${e.d} m`, `${CATCH_H} m 안에서 잡혀요`] : e.why === 'height' && e.d <= 6 ? ['높이가 달라요', '같은 층·같은 높이에서만 잡혀요'] : e.why === 'wall' ? ['벽 너머예요', '벽이 없는 쪽으로 다가가요'] : e.why === 'immune' ? ['방금 풀려난 친구예요', '3초 동안은 안 잡혀요'] : null; if (tip) toast(tip[0], tip[1]); } /* v2.6e: 못 잡은 까닭을 짧게 */
 function actUI() { const b = $('#bAct'); if (!b) return; const h = huntOn() && P.frozen <= 0 && !P.hold; b.classList.toggle('hunt', h);
