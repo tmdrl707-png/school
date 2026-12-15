@@ -1731,7 +1731,7 @@ let BANGREC = null; /* mp_net가 채움: 방방 뜀 높이(m) → 새 오늘 1�
 const RSIGN = {}; /* 키 → { cv, tex, title, fmt, last } */
 function recSignPaint(key, d) {
   const S = RSIGN[key]; if (!S) return; S.last = d; const cv = S.cv, g = cv.getContext('2d'), W = cv.width, H = cv.height, F = '"IBM Plex Sans KR", Pretendard, system-ui, sans-serif';
-  let day = ''; try { day = kday(snow()); } catch (e) { }
+  let day = ''; try { day = recDay(); } catch (e) { }
   const top = d && d.day === day && Array.isArray(d.top) ? d.top.filter(e => e && typeof e.h === 'number').slice(0, 3) : [], all = d && d.all && typeof d.all.h === 'number' ? d.all : null;
   g.fillStyle = '#16304a'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 10; g.strokeRect(10, 10, W - 20, H - 20);
   g.fillStyle = '#f2c230'; g.fillRect(10, 10, W - 20, 112); g.fillStyle = '#16304a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 66px ${F}`; g.fillText(S.title, W / 2, 68, W - 60);
@@ -4739,16 +4739,17 @@ try { DB.ref('tag/fun').on('value', s => { FUNG = s.val(); funCalc(); }, () => {
 const RECS = {}, recPath = k => k === 'bang' ? 'tag/bang' : 'tag/rec/' + k;
 function recWatch(k) { RECS[k] = RECS[k] || { d: null, pend: 0, tm: 0 }; try { DB.ref(recPath(k)).on('value', s => { RECS[k].d = s.val(); try { recSignPaint(k, RECS[k].d); } catch (e) { } }, () => { }); } catch (e) { } }
 recWatch('bang'); recWatch('run50');
+function recDay() { try { const c = typeof NET !== 'undefined' && NET.on && NET.meta && NET.meta.created; return kday(typeof c === 'number' && c > 0 ? c : snow()); } catch (e) { return kday(snow()); } } /* v29gzQ */
 function recPost(k, v, low, every) { /* v2.6j: every = 들어온 기록 모두 남김(달리기) */ /* 기록 v — 학생 화면만. 오늘 1~3등이나 역대 최고에 들 때만 서버에 씀(1.5초 모아서). 새 오늘 1등이면 글을 돌려줌 */
   if (!NET.on || BOARD.on || !(v > 0)) return ''; const R = RECS[k] || (RECS[k] = { d: null, pend: 0, tm: 0 }), dec = low ? 1000 : 10, better = (a, b) => low ? a < b : a > b; v = Math.round(v * dec) / dec;
-  const day = kday(snow()), d = R.d, me = NET.name || '?', top = d && d.day === day && Array.isArray(d.top) ? d.top.filter(e => e && typeof e.h === 'number') : [], all = d && d.all && typeof d.all.h === 'number' ? d.all.h : null;
+  const day = recDay(), d = R.d, me = NET.name || '?', top = d && d.day === day && Array.isArray(d.top) ? d.top.filter(e => e && typeof e.h === 'number') : [], all = d && d.all && typeof d.all.h === 'number' ? d.all.h : null;
   const inTop = top.length < 3 || better(v, top[top.length - 1].h) || top.some(e => e.n === me && better(v, e.h));
   if (every) { R.pend = v; R.every = 1; if (!R.tm) R.tm = setTimeout(() => recFlush(k, low), 300); try { const lg = DB.ref('tag/runlog/' + day).push({ n: me, h: v, t: snow() }); lg && lg.catch && lg.catch(() => { }); recPrune(); } catch (e) { } }
   else if (inTop || all === null || better(v, all)) { R.pend = R.pend ? (better(v, R.pend) ? v : R.pend) : v; if (!R.tm) R.tm = setTimeout(() => recFlush(k, low), 1500); }
   return !top.length || better(v, top[0].h) ? '오늘 최고 기록!' : ''; }
 let RECPRUNED = ''; /* v2.6j: 달리기 기록 모두는 tag/runlog/<날짜>/ — 7일 지난 날짜는 지움 (하루에 한 번) */
 function recPrune() { const day = kday(snow()); if (RECPRUNED === day) return; RECPRUNED = day; try { const cut = kday(snow() - 7 * 864e5); DB.ref('tag/runlog').orderByKey().endAt(cut).limitToFirst(20).once('value').then(s => { s.forEach(c => { c.ref.remove().catch(() => { }); }); }).catch(() => { }); } catch (e) { } }
-function recFlush(k, low) { const R = RECS[k]; R.tm = 0; const v = R.pend, ev = R.every; R.pend = 0; R.every = 0; if (!v || !NET.on) return; const me = NET.name || '?', day = kday(snow()), better = (a, b) => low ? a < b : a > b;
+function recFlush(k, low) { const R = RECS[k]; R.tm = 0; const v = R.pend, ev = R.every; R.pend = 0; R.every = 0; if (!v || !NET.on) return; const me = NET.name || '?', day = recDay(), better = (a, b) => low ? a < b : a > b;
   try { Promise.resolve(DB.ref(recPath(k)).transaction(c => { c = c && typeof c === 'object' ? c : {}; if (c.day && c.day > day) return; /* v29gzP: 내 날짜가 더 옛날이면 안 씀 */ if (c.day !== day) { c.day = day; c.top = []; c.last = []; }
     const t = (Array.isArray(c.top) ? c.top : []).filter(e => e && typeof e.h === 'number'), i = t.findIndex(e => e.n === me); let ch = false;
     if (i >= 0) { if (better(v, t[i].h)) { t.splice(i, 1); t.push({ n: me, h: v }); ch = true; } } else { t.push({ n: me, h: v }); ch = true; }
@@ -4825,6 +4826,12 @@ const FREE = { n: '자유놀기', e: '🎈', d: '교정 안을 자유롭게 돌�
 const HUNT = r => r === 'it' || r === 'zom' || r === 'cop', RUNR = r => r === 'run' || r === 'hum' || r === 'rob';
 const GAME = { sel: 'free', phase: 'lobby', mode: null, cfg: {}, t0: 0, result: null, offset: 0, on: false, playing: false };
 const snow = () => Date.now() + GAME.offset;
+async function clockSync() { /* v29gzQ: 기기 시계가 며칠 틀려도 서버 시각으로 맞춤 (.info 보정이 안 되던 노트북 12/15) */
+  if (DEMO || typeof firebase === 'undefined' || !firebase.database || !firebase.database.ServerValue) return; try {
+    const ref = DB.ref('tag/clk/' + Math.random().toString(36).slice(2, 10)), t1 = Date.now(); await tmo(ref.set(firebase.database.ServerValue.TIMESTAMP), 4000);
+    const v = (await tmo(ref.once('value'), 4000)).val(), t2 = Date.now(); ref.remove().catch(() => { });
+    if (typeof v === 'number' && t2 - t1 < 4000) { const off = v - (t1 + t2) / 2; if (Math.abs(off - GAME.offset) > 15000) { GAME.offset = off; GAME.clockFixed = (GAME.clockFixed || 0) + 1; } } } catch (e) { } }
+if (!DEMO) { setTimeout(clockSync, 1500); setInterval(clockSync, 120000); }
 if (!DEMO) DB.ref('.info/serverTimeOffset').on('value', s => { GAME.offset = s.val() || 0; });
 const cfgSpd = cfg => +(cfg.spd ?? cfg.robSpeed ?? 1) || 1;
 const roleAdv = pl => { const m = MODE[GAME.mode]; if (!GAME.on || !m || !pl || pl.role !== m.S) return 1; return GAME.mode === 'zombie' && !pl.boss ? +(GAME.cfg.spd2 ?? m.spd2 ?? 1) || 1 : cfgSpd(GAME.cfg); }; // 이점 배율 (걷기·달리기 속도, 달리기 시간)
@@ -5582,6 +5589,7 @@ const ROOMTTL = 3 * 3600e3;
 const kday = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
 const newMeta = now => ({ v: 'env-0.1', created: now, phase: 'lobby' });
 async function ensureRoom() {
+  await clockSync(); /* v29gzQ: 시계가 틀린 기기가 '오늘의 방'을 새로 만들지 않게 */
   if (DEMO) { await DB.ref(ROOT + '0000/meta').transaction(m => m ? undefined : newMeta(Date.now())); return '0000'; }
   const q = /[?&]room=(\d{4})/.exec(location.search); /* 예전 QR (방 번호가 든 주소) */
   if (q) { const m = (await tmo(DB.ref(ROOT + q[1] + '/meta').once('value'))).val(); if (m) return q[1]; }
