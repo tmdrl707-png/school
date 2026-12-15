@@ -5546,6 +5546,7 @@ async function joinRoom(code, name) {
   sub(root.child('stall'), 'value', s => stallApply(s.val())); /* 화장실 칸 문 */
   sub(root.child('cmd'), 'value', s => { const c = s.val(); if (c && c.t > NET.joinT && c.t !== NET.cmdT) { NET.cmdT = c.t; if (c.k === 'gather') { respawn(c); toast('선생님이 모이라고 했어요', c.label || ''); } } });
   sub(root.child('meta'), 'value', s => { if (!s.exists()) { leaveToStart('방이 닫혔어요.'); return; } NET.meta = s.val(); applyMeta(NET.meta); });
+  sub(root.child('host'), 'value', s => { const h = s.val(); if (h && (!NET.host || NET.host.t !== h.t)) NET.hostAt = Date.now(); NET.host = h; }); /* v2.9g: 선생님 화면 판정 신호(2초마다) — 받은 시각은 이 휴대폰 시계로 */
   chatSub(root, false); chatPaint(); /* v2.1 채팅 */
   if (DEMO) botsStart(root); else { clearInterval(BOTS.iv); BOTS.iv = setInterval(() => { if (NET.on) botsEnsure(root).catch(e => console.warn('봇 확인 실패', e)); }, 4000); setTimeout(() => botsEnsure(root).catch(() => { }), 2500); }
   clearInterval(NET.curIv); NET.curIv = setInterval(() => { if (NET.on) curBump(NET.code); }, 300000); /* 오늘의 방이 쓰이고 있다고 알림 */
@@ -6379,6 +6380,7 @@ function stuJudge(dt) { /* v2.6d: 학생 화면 판정 — 선생님 화면(뒤�
   if (!NET.on || BOARD.on || DEMOHOST.on || DEMO) return; JUDGE.cTick -= dt; if (JUDGE.cTick <= 0) { JUDGE.cTick = 1; connWatch(); } JUDGE.t -= dt; if (JUDGE.t > 0) return; JUDGE.t = 0.5;
   const m = NET.meta || {}, g = m.game, now = snow(), root = DB.ref(ROOT + NET.code); if (!g || !g.startT) { JUDGE.since = 0; return; } if (JUDGE.evFor !== g.startT) { JUDGE.evFor = g.startT; JUDGE.ev = []; }
   if (m.phase !== 'play') { JUDGE.since = 0; return; } const rk = judgeRank();
+  if (NET.hostAt && Date.now() - NET.hostAt < 12000) { JUDGE.since = 0; if (g.mode === 'cops' && (g.cfg || {}).rescue !== 'one') stuKey(root, g, now, rk); return; } /* v2.9g: 선생님 화면이 판정 중이면 학생 화면은 안 끝냄(휴대폰 시계가 틀려 중간에 끝나던 것) */
   if (g.endT) { if (now - g.endT > 5000 + rk * 1500) stuEnd(root, g, judgeOf(NET.players, g, now) || { w: 'draw', why: '게임을 마쳤어요' }, g.endT); return; } /* 끝난 시각만 있고 결과가 안 붙음 */
   const v = judgeOf(NET.players, g, now); if (!v) JUDGE.since = 0; else if (!JUDGE.since || JUDGE.w !== v.w) { JUDGE.since = now; JUDGE.w = v.w; } else if (now - JUDGE.since >= 3000 + rk * 1500) { JUDGE.since = now + 4000; stuEnd(root, g, v); return; }
   if (g.mode === 'cops' && (g.cfg || {}).rescue !== 'one') stuKey(root, g, now, rk); }
