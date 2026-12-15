@@ -4749,7 +4749,7 @@ function recPost(k, v, low, every) { /* v2.6j: every = 들어온 기록 모두 �
 let RECPRUNED = ''; /* v2.6j: 달리기 기록 모두는 tag/runlog/<날짜>/ — 7일 지난 날짜는 지움 (하루에 한 번) */
 function recPrune() { const day = kday(snow()); if (RECPRUNED === day) return; RECPRUNED = day; try { const cut = kday(snow() - 7 * 864e5); DB.ref('tag/runlog').orderByKey().endAt(cut).limitToFirst(20).once('value').then(s => { s.forEach(c => { c.ref.remove().catch(() => { }); }); }).catch(() => { }); } catch (e) { } }
 function recFlush(k, low) { const R = RECS[k]; R.tm = 0; const v = R.pend, ev = R.every; R.pend = 0; R.every = 0; if (!v || !NET.on) return; const me = NET.name || '?', day = kday(snow()), better = (a, b) => low ? a < b : a > b;
-  try { Promise.resolve(DB.ref(recPath(k)).transaction(c => { c = c && typeof c === 'object' ? c : {}; if (c.day !== day) { c.day = day; c.top = []; c.last = []; }
+  try { Promise.resolve(DB.ref(recPath(k)).transaction(c => { c = c && typeof c === 'object' ? c : {}; if (c.day && c.day > day) return; /* v29gzP: 내 날짜가 더 옛날이면 안 씀 */ if (c.day !== day) { c.day = day; c.top = []; c.last = []; }
     const t = (Array.isArray(c.top) ? c.top : []).filter(e => e && typeof e.h === 'number'), i = t.findIndex(e => e.n === me); let ch = false;
     if (i >= 0) { if (better(v, t[i].h)) { t.splice(i, 1); t.push({ n: me, h: v }); ch = true; } } else { t.push({ n: me, h: v }); ch = true; }
     t.sort((a, b) => low ? a.h - b.h : b.h - a.h); c.top = t.slice(0, 3); if (!c.all || better(v, c.all.h)) { c.all = { n: me, h: v, day }; ch = true; }
@@ -4907,6 +4907,7 @@ const BELL = { startT: 0, s60: 0, s10: 0, playBell: 0 };
 function bellBanner(a, b, col = '#ffd84a') { annc('🔔 ' + a, b, col); const el = $('#annc'); if (el) el.classList.add('bell'); }
 function applyMeta(m) {
   m = m || {}; const prev = GAME.phase; FUNR = m.fun || null; funCalc(); areaWatch(m); chatPaint();
+  if (prev === 'end' && m.phase === 'play') { try { hideResult(); resultShown = 0; toast('판이 다시 이어져요', '일찍 끝난 판을 선생님 화면이 되돌렸어요'); } catch (e) { } } /* v29gzP */
   if (GAME.on && GAME.cfg && GAME.cfg.time && m.game && m.game.t0 === GAME.t0 && m.game.cfg && m.game.cfg.time > GAME.cfg.time) toast('시간이 늘었어요 ⏱', `${m.game.cfg.time - GAME.cfg.time}분 더!`);
   GAME.phase = !m.phase || m.phase === 'free' ? 'lobby' : m.phase; GAME.mode = m.game && m.game.mode || null; GAME.cfg = m.game && m.game.cfg || {}; GAME.t0 = m.game && m.game.t0 || 0; GAME.result = m.result || null; GAME.sel = m.sel || 'free';
   GAME.on = GAME.phase === 'count' || GAME.phase === 'play';
@@ -5324,6 +5325,8 @@ function teacherGameSetup(root) {
   $('#gLastLog').onclick = () => downloadLog($('#gLogAnon').checked);
   $('#gLastRec') && ($('#gLastRec').onclick = () => recSave()); $('#gRecBtn') && ($('#gRecBtn').onclick = () => recSave()); $('#gRecAuto') && ($('#gRecAuto').onchange = e => { REC.auto = e.target.checked; try { localStorage.setItem('jjs-recAuto', REC.auto ? '1' : '0'); } catch (er) { } }); try { recUI(); } catch (er) { }
   sub(root.child('meta'), 'value', s => { const m = BOARD.meta = s.val() || {}; // 다시 열었을 때: 진행 중인 게임이나 골라 둔 메뉴를 이어받음
+    if (BOARD.on && !DEMOHOST.on && m.phase === 'end' && m.game && m.result && m.result.by === 'stu' && !m.game.endT && BOARD.root && hostLock(BOARD.root) && !judgeOf(BOARD.players, m.game, snow())) { /* v29gzP: 휴대폰 시계가 틀린 학생 화면이 일찍 끝낸 판 → 다시 이어 감 */
+      BOARD.root.update({ 'meta/phase': 'play', 'meta/result': null }).catch(() => { }); toast('학생 휴대폰 하나가 판을 일찍 끝내서 다시 이어 가요', '그 휴대폰 시계가 틀려 있어요'); return; }
     if (m.game && (m.phase === 'count' || m.phase === 'play' || m.phase === 'end')) { if (BOARD.mode !== m.game.mode && (m.phase !== 'end' || !BOARD.metaSeen)) { BOARD.mode = m.game.mode; BOARD.pk = ''; } }
     else if ((!BOARD.metaSeen || m.sel !== BOARD.lastSel) && m.sel && (m.sel === 'free' || MODE[m.sel])) { BOARD.mode = m.sel; BOARD.pk = ''; } /* v2.5b: 다른 화면이 고른 게임(저절로 자유놀기 포함)도 따라감 */
     BOARD.lastSel = m.sel;
@@ -5546,7 +5549,7 @@ async function joinRoom(code, name) {
   sub(root.child('stall'), 'value', s => stallApply(s.val())); /* 화장실 칸 문 */
   sub(root.child('cmd'), 'value', s => { const c = s.val(); if (c && c.t > NET.joinT && c.t !== NET.cmdT) { NET.cmdT = c.t; if (c.k === 'gather') { respawn(c); toast('선생님이 모이라고 했어요', c.label || ''); } } });
   sub(root.child('meta'), 'value', s => { if (!s.exists()) { leaveToStart('방이 닫혔어요.'); return; } NET.meta = s.val(); applyMeta(NET.meta); });
-  sub(root.child('host'), 'value', s => { const h = s.val(); if (h && (!NET.host || NET.host.t !== h.t)) NET.hostAt = Date.now(); NET.host = h; }); /* v2.9g: 선생님 화면 판정 신호(2초마다) — 받은 시각은 이 휴대폰 시계로 */
+  sub(root.child('host'), 'value', s => { const h = s.val(); if (h && (!NET.host || NET.host.t !== h.t)) { NET.hostAt = Date.now(); const d = h.t - snow(); if (Math.abs(d) > 60000) { GAME.offset += d; NET.clockFix = (NET.clockFix || 0) + 1; } } NET.host = h; }); /* v29gzP: 시계가 틀린 휴대폰은 선생님 화면 시각으로 맞춤 */ /* v2.9g: 선생님 화면 판정 신호(2초마다) — 받은 시각은 이 휴대폰 시계로 */
   chatSub(root, false); chatPaint(); /* v2.1 채팅 */
   if (DEMO) botsStart(root); else { clearInterval(BOTS.iv); BOTS.iv = setInterval(() => { if (NET.on) botsEnsure(root).catch(e => console.warn('봇 확인 실패', e)); }, 4000); setTimeout(() => botsEnsure(root).catch(() => { }), 2500); }
   clearInterval(NET.curIv); NET.curIv = setInterval(() => { if (NET.on) curBump(NET.code); }, 300000); /* 오늘의 방이 쓰이고 있다고 알림 */
