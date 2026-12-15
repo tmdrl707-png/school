@@ -5383,7 +5383,7 @@ function rpApply(pid, d) {
   if (!r.init) { Object.assign(r.cur, r.tgt); r.init = true; r.A.grp.position.copy(W3(r.cur.x, r.cur.y, r.cur.z)); }
   rpBuf(r, d);
 }
-const RPD = 220; /* v2.1c: 보간 지연 (ms) */
+const RPD = 420; /* v2.1c: 보간 지연 (ms) */
 function rpBuf(r, d) { const now = Date.now(), st = d.t || now, o = now - st, B = r.buf || (r.buf = []), L = B[B.length - 1], q = { t: st, x: r.tgt.x, y: r.tgt.y, z: r.tgt.z, b: r.tgt.b, s: r.s };
   if (r.offT === undefined || Math.abs(o - r.offT) > 3000 || (L && L.t - st > 400)) { r.off = r.offT = o; B.length = 0; r.rs = (r.rs || 0) + 1; } /* 처음·보내는 기기가 바뀜(봇 주인 교대) */
   else if (L && st <= L.t) return; else if (o < r.offT) r.offT = o; else r.offT += (o - r.offT) * 0.02; /* 시계 차이는 목표만 바꾸고, 화면 시계는 rpUpdate에서 천천히 따라감 */
@@ -5457,15 +5457,16 @@ const FX = [], FXGEO = new THREE.RingGeometry(0.2, 0.32, 28);
 function fxRing(x, y, z, col) { const m = new THREE.Mesh(FXGEO, new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.copy(W3(x, y, z + 0.06)); m.renderOrder = 2; scene.add(m); FX.push({ m, t: 0 }); }
 function fxUpdate(dt) { for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t += dt; const k = f.t / 0.7; if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); FX.splice(i, 1); continue; } const s = 1 + k * 5; f.m.scale.set(s, s, 1); f.m.material.opacity = 1 - k; } }
 
-/* ── 내 위치 보내기 (초당 최대 5번, 움직였을 때만) ── */
+/* ── 내 위치 보내기 (v29gzR: 가까운 친구가 있으면 초당 3번, 없으면 약 1.7번, 움직였을 때만) ── */
 let sendT = 0, lastPk = null;
 function netSend(dt) {
   if (!NET.on || !started) return;
   sendT -= dt; if (sendT > 0) return;
   const pk = { x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), b: +P.body.toFixed(2), s: +P.speed.toFixed(1), c: P.prone ? 2 : P.crouch ? 1 : 0, a: P.para ? 2 : P.onGround || P.climb ? 0 : 1, et: P.waveStamp || 0, em: P.waveStamp ? (P.emCode || 1) : 0, t: Date.now(), i: inputLv() };
-  const ch = !lastPk || Math.hypot(pk.x - lastPk.x, pk.y - lastPk.y) > 0.03 || Math.abs(pk.z - lastPk.z) > 0.03 || Math.abs(pk.b - lastPk.b) > 0.03 || Math.abs(pk.s - lastPk.s) > 0.6 || pk.c !== lastPk.c || pk.a !== lastPk.a || pk.et !== lastPk.et || pk.em !== lastPk.em || pk.i !== lastPk.i || pk.t - lastPk.t > 3000;
+  const ch = !lastPk || Math.hypot(pk.x - lastPk.x, pk.y - lastPk.y) > 0.03 || Math.abs(pk.z - lastPk.z) > 0.03 || Math.abs(pk.b - lastPk.b) > 0.12 || Math.abs(pk.s - lastPk.s) > 0.6 || pk.c !== lastPk.c || pk.a !== lastPk.a || pk.et !== lastPk.et || pk.em !== lastPk.em || pk.i !== lastPk.i || pk.t - lastPk.t > 4000;
   if (!ch) { sendT = 0.05; return; }
-  lastPk = pk; sendT = 0.2; const out = { ...pk }; if (!out.c) delete out.c; if (!out.a) delete out.a; if (!out.et) { delete out.et; delete out.em; } if (!out.i) delete out.i; NET.posRef.set(out);
+  let near = 1e9; for (const r of RP.values()) if (r.init && r.cur) { const d = Math.hypot(r.cur.x - P.x, r.cur.y - P.y) + Math.abs((r.cur.z || 0) - P.z) * 2; if (d < near) near = d; } /* v29gzR */
+  lastPk = pk; sendT = near < 30 ? 0.33 : 0.6; const out = { ...pk }; if (!out.c) delete out.c; if (!out.a) delete out.a; if (!out.et) { delete out.et; delete out.em; } if (!out.i) delete out.i; NET.posRef.set(out);
 }
 let emCoolAt = 0;
 function emote(code = 1) {
@@ -6202,7 +6203,7 @@ function botsTick(dt) {
       const cand = botCands(b.pid), R = GAME.on ? BOTK.R : 1.3;
       for (const [pid, x, y, z] of cand) { const d = Math.hypot(x - b.x, y - b.y); if (d < R && Math.abs(z - b.z) < 1.4 && actionOf(b.pid, pid)) { if (!GAME.on && pid !== NET.pid) continue; const zz = Math.max(z, b.z); if (d > 0.4 && segHit(b.x, b.y, x, y, zz + 0.75, zz + 1.05)) continue; b.touchT = GAME.on ? 0.6 : 7; doAction(b.pid, pid); if (GAME.on) { b.state = null; b.path = null; } break; } }
       if (!GAME.on && NET.on && b.touchT > 0 && b.touchT < 1 && !b.path && Math.random() < 0.02) { const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < 12 && Math.abs(P.z - b.z) < 1) { b.path = [[P.x, P.y, P.z]]; b.pi = 0; } } } // 자유놀기: 가끔 나에게 다가와 인사
-    b.sendT -= dt; if (b.sendT <= 0) { b.sendT = b.rate || 0.2; b.ref.set({ x: +b.x.toFixed(2), y: +b.y.toFixed(2), z: +botZ(b).toFixed(2), b: +b.b.toFixed(2), s: +Math.min(b.s, RUN).toFixed(1), c: 0, a: 0, et: b.et, t: Date.now() }); }
+    b.sendT -= dt; if (b.sendT <= 0) { b.sendT = b.rate || 0.4; b.ref.set({ x: +b.x.toFixed(2), y: +b.y.toFixed(2), z: +botZ(b).toFixed(2), b: +b.b.toFixed(2), s: +Math.min(b.s, RUN).toFixed(1), c: 0, a: 0, et: b.et, t: Date.now() }); }
   }
 }
 
