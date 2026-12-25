@@ -51,9 +51,11 @@ body.nohint #hint{display:none!important}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<script defer src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* 게임 화면: 3D 무대가 화면 전체, 그 위에 반투명 HUD. 한 가지 화면 톤으로 고정(낮 하늘 + 짙은 유리 패널) */
 :root{
@@ -535,7 +537,6 @@ body.casting .hud,body.casting #touch,body.casting #hint,body.casting #keys,body
 .awResCard{padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.06);border:1.5px solid var(--ac,var(--line));display:grid;gap:2px}
 .awResCard b{font-size:13px;color:var(--ac,#ffd84a)}.awResCard span{font-size:16px;font-weight:800;color:#fff}.awResCard small{font-size:12px;color:var(--muted)}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <div id="game"></div>
 
@@ -898,10 +899,16 @@ class Batch {
 // inFl: 건물 안에 있으면 그 층 번호(0부터) — 다른 층 가구는 어차피 바닥·천장에 가려 보이지 않으니 그리지 않는다
 /* ══════════ 겹친 면 보정 (z-fighting: 두 면이 같은 평면에 겹치면 움직일 때 번갈아 보이며 반짝임) ══════════
    모든 상자 면을 방향·평면 위치로 묶어, 넓이가 겹치는 짝을 찾으면 작은 상자의 그 면을 eps만큼 바깥으로 민다. */
+const ZBAKE = { n: 38604, sig: 119708800.8068074, s: 'VFuBGyBZb7GzBzBzBhBhPhPyPhD7DzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBzBhBhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPhPzPlC3HlCvI1YGVFVFVFlUFVFVFpjBpxJ61GtEGtNZFVFVFZrd1S6DaaaaaaZFVF1M5DZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZpKFGFNFGFFFNdRKZRKNFGFNFGFFFNdRKZRKNFGFNFGFFFNdRKZRKNFGFNFGFFFNdRKZRKNFGFNFGFFFNdRKZRKNFGFNFGFFFNdRKZRKVF1DFVFVFdFFFFxFFFFFhDF1DFVFVF1QFFFFhDF1GFVFVFNFGFNFGFFFNdZZ1jDhBJJ5ENFlBKGNFJJJJtDFJxBFtBFFGOGWG9DFFFJtCVJRGGSy9BFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFiBFFFFdGFFFFdGFFFFdGFFFFtC5Gpb9Glc5Gpb9G11DFFFFhBFFFF5kBZZZZZxKZZZZZlNFFFJJFF9sDhJhNTmXH1QVNFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BZZVJFJFRFF1BRF1BRF1BRF1BRF1BRF1BRF1BZFVHiYVhBWNFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBVJFJFRFFR1GZFlBJFlBJFlBNOHKVdlmBhBFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BZZRF1BRF1BRF1BRF1BRF1BRF1BRF1BZFtZhBhBFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBN1GZFlBJFlBJFlBNNOVpM1DlmBhBFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BZZRF1BRF1BRF1BRF1BRF1BRF1BRF1BZFtZhBhBFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBN1GZFlBJFlBJFlBNNOVpMxBlClmBhBFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BZZRF1BRF1BRF1BRF1BRF1BRF1BRF1BNllBhBhBFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBN1GZFlBJFlBJFlBNNOV9PmlBhBhBFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BZZRF1BRFVF1BRFVF1BRFVF1BRFVF1BRFVF1BNtnBhBhBFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBN1GZFlBJFlBJFlBNNOVtOh8BZR9MVNFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBNlCZFlBNlCZFlBNlBhKhBFNFlBRFNFlBRFVFNFlBRFVFNFlBRFVFNFmBNlBhBZFmBNlCZFlBNtNhBFNFlBRFNFlBRFNFlBRFNFlBRFVFNFlBRFNFlBNlCZFlBNlCZFlBhBNFFJJFF5BhFWHxBRJFJFRFxCRFNFlByBFtCF9BFZJtEVlCRFNFlByBFtCF9BFhBtE5CRFNFlByBFtCF9BFhBtE5CRFNFlByBFtCF9BFhBtE5CRFNFlBxBFtCFhCmCVmBNFJNFFuCGGPdFFO1H3GWHpRZxBVFpCbdXRJFJFRFFNFlBZZRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBJFhCFJFRFF9BFxBS3TVNFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFNFlBRFNFlBRFNFlBZZJFdFLNFKNFJNFJNFJNFJNFJNFJNFKNFJFFGGLFFGGLOGKOGKNFJNFJNFJNFJNFJNFJNFJNFJFFGGLFFGGKJWHlBFtRhBFNFlBZZRFVFNFlBRFVFNFlBRFVFNFlBRFNFlBRFVFVFNFlBN_RhBFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBZZJFdFVFVFVFVFVFVFVFVFVFVFVFNFGGNFGGWGWGWGFFOGFFFFGGNFGGOFWHlBFtRhBFNFlBZZRFVFNFlBRFVFNFlBRFVFNFlBRFNFlBRFVFVFNFlBN1PhBFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBJFdFVFVFVFVFVFVFVFVFVFVFVFNFGGNFGGWGWGNFGGNFGGOFWGlBFtRhBFNFlBZZRFVFNFlBRFVFNFlBRFVFNFlBRFNFlBRFVFVFNFlBN1PhBFVFNFlBRFVFNFlBRFVFNFlBRFNFlBRFVFNFlBRFVFNFlBRFVFNFlBN1GZFnBJFlBJFlBJFdFVFVFVFVFVFVFVFVFVFVFVFNFGGNFGGVFVFVFVFNFGGNFGGOFWGpBtRhBFNFlBZZRFVFNFlBRFVFNFlBRFVFNFlBRFNFlBRFVFVFNFlBN1PhBFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBRFVFNFlBNtHFlBJFlBJFlBJFdFVFVFVFVFVFVFVFVFVFNFGGNFGGWGWGNFGGNFGGOFWGlBF5BFFFF5ZR1TVNFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBNNpCZpCZpCZpCZpCZpCZpCZpCJRRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBNR1TVNFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBNOpCZpCZpCZpCZpCZpCZpCZpCJRRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBRFNFlBN9IhBFNFlBRFNFlBRFNFlBRFNFlBNOxBZxBJSJFlBJFlBLRJFFRFJSGGFF5BFFFFjMblCGmnBGKLZFFJKGGKLZFFJKGGGPaFFFP5HJJFNJusBGKRTmXWK9PXtBWKuXGNhBXJ9IpCFFF9BFFF9BFFF9BFFF9BFFF9BFFFTSlGdNHJXWJ9CpCFFF9BFFFpBtHpCFFF9BFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFFhClFpCFFF9BFFFpBlFpCFFF9BFFFpB9CpCFFF9BFFFpBlmBqaGNhBd1MpCFFF9BFFF9BFFF9BFFFT1GdNNXd9CpCFFF9BFFFpBtHpCFFF9BFFFpBtHpCFFF9BFFFpBtHpCFFF9BFFFpB9CpCFFF9BFFFhClFpCFFF9BFFFpBlFpCFFF9BFFFpBlFpCFFF9BFFFpBlmBqaGNhBd9IpCFFF9BFFF9BFFF9BFFF9BFFF9BFFFT1GdNNXd9CpCFFF9BFFFpBtHpCFFF9BFFF9EFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFFhClFpCFFF9BFFFpBlFpCFFF9BFFFpBlFpCFFF9BFFFpBlmBd2kBGNhBf1GdNNXd9CpCFFF9BFFFpBtHpCFFF9BFFFpBtHpCFFF9BFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFFhClFpCFFF9BFFFpBlFpCFFF9BFFFpBlFpCFFF9BFFFpBllBhBd-mBGNhBd1GdNNXd9CpCFFF9BFFFpBtHpCFFF9BFFFpBtHpCFFF9BFFFpBtHpCFFF9BFFFpB9CpCFFF9BFFF9EFFFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFldFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBF9fFFFFJFFF1CFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFtWFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFJFFF1CFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFtVFFFFJFFF1CFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFtWFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFJFFF1CFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFtVFFFFJFFF1CFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFNFFFtVFNFFRJRJRJR9fT9MXLnCWLS3BtClBhKflBjBfnC3BtNfnCfnCpEFONVFZVFVFVFVFLTqEeWKbaVfJ9BlDtBFpBmChBZZZZZPtEXaVF9CFhDhFKahCmCJZZZZZZPtEhCF9CFhDhFK5CmChBZZZZZPtEhCF9CFhDhFK5CmCJZZZZZZPvEepBtCVhDhFK5CtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBF9QFFFNFFF1CFFFFtCFFFFNFFFNFFFtQFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFFtCFFFNFFFNFFFNFFFNFFF9NFFFFtCFFFFNFFFNFFFNFFFNFFF9OFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFFtCFFFNFFFNFFFNFFFNFFF9NFFFFtCFFFFNFFFNFFFNFFFNFFF9OFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFFtCFFFNFFFNFFFNFFFNFFF9NFFFFxCFFFNFFFNFFFNFFFNFFFlPFVFVFVFt4EFFFFF6IJWWKtD5NtBdVFGpBdGdXLR1CjRViBlBZuBKFblBJFJFRFFNFpC9CpCFFF9BFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFFpB1DFFFpBlFpCFFF9BFFF9EFFF9EFFF9EFFF9EFFFhC_CpCFFF9BFFFfH1C5OflD7O2BlBZuBKeSGRJFJFRFFNFpC9CpCFFF9BFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFF9EFFFpB1DFFFpB1JpCFFF9BFFFpBtHpCFFF9BFFFhC_CpCFFF9BFFFfH1C5Of1PdblBZuBKeSGRJFJFRFFNFpC9CpCFFF9BFFFpBlFpCFFF9BFFFpBlFpCFFF9BFFF9EFFFpB1JpCFFF9BFFFpBtHpCFFF9BFFF1CpCFFFfH1C5Of1PfqFOjBSGFFpC9CpCFFF9BFFFpB9CpCFFF9BFFFpB9CpCFFF9BFFF9EFFFpB1JpCFFF9BFFF9EFFFpBtHpCFFF9BFFF1CpCFFFST1C5Of1Pf2GWFFpC9CpCFFF9BFFFpB1JpCFFF9BFFF9EFFFpBtHpCFFF9BFFFpB9LpCFFF9BFFF1CpCFFFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFlXFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFR1BFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBF9WFFFFxCFFFNFFFNFFFNFFFNFFFNFFF1LFFF9BFFFlCFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFR1BFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFxCFFFlBFFFNFFFlBFFFtPFFFFxCFFFNFFFNFFFNFFFNFFFNFFFtQFtBFRdFNhBFtBFdRFtBFdRFtBFtBFtBFtBFS1BFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFtBFNFFFFxCFFFNFFFNFFFNFFFNFFFNFFFtPFFFFxCFFFNFFFNFFFNFFFNFFFNFFFtPGNFFRFFRFFRJRtYT1TVJPpCZpCZpCZpCZpCZpCZpCZpCJRNT1TXLPpCZpCZpCZpCZpCZpCZpCZpCJTNStIWJPxBZxBJTLTGJbmB1CObNOG9DSbJSG-CiBapCFFFRFFNJF1CFFFVFNFmBxFFFFR1DFFF9DZZZZZhDZZZZhDZZZZZhDZZZZZpCZZZZZhDZZZZZ6DbbxBZxBZxBZxBZxBZxBZZZZhkBZZZZZhDZZZZhDZZZZZhDZZZZZpCZZZZZhDZZZZZ6DbbxBZxBZxBZxBZxBZxBZZZZzhBmS_FFFaaaaabFXFXFWaaaaaaaRGFaFWaaaaaaaaRLFXFXFWaaaaaaaZbFXFXFXFXFXFVFWGWGWGWGWGWGdRRhBaaaaaaaaaaVdaaaaaaVGaabpBFFaFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFWFpDFVJhCFFqBGGRFFqBGG1ZFVFVFVFVFVFVFVFlFFVFVFVFVFVFVFhMpCpCpCpBRFGFJJGFRGF9BFFFJJFFl7L9FZFhCFJFRFFNF-CqC6EGKhFpR9yBpC2BliBFWeVFFFFJdVFFFFhBFWeVFFFFJdVFFFFhBFWeVFFFFJdVFFFFhBFWeVFFFFJdVFFFFhBFWeVFFFFJdVFFFFploBFOJFWNZZZZZZJFFOJFWNZZZZZZJFFOJFWNZZZZZZJFFOJFWNZZZZZZJFFOJFWNZZZZZZOFZZZZZZWFuBGuBGNGFHVRFFRFFRFFRFFSKGVFZZZuBFZZZZZZWFuBGWGNGFHVZSKGVFZZNFJZuBFZNFJZZZZWFuBG-BKGVGVSFGGVFZZNFJZuBFZZZZZZWFtBGNFFZSFGGVFZZNFJZuBFZZZZZlCGVSFGGRFFVFZNFJZqBFFmBFHRFWFLOFHRGWPpBZlGtBZZZZZZZZFtBZpZZZZZZx-BZlGtBZZZZZZZZFtBZxYZZZZZl1IFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVF5GtCZZZZZZZZZZZ9BpFNlENlENtCtCFVFdFVFVFVlCJFFNpjBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVFtIZZZZZZZZZZZ5BpFRhERhERtCFRFFRFlGRFFRFlGRFFRFxXZlGtBZZZZZZZZFtBZpZZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ9BFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxBt1BFFFFhKFFFFhKFFFFhKFFFFpYFFFFhKFFFFprCFVFVFVFVFVFVFVFVFVFVFVFVF1DFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFKFFFFKFFNHVHVHVH1EZZZZZZZZ9BpFNlENtCxCFJFmTGWGPLHNLHPFXFXFXFXFXFXFXFXFXFXFXFXFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFXRLRFHFJFFHFJFFNGVGVGVG9DZZZZZRJZZhBapFRhERtCFRFFRFlGRFFRFlGRFFRFtYFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF1EZZZZZZZZ9BpFNlENtCxCJFF1UFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF9DZZZZZZZZ5BpFRhERtCFRFFRFlGRFFRFlGRFFRFlYZZZZZZZZZZ5GZZZZZZZZZZ5GZZZZZZZZZZ5GZZZZZZZZZZ5GZZZZZZZZZZxQFFFFhKFFFFhKFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFtlCZlGtBZZZZZZZZFtBZhaZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB5oBZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ1BJFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZpTZZZZZZlcFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB5oBZlGtBZZZZZZZZFtBZxVZZZZZZlcFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1pBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVF5GtCZZZZZZZZZZZ9BpFNlENlENtCtCFVFdFVFVFVlCJFFNpjBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVFtIZZZZZZZZZZZ5BpFRhERhERtCFRFFRFlGRFFRFlGRFFRFpPZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ9BFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZ5XZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ9BFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZhXZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBlzBFFFFhKFFFFiNKHPGGHtJJHPFFH7JPPlTJFuJKG5NpC9MFFFFhKFFFFhKFFFF5lBFVFVFVFVFVFVFVFVFVFVFVFVF1DFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFKFFFFKFFNHVHVHVH1EZZZZZZZZ9BpFNlENtCxCFJFmTGWGPLHNLHPFXFXFXFXFXFXFXFXFXFXFXFXFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFXRLRFHFJFFHFJFFNGVGVGVG9DZZZZZRJZZhBapFRhERtCFRFFRFlGRFFRFlGRFFRFlQFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF1EZZZZZZZZ9BpFNlENtCxCJFF1UFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF9DZZZZZZZZ5BpFRhERtCFRFFRFlGRFFRFlGRFFRFtaFFFFhKFFFFhKFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFpPFFFFhKFFFFhKFFFFhX5Y1iCZlGtBZZZZZZZZFtBZ5XZZZZZhjIZlGtBZZZZZZZZFtBZhaZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9iCFFFFhKFFFFhKFFFFhKFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFhFFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVF5GtCZZZZZZZZZZZ9BpFNlENlENtCtCFVFdFVFVFVlCJFFNpjBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVFtIZZZZZZZZZZZ5BpFRhERhERtCFRFFRFlGRFFRFlGRFFRFpPZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ9BFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZ5XZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB5oBZlGtBZZZZZZZZFtBZhXZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBlzBFFFFhKFFFFh2DFFFFhKFFFFlHxBZZpCJtmFFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF1EZZZZZZZZ9BpFNlENtCxCJFF1UFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF9DZZZZZZZZ5BpFRhERtCFRFFRFlGRFFRFlGRFFRFh6BFFRFFRFFRFFRFFRFFRFFRFFRFFRFFtHFVFRFFhIFFRFFRFFpBZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxB5oBZlGtBZZZZZZZZFtBZpZZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB5oBZlGtBZZZZZZZZFtBZhUZZZZZZlcFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxBt1BFFFFhKFFFFhKFFFFhKFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFxGFFpBF9BFFFFhFFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVF5GtCZZZZZZZZZZZ9BpFNlENlENtCtCFVFdFVFVFVlCJFFNpjBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVFtIZZZZZZZZZZZ5BpFRhERhERtCFRFFRFlGRFFRFlGRFFRFpPZlGtBZZZZZZZZFtBZhXZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ9BFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZpZZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJ9BFJ1IFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1FFJxB5oBZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxB1gKFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF1EZZZZZZZZ9BpFNlENtCxCJFF1UFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF9DZZZZZZZZ5BpFRhERtCFRFFRFlGRFFRFlGRFFRF9tEFFFFhKFFFFhKFFFF9KZlGtBZZZZZZZZFtBZxYZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxB1IFJxBNFJxB5oBZlGtBZZZZZZZZFtBZ5XZZZZZ1XFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB5oBZlGtBZZZZZZZZFtBZxVZZZZZZh4IZlGtBZZZZZZZZFtBZ5UZZZZZZlcFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB9HFJxBNFJxB1pBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVF5GtCZZZZZZZZZZZ9BpFNlENlENtCtCFVFdFVFVFVlCJFFNpjBFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFVFlBZFFFNFFFNFNFVFVFVFVFVFVFVFtIZZZZZZZZZZZ5BpFRhERhERtCFRFFRFlGRFFRFlGRFFRFti9CFFFFhKFFFFhKFFFFhFFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF1EZZZZZZZZ9BpFNlENtCxCJFF1UFVFNFVFVFVFVFVFVFVFVFVFVFVFVFtCFVFNFVFVFVFVFVFVFVFVFVFVFVFVFlBZFVFVFNFVFVFVF9DZZZZZZZZ5BpFRhERtCFRFFRFlGRFFRFlGRFFRFx8CFFRFFRFFRFFRFFRFFRFFRFFRFFRFFtHFVFRFFhIFFRFFRFFlzDZZZ1BZy7DVGbFFFPZa96BFVFVF1XhHFVFVFpQtOFVFVFVF1eFVFVF1UhKFVFVFpNtRFVFVFVFljBFVFVFl-BFVFVF1eFVFVF9Z5EFVFVFVF1RhNFVFVF1eFVFVF1eFVFVFVF1eFVFVF1eFVFVF1oCFVFVF1eFVFVF1eFVFVFVF1eFVFVF1eFVFVF1eFVFVFVF1eFVFVF1eFVFVFt-CFVFVF1IhWFVFVF1eFVFVFVF1eFVFVF1eFVFVF1eFVFVFVF1eFVFVF1eFVFVF9uCFVFVFVFVFVFVFt8BFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGRFGJFNpBJFFFGFHGWOFLFFFJHGtIFN5BFN5BFNhCFFhCFFhCFF5CFFhCFFexROJJFHFJOhKFN5BFN5BFNuC9DFN5BFN5BFN5BFN1BZaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1JFtNF9CF9FFlOFhuEFFFJFFFF5BFFJFFFJFF2CFNJJFdNFFJGKGJKGGpCpCpF5DxE5D5D6PrC5DxExEVZFzHyEtEFVFVZZZZZZZZFVFVZZZZZZZpGFFJFdFJFF1BFJlBFJlBFJlBFJNFJlBFJtCFVFhSyBaaapDFFFJJFF5BFHGNFHG1BZZZppBZFWFlLZFWF' }; /* v3.3: 겹친 면 단계표(면 번호 간격·단계를 64진수로) — 불러올 때마다 0.5초(휴대폰 2초쯤) 걸리던 계산을 건너뜀. 상자 수·자리 합이 다르면 안 씀 */
+const ZB64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function zbSig(recs) { let s = 0; for (let i = 0; i < recs.length; i++) { const [B, k] = recs[i], d = B.d; s += (i % 97 + 1) * (d[k] + 2 * d[k + 1] + 3 * d[k + 2] + 13 * d[k + 3] + 5 * d[k + 4] + 7 * d[k + 5] + 11 * d[k + 6]); } return s; }
+function zbGet(recs) { if (!ZBAKE.n || ZBAKE.n !== recs.length || /[?&]zfraw/.test(location.search) || Math.abs(zbSig(recs) - ZBAKE.sig) > 0.5) return null; const LV = new Uint8Array(recs.length * 6), S = ZBAKE.s; let p = -1, v = 0, sh = 0; for (let i = 0; i < S.length; i++) { const c = S.charCodeAt(i), x = c > 96 ? c - 71 : c > 64 && c < 91 ? c - 65 : c > 47 && c < 58 ? c + 4 : c === 45 ? 62 : 63; v |= (x & 31) << sh; if (x & 32) { sh += 5; continue; } p += v >> 2; LV[p] = v & 3; v = sh = 0; } return LV; }
+function zbEnc(LV) { let o = '', p = -1; for (let i = 0; i < LV.length; i++) if (LV[i]) { let v = ((i - p) << 2) | LV[i]; p = i; do { const x = v & 31; v >>= 5; o += ZB64[x | (v ? 32 : 0)]; } while (v); } return o; }
 function coplanarFix(list, eps = 0.006, apply = true) {
   const recs = []; // [batch, k]
   for (const B of list) if (B.d && (B.geo === UNIT || B.geo.userData.box)) for (let k = 0; k < B.d.length; k += 8) recs.push([B, k]);
-  const V = [], H = [], ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+  const bk = apply ? zbGet(recs) : null; if (bk) { zbApply(recs, bk, eps); return { boxes: recs.length, pairs: [], recs, baked: true }; }
+  const sig = zbSig(recs), V = [], H = [], ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
   const VI = new Map(), HI = new Map(), put = (M, key, f) => { let g = M.get(key); if (!g) M.set(key, g = []); g.push(f); };
   recs.forEach(([B, k], i) => {
     const d = B.d, X = d[k], Y = d[k + 1], Z = d[k + 2], th = d[k + 3], sx = d[k + 4], sy = d[k + 5], sz = d[k + 6], c = Math.cos(th), s = Math.sin(th);
@@ -948,17 +955,18 @@ function coplanarFix(list, eps = 0.006, apply = true) {
   const LV = new Uint8Array(recs.length * 6);
   PRS.sort((x, y) => y[2] - x[2] || x[3] - y[3]);
   for (const [lo, hi] of PRS) LV[lo] = Math.min(3, Math.max(LV[lo], LV[hi] + 1));
-  if (apply) recs.forEach(([B, k], i) => {
-    const L = LV.subarray(i * 6, i * 6 + 6); if (!(L[0] | L[1] | L[2] | L[3] | L[4] | L[5])) return; flags[i] = 1; const d = B.d, c = Math.cos(d[k + 3]), s = Math.sin(d[k + 3]);
+  if (apply) zbApply(recs, LV, eps);
+  return { boxes: recs.length, pairs, recs, LV, sig };
+}
+function zbApply(recs, LV, eps) { recs.forEach(([B, k], i) => {
+    const L = LV.subarray(i * 6, i * 6 + 6); if (!(L[0] | L[1] | L[2] | L[3] | L[4] | L[5])) return; const d = B.d, c = Math.cos(d[k + 3]), s = Math.sin(d[k + 3]);
     if (L[0]) { const e = eps * L[0]; d[k + 4] += e; d[k] += c * e / 2; d[k + 1] += s * e / 2; }
     if (L[1]) { const e = eps * L[1]; d[k + 4] += e; d[k] -= c * e / 2; d[k + 1] -= s * e / 2; }
     if (L[2]) { const e = eps * L[2]; d[k + 6] += e; d[k] += s * e / 2; d[k + 1] -= c * e / 2; }
     if (L[3]) { const e = eps * L[3]; d[k + 6] += e; d[k] -= s * e / 2; d[k + 1] += c * e / 2; }
     if (L[4]) { const e = eps * L[4]; d[k + 5] += e; d[k + 2] += e / 2; }
     if (L[5]) { const e = eps * L[5]; d[k + 5] += e; d[k + 2] -= e / 2; }
-  });
-  return { boxes: recs.length, pairs, recs };
-}
+  }); }
 // 경계 근처에서 켜졌다 꺼졌다 반복하지 않도록 켤 때와 끌 때 거리를 6 m 다르게(히스테리시스). 밖에서는 창 너머 가구를 더 가까이에서만
 function updateLOD(cp, inFl = -1) { for (const e of LODM) { const s = e.m.boundingSphere, d = cp.distanceTo(s.center) - s.radius, L = LODD[e.k] * (inFl < 0 ? (e.k === 'furn' ? 0.62 : e.k === 'light' && !/glassold/.test(location.search) ? 0.3 : 1) : 1) + (e.m.visible ? 6 : 0); e.m.visible = d < L && !(e.k === 'furn' && (inFl >= 0 ? e.fl !== inFl : e.fl * FLH > cp.y + 2.5)); } } // 밖에서는 눈높이보다 한참 높은 층 가구는 창으로 안 보임
 const UNIT = new THREE.BoxGeometry(1, 1, 1);
@@ -3464,7 +3472,8 @@ const saveSet = () => { try { localStorage.setItem('jjs-walk', JSON.stringify(SE
 /* ── 학생 캐릭터: 큰 머리·넓은 상체·짧은 다리의 블록형 (교복: 남색 재킷·흰 셔츠·빨간 넥타이) ──
    몸 앞쪽 = +x. 부위마다 상자 여러 개를 한 덩어리(정점 색)로 합쳐 그리기 횟수를 줄였다. */
 const AVMAT = new THREE.MeshLambertMaterial({ vertexColors: true });
-function blockMesh(parts, parent, mat = AVMAT) {
+const BMG = new WeakMap(); function blockMesh(parts, parent, mat = AVMAT) { /* v3.3: 같은 모양표는 한 번만 만들어 나눠 씀 */
+  const G0 = BMG.get(parts); if (G0) { const m = new THREE.Mesh(G0, mat); parent.add(m); return m; }
   const pos = [], nor = [], col = [];
   for (const [w, h, d, x, y, z, c] of parts) {
     const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, y, z);
@@ -3473,7 +3482,7 @@ function blockMesh(parts, parent, mat = AVMAT) {
     g.dispose();
   }
   const G = new THREE.BufferGeometry();
-  G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.userData.sh = 1; BMG.set(parts, G);
   const m = new THREE.Mesh(G, mat); parent.add(m); return m;
 }
 // 발밑 둥근 그림자
@@ -3778,18 +3787,20 @@ function avMat(col, jm) { /* avx.x = 개인 색을 곱할지, avx.y = 관절 번
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPcf;').replace('#include <color_fragment>', 'diffuseColor.rgb = mix(vColor.rgb, diffuseColor.rgb * vColor.rgb, vPcf);'); };
   m.customProgramCacheKey = () => 'avjm'; return m; }
 const _avI = new THREE.Matrix4(), AVBS = new THREE.Sphere(new THREE.Vector3(0, 0.85, 0), 1.5);
-function dressAll(A, lists) { /* lists: [몸, 머리, 팔, 팔, 다리, 다리] — 조각 겹침 정리 뒤 한 덩어리로 */
+const AVGEO = new Map(); /* 옷·역할 → { G, n: 쓰는 캐릭터 수 } */
+function avGeoSet(A, key, mk) { const old = A.gkey && AVGEO.get(A.gkey); let e = AVGEO.get(key); if (!e) { AVGEO.set(key, e = { G: mk(), n: 0 }); if (AVGEO.size > 90) for (const [k, o] of AVGEO) if (!o.n && o !== e) { o.G.dispose(); AVGEO.delete(k); if (AVGEO.size <= 70) break; } } e.n++; if (old) old.n--; A.gkey = key;
+  if (!A.skinM) { const J = [A.bodyG, A.headG, A.armL, A.armR, A.legL, A.legR], m = A.skinM = new THREE.Mesh(e.G, A.cmat); m.onBeforeRender = () => { _avI.copy(m.matrixWorld).invert(); for (let i = 0; i < 6; i++) A.jm[i].multiplyMatrices(_avI, J[i].matrixWorld); }; A.skinG.add(m); } else A.skinM.geometry = e.G; }
+function dressGeo(lists) { /* lists: [몸, 머리, 팔, 팔, 다리, 다리] — 조각 겹침 정리 뒤 한 덩어리로 */
   {
     const pos = [], nor = [], col = [], avx = [];
     for (let j = 0; j < lists.length; j++) for (const p0 of lists[j].length ? deFight(lists[j]) : []) { const pc = AVPCV[p0[6]], [w, h, d, x, y, z, c0, r] = p0, c = pc || c0;
       const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
       if (r && typeof r === 'object') { if (r.rx) g.rotateX(r.rx); if (r.ry) g.rotateY(r.ry); if (r.rz) g.rotateZ(r.rz); }
       g.translate(x, y, z); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
-      _c.set(c); for (let i = 0; i < g.attributes.position.count; i++) { col.push(_c.r, _c.g, _c.b); avx.push(pc ? 1 : 0, j); } g.dispose();
+      _c.set(c); for (let i = 0; i < g.attributes.position.count; i++) { col.push(_c.r, _c.g, _c.b); avx.push(pc ? 1 : 0, j < 6 ? j : 2); } /* 일곱째 = 물총: 오른손(armL) 관절 */ g.dispose();
     }
     const G = new THREE.BufferGeometry();
-    G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setAttribute('avx', new THREE.Float32BufferAttribute(avx, 2)); G.boundingSphere = AVBS;
-    clearGrp(A.skinG); const m = new THREE.Mesh(G, A.cmat), J = [A.bodyG, A.headG, A.armL, A.armR, A.legL, A.legR]; m.onBeforeRender = () => { _avI.copy(m.matrixWorld).invert(); for (let i = 0; i < 6; i++) A.jm[i].multiplyMatrices(_avI, J[i].matrixWorld); }; A.skinG.add(m);
+    G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setAttribute('avx', new THREE.Float32BufferAttribute(avx, 2)); G.boundingSphere = AVBS; G.userData.sh = 1; return G;
   }
 }
 const avMir = p => { const q = p.slice(); q[5] = -q[5]; if (q[7] && typeof q[7] === 'object') q[7] = { rx: -(q[7].rx || 0), ry: -(q[7].ry || 0), rz: q[7].rz || 0 }; return q; };
@@ -3800,25 +3811,21 @@ function avRoleTop(kind) { /* 경찰·도둑 역할복 (예전 그대로) */
   return { body, arm: [[0.16, 0.07, 0.16, 0, -0.07, 0, 'PC'], [0.15, 0.36, 0.15, 0, -0.17, 0, sc], [0.155, 0.04, 0.155, 0, -0.33, 0, '#f6f6f2'], [0.13, 0.12, 0.13, 0, -0.41, 0, SKIN]] };
 }
 
+const AVFACEG = new THREE.PlaneGeometry(0.45, 0.45), AVRINGG = new THREE.RingGeometry(0.42, 0.56, 24); AVFACEG.userData.sh = AVRINGG.userData.sh = 1;
 function makeAvatar(col = 0, avStr = '') {
   const grp = new THREE.Group(); scene.add(grp); const pose = new THREE.Group(); grp.add(pose);
   const pivot = (x, y, z, parent = pose) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
   const jm = Array.from({ length: 6 }, () => new THREE.Matrix4()), cmat = avMat(PCOL[col % PCOL.length], jm), skinG = new THREE.Group(); grp.add(skinG);
   const bodyG = pivot(0, 0, 0);
   const legL = pivot(0, 0.37, 0.11), legR = pivot(0, 0.37, -0.11);
-  const legGs = [legL, legR].map(l => { const g = new THREE.Group(); l.add(g); return g; });
-  const topG = new THREE.Group(); bodyG.add(topG);
-  const bagG = new THREE.Group(); bodyG.add(bagG);
+  const topG = {};
   const armL = pivot(0, 0.83, 0.31, bodyG), armR = pivot(0, 0.83, -0.31, bodyG);
-  const armTopGs = [armL, armR].map(a => { const g = new THREE.Group(); a.add(g); return g; });
   const headG = pivot(0, 0.87, 0, bodyG);
-  const faceM = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.45), faceMat(0));
+  const faceM = new THREE.Mesh(AVFACEG, faceMat(0));
   faceM.position.set(0.233, 0.24, 0); faceM.rotation.y = Math.PI / 2; headG.add(faceM);
-  const hairG = new THREE.Group(); headG.add(hairG);
-  const glassG = new THREE.Group(), hatG = new THREE.Group(), bandM = new THREE.Group(); headG.add(glassG, hatG, bandM);
-  const roleRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 24), new THREE.MeshBasicMaterial({ color: '#e0453f', transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
+  const roleRing = new THREE.Mesh(AVRINGG, new THREE.MeshBasicMaterial({ color: '#e0453f', transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
   roleRing.rotation.x = -Math.PI / 2; roleRing.position.y = 0.05; roleRing.visible = false; grp.add(roleRing);
-  const A = { jm, skinG, grp, pose, bodyG, legL, legR, legGs, armL, armR, headG, cmat, topG, bagG, armTopGs, hairG, faceM, glassG, hatG, bandM, roleRing, col, avKey: '', avStr: '', st: { phase: 0 } };
+  const A = { jm, skinG, grp, pose, bodyG, legL, legR, armL, armR, headG, cmat, topG, faceM, roleRing, col, avKey: '', avStr: '', st: { phase: 0 } };
   applyAv(A, avStr || avPack(AVDEF), '', false);
   return A;
 }
@@ -3829,21 +3836,20 @@ function applyAv(A, avStr, role = A.role || '', boss = !!A.boss) {
   const forceTop = role === 'cop' ? 'cop' : role === 'rob' ? 'rob' : '';
   const o = avParse(str), it = k => DR[AVK[k]].items[o[k]];
   const usesCl = !forceTop && /가디건/.test(it('t').n), base = '#' + A.cmat.color.getHexString();
-  const key = str + '|' + forceTop + '|' + role + '|' + (boss ? 1 : 0) + (usesCl ? '|' + base : '');
+  const gun = A.wgGunK || '', key = str + '|' + forceTop + '|' + role + '|' + (boss ? 1 : 0) + (usesCl ? '|' + base : '') + '|' + gun;
   if (A.avKey === key) return;
-  A.avKey = key; A.avStr = str;
+  A.avKey = key; A.avStr = str; const hideBag = role === 'cop' || role === 'rob', hideHat = role === 'it' || role === 'cop' || role === 'rob' || (role === 'zom' && boss);
+  avGeoSet(A, [str, forceTop, +hideBag, +hideHat, role === 'rob' ? 1 : 0, usesCl ? base : '', gun].join('|'), () => {
   const hcol = it('hc').c, cl = '#' + new THREE.Color(base).lerp(new THREE.Color('#ffffff'), 0.5).getHexString();
   const sh = (h, k) => { const c = new THREE.Color(h), q = {}; c.getHSL(q); c.setHSL(q.h, q.s, clamp(q.l + k, 0, 1)); return '#' + c.getHexString(); };
   const c = { pc: 'PC', dp: 'PCd', lp: 'PCl', cl, cd: sh(cl, -0.12), hc: hcol, d: sh(hcol, -0.06), l: sh(hcol, 0.08), s: '#' + new THREE.Color(hcol).lerp(new THREE.Color(SKIN), 0.45).getHexString() };
   const get = k => { const x = it(k); return x && x.p ? x.p(c) : {}; };
-  const hideBag = role === 'cop' || role === 'rob', hideHat = role === 'it' || role === 'cop' || role === 'rob' || (role === 'zom' && boss);
   const top = forceTop ? avRoleTop(forceTop) : get('t'), bot = get('p'), shoe = get('s'), bag = hideBag ? {} : get('b'), hat = hideHat ? {} : get('hat');
   let hair = hairClamp(get('h').head || []); if (hideHat || it('hat').hide) hair = hair.filter(p => p[8] !== 'up'); /* 모자·술래 고깔·경찰 모자·도둑 비니를 쓰면 위로 솟은 머리(똥머리 등)는 숨김 */
   const head = [[0.46, 0.46, 0.48, 0, 0.24, 0, SKIN], ...hair, ...(role === 'rob' ? [] : get('g').head || []), ...(hat.head || [])];
   const body = [...(top.body || []), ...(bot.body || []), ...(bag.body || [])], arm = top.arm || [], leg = [...(bot.leg || []), ...(shoe.leg || [])];
-  dressAll(A, [body, head, arm, arm.map(avMir), leg, leg.map(avMir)]);
+  return dressGeo([body, head, arm, arm.map(avMir), leg, leg.map(avMir), ...(gun ? [WGGUN[gun]] : [])]); });
   const f = it('e'); A.faceM.material = f.fm != null ? faceMat(f.fm) : girlFace(f.gf); A.faceM.visible = role !== 'zom';
-  A.bandM.visible = false;
   if (A.roleRing) A.roleRing.visible = role === 'it';
 }
 
@@ -4489,7 +4495,7 @@ function signPost(x, y, face, w, h, title, sub, bg, BB = EXT, BC = CYL, par = sc
  // 운동장 5개 + 농구장(풋살 골대) 1개
 
 /* ══════════ 화면 정보·이동 메뉴·실행 ══════════ */
-const zt0 = performance.now(), ZF = coplanarFix(BATCHES, 0.006, true); window.__zfms = performance.now() - zt0; // 맞붙어 가려진 면은 건너뛰므로 한 번이면 충분 // 겹친 면 보정 (주소에 ?zfoff면 끔: 비교용)
+const zt0 = performance.now(), ZF = coplanarFix(BATCHES, 0.006, true); window.__zfms = performance.now() - zt0; ZF.recs = ZF.pairs = null; // 맞붙어 가려진 면은 건너뛰므로 한 번이면 충분 // 겹친 면 보정 (주소에 ?zfoff면 끔: 비교용)
 BATCHES.forEach(b => b.build(scene));
 buildDoors(scene); buildRails(scene); buildStairShell(scene); buildPlates(scene); drawAtlas(); document.fonts.ready.then(drawAtlas);
 
@@ -4709,38 +4715,39 @@ function mockDB() { // 연습 모드: 탭마다 같은 자료를 들고 있고, 
   const seg = p => p.split('/').filter(Boolean);
   const getAt = (t, p) => { let n = t; for (const s of seg(p)) { if (n == null || typeof n !== 'object') return null; n = n[s]; } return n === undefined ? null : n; };
   const setAt = (t, p, v) => { const S = seg(p); if (!S.length) return v == null ? {} : v; let n = t; for (let i = 0; i < S.length - 1; i++) { if (n[S[i]] == null || typeof n[S[i]] !== 'object') n[S[i]] = {}; n = n[S[i]]; } if (v == null) delete n[S[S.length - 1]]; else n[S[S.length - 1]] = JSON.parse(JSON.stringify(v)); return t; };
-  const L = []; let tree = {};
+  const L = []; let tree = {}; const nrm = p => seg(p).join('/'), rel = (a, b) => !a || !b || a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
   const snap = (key, val) => ({ key, val: () => val === undefined ? null : JSON.parse(JSON.stringify(val)), exists: () => val != null });
-  function fire(l) {
+  function fire(l, ch) { /* ch: 바뀐 자리들 (없으면 전부 살핌) */
     if (l.path === '.info/connected') { if (!l.done) { l.done = true; l.cb(snap('connected', true)); } return; }
-    const v = getAt(tree, l.path);
+    if (ch && !ch.some(c => rel(c, l.np))) return; const v = getAt(tree, l.path);
     if (l.ev === 'value') { const s = JSON.stringify(v); if (s !== l.last) { l.last = s; l.cb(snap(seg(l.path).pop() || null, v)); } return; }
-    const cur = v && typeof v === 'object' ? v : {}, prev = l.prev || {};
-    for (const k in cur) { const s = JSON.stringify(cur[k]); if (!(k in prev)) { if (l.ev === 'child_added') l.cb(snap(k, cur[k])); } else if (prev[k] !== s && l.ev === 'child_changed') l.cb(snap(k, cur[k])); }
-    for (const k in prev) if (!(k in cur) && l.ev === 'child_removed') l.cb(snap(k, JSON.parse(prev[k])));
-    l.prev = {}; for (const k in cur) l.prev[k] = JSON.stringify(cur[k]);
+    const cur = v && typeof v === 'object' ? v : {}, prev = l.prev || (l.prev = {}); let ks = null;
+    if (ch && ch.every(c => c.length > l.np.length)) { ks = new Set(); for (const c of ch) if (rel(c, l.np)) ks.add(c.slice(l.np.length + 1).split('/')[0]); }
+    for (const k of ks || new Set([...Object.keys(cur), ...Object.keys(prev)])) { const s = cur[k] === undefined || cur[k] === null ? undefined : JSON.stringify(cur[k]), p = prev[k]; if (s === p) continue; if (s === undefined) delete prev[k]; else prev[k] = s;
+      if (p === undefined) { if (l.ev === 'child_added') l.cb(snap(k, cur[k])); } else if (s === undefined) { if (l.ev === 'child_removed') l.cb(snap(k, JSON.parse(p))); } else if (l.ev === 'child_changed') l.cb(snap(k, cur[k])); }
   }
-  const notify = () => { for (const l of L.slice()) fire(l); };
+  const notify = ch => { for (const l of L.slice()) if (L.includes(l)) fire(l, ch); };
+  const put1 = (p, v) => { v = v && typeof v === 'object' ? prune(JSON.parse(JSON.stringify(v))) : v; if (v && typeof v === 'object' && !Object.keys(v).length) v = null; tree = setAt(tree, p, v); if (v == null) { const S = seg(p); for (let i = S.length - 1; i > 0; i--) { const q = S.slice(0, i).join('/'), o = getAt(tree, q); if (o && typeof o === 'object' && !Object.keys(o).length) setAt(tree, q, null); else break; } } };
   const myId = Math.random().toString(36).slice(2); let synced = false, readyRes; const ready = new Promise(r => { readyRes = r; });
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tagdemo') : { postMessage() { }, onmessage: null };
   bc.onmessage = e => { const m = e.data || {};
-    if (m.k === 'op') { tree = prune(setAt(tree, m.p, m.v)); notify(); }
+    if (m.k === 'op') { put1(m.p, m.v); notify([nrm(m.p)]); } else if (m.k === 'ops') { for (const [p, v] of m.l) put1(p, v); notify(m.l.map(x => nrm(x[0]))); }
     else if (m.k === 'req' && synced) bc.postMessage({ k: 'state', to: m.id, tree });
     else if (m.k === 'state' && m.to === myId && (!synced || !Object.keys(tree).length)) { synced = true; tree = m.tree || {}; readyRes(); notify(); } };
   bc.postMessage({ k: 'req', id: myId }); setTimeout(() => { if (!synced) { synced = true; readyRes(); } }, 2500);
   const undef = (v, at) => { if (v === undefined) throw new Error('값에 undefined가 있어요 (실제 서버는 거부): ' + at); if (v && typeof v === 'object') for (const k in v) undef(v[k], at + '/' + k); };
-  const write = (p, v) => { tree = prune(setAt(tree, p, v)); bc.postMessage({ k: 'op', p, v }); notify(); };
+  const write = (p, v) => { put1(p, v); bc.postMessage({ k: 'op', p, v }); notify([nrm(p)]); }, writeAll = l => { if (!l.length) return; for (const [p, v] of l) put1(p, v); bc.postMessage({ k: 'ops', l }); notify(l.map(x => nrm(x[0]))); };
   const pending = [];
   addEventListener('pagehide', () => { for (const [p, v] of pending) write(p, v); });
   const mkRef = path => ({
     key: seg(path).pop() || null, path, child: c => mkRef(path + '/' + c),
     set: v => { undef(v, path); write(path, v); return Promise.resolve(); },
-    update: o => { for (const k in o) undef(o[k], path + '/' + k); for (const k in o) write(path + '/' + k, o[k]); return Promise.resolve(); },
+    update: o => { for (const k in o) undef(o[k], path + '/' + k); writeAll(Object.keys(o).map(k => [path + '/' + k, o[k]])); return Promise.resolve(); },
     remove: () => { write(path, null); return Promise.resolve(); },
     push: v => { const k = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); const r = mkRef(path + '/' + k); if (v !== undefined) r.set(v); return r; },
     once: async () => { await ready; return snap(seg(path).pop() || null, getAt(tree, path)); },
     transaction: async fn => { await ready; const cur = getAt(tree, path), nv = fn(cur === undefined ? null : cur); if (nv === undefined) return { committed: false, snapshot: snap(seg(path).pop() || null, cur) }; undef(nv, path); write(path, nv); return { committed: true, snapshot: snap(seg(path).pop() || null, nv) }; },
-    on: (ev, cb) => { const l = { path, ev, cb }; L.push(l); ready.then(() => { if (L.includes(l)) fire(l); }); return cb; },
+    on: (ev, cb) => { const l = { path, ev, cb, np: nrm(path) }; L.push(l); ready.then(() => { if (L.includes(l)) fire(l); }); return cb; },
     off: (ev, cb) => { for (let i = L.length - 1; i >= 0; i--) if (L[i].path === path && (!ev || L[i].ev === ev) && (!cb || L[i].cb === cb)) L.splice(i, 1); },
     orderByChild: () => mkRef(path), startAt: () => mkRef(path), limitToLast: () => mkRef(path),
     onDisconnect: () => ({ remove: () => { pending.push([path, null]); return Promise.resolve(); }, update: o => { for (const k in o) pending.push([path + '/' + k, o[k]]); return Promise.resolve(); }, set: v => { pending.push([path, v]); return Promise.resolve(); }, cancel: () => { } })
@@ -4799,7 +4806,8 @@ const sub = (ref, ev, cb) => { ref.on(ev, cb); NET.subs.push([ref, ev, cb]); };
 const unsubAll = () => { for (const [r, e, c] of NET.subs) try { r.off(e, c); } catch (x) { } NET.subs.length = 0; };
 const tmo = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); // 서버 응답이 없으면 기다리지 않고 안내
 const newId = () => Math.random().toString(36).slice(2, 10);
-const cleanName = s => s.replace(/\s+/g, ' ').trim().slice(0, 8);
+const cleanName = s => s.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8);
+const safeNames = ps => { for (const k in ps) { const p = ps[k]; if (p && p.name && /[<>&"`]/.test(p.name)) p.name = String(p.name).replace(/[<>&"`]/g, ''); } return ps; }; /* v3.3: 다른 기기에서 온 이름도 */
 const nameOf = pid => pid === NET.pid ? '나' : (NET.players[pid] || {}).name || '친구';
 const colOf = pid => PCOL[((NET.players[pid] || {}).col || 0) % PCOL.length];
 const BLDG = FOOT.slice(0, 5);
@@ -4985,8 +4993,9 @@ const countOf = (ps, mode, items) => { const m = MODE[mode]; if (!m) return ''; 
   if (mode === 'zombie') { const left = items ? Object.values(items).filter(it => !it.by).length : 0; return `🧟 좀비 ${h} · 🙋 생존자 ${L.filter(p => p.role === 'hum').length}` + (items ? ` · 💉 남은 치료제 ${left}` : ''); }
   if (mode === 'cops') { const fr = L.filter(p => p.role === 'rob' && !p.jail).length, gc = ((BOARD.on ? (BOARD.meta || {}).game : GAME) || {}).cfg; return `👮 경찰 ${h} · 🥷 자유 ${fr} · 🔒 감옥 ${L.filter(p => p.role === 'rob' && p.jail).length}` + (copsRule(gc) === 'maj' ? ` · ${fr > h ? '🥷 도둑 우세' : fr < h ? '👮 경찰 우세' : '⚖️ 동점'}` : ''); }
   return `${ROLE[m.H].e} ${ROLE[m.H].n} ${h} · ${ROLE[m.R].e} ${ROLE[m.R].n} ${L.filter(p => p.role === m.R).length}`; };
+const GHF = { k: '', t: 0 };
 function ghudFit() { /* v2.9g: 미니맵과 오른쪽 위 버튼 사이 빈 곳만 쓰기 */
-  const h = $('#ghud'); if (!h || h.hidden) { document.body.classList.remove('hud2'); return; } const W = innerWidth, cx = W / 2; let L = 8, R = W - 8;
+  const h = $('#ghud'); if (!h || h.hidden) { document.body.classList.remove('hud2'); GHF.k = ''; return; } { const n = performance.now(), k = innerWidth + '|' + GAME.phase + '|' + GAME.mode + '|' + document.body.className; if (k === GHF.k && n - GHF.t < 1500) return; GHF.k = k; GHF.t = n; } const W = innerWidth, cx = W / 2; let L = 8, R = W - 8;
   const tb = $('#topbtns'); if (tb) { const xs = [...tb.children].filter(b => !b.hidden && b.getClientRects().length).map(b => b.getBoundingClientRect().left); if (xs.length) R = Math.min(...xs) - 8; }
   const mb = $('#mapbox'); if (mb && mb.getClientRects().length) { const q = mb.getBoundingClientRect(); if (q.top < 90 && q.width) L = q.right + 8; }
   const c2 = Math.floor(2 * Math.min(cx - L, R - cx)), wide = c2 >= 540, mw = wide ? Math.min(560, c2) : Math.max(220, Math.floor(R - L)), lx = wide ? '50%' : Math.round((L + R) / 2) + 'px', key = mw + '|' + lx;
@@ -4994,34 +5003,34 @@ function ghudFit() { /* v2.9g: 미니맵과 오른쪽 위 버튼 사이 빈 곳�
 function gameHud() {
   const h = $('#ghud'), th = $('#trHud');
   if (th) th.hidden = !(NET.on && GAME.on && GAME.mode === 'treasure');
-  if (NET.on && GAME.phase === 'lobby' && MODE[GAME.sel]) { const md = MODE[GAME.sel]; h.hidden = false; $('#gRole').textContent = `${md.e} ${md.n}`; $('#gRole').style.background = md.c; $('#gTime').textContent = '준비'; $('#gInfo').textContent = DEMOHOST.on || DEMO ? '🎮 버튼으로 시작해요' : '선생님이 곧 시작해요'; return; }
+  if (NET.on && GAME.phase === 'lobby' && MODE[GAME.sel]) { const md = MODE[GAME.sel]; h.hidden = false; setT($('#gRole'), `${md.e} ${md.n}`); $('#gRole').style.background = md.c; setT($('#gTime'), '준비'); setT($('#gInfo'), DEMOHOST.on || DEMO ? '🎮 버튼으로 시작해요' : '선생님이 곧 시작해요'); return; }
   if (!NET.on || (!GAME.on && GAME.phase !== 'end')) { h.hidden = true; return; } h.hidden = false;
   const me = NET.players[NET.pid] || {}, r = me.role && ROLE[me.role];
-  ghudFit(); $('#gRole').textContent = r ? (me.boss && me.role === 'zom' ? '👑 대장 좀비' : `${r.e} ${r.n}`) : '👀 관전'; $('#gRole').style.background = r ? (me.jail ? JAILC : r.c) : 'transparent';
+  ghudFit(); setT($('#gRole'), r ? (me.boss && me.role === 'zom' ? '👑 대장 좀비' : `${r.e} ${r.n}`) : '👀 관전'); $('#gRole').style.background = r ? (me.jail ? JAILC : r.c) : 'transparent';
   const now = snow();
-  if (GAME.phase === 'end') { $('#gTime').textContent = '끝'; $('#gInfo').textContent = GAME.result ? winText(GAME.result) : ''; return; }
+  if (GAME.phase === 'end') { setT($('#gTime'), '끝'); setT($('#gInfo'), GAME.result ? winText(GAME.result) : ''); return; }
   zRulesTick(now);
-  if (now < GAME.t0) { $('#gTime').textContent = `출발까지 ${Math.ceil((GAME.t0 - now) / 1000)}`; $('#gInfo').textContent = GAME.mode === 'treasure' ? '곧 보물찾기 출발!' : GAME.mode === 'water' ? '💦 물총을 고르고 기다려요' : GAME.mode === 'zone' ? '우리 팀 방에서 기다려요 — 규칙 읽기' : HUNT(me.role) ? '아직 못 움직여요' : '멀리 가요!'; return; }
+  if (now < GAME.t0) { setT($('#gTime'), `출발까지 ${Math.ceil((GAME.t0 - now) / 1000)}`); setT($('#gInfo'), GAME.mode === 'treasure' ? '곧 보물찾기 출발!' : GAME.mode === 'water' ? '💦 물총을 고르고 기다려요' : GAME.mode === 'zone' ? '우리 팀 방에서 기다려요 — 규칙 읽기' : HUNT(me.role) ? '아직 못 움직여요' : '멀리 가요!'); return; }
   const leftMs = timeLeft();
-  $('#gTime').textContent = mmss(leftMs);
+  setT($('#gTime'), mmss(leftMs));
   if (GAME.playing && BELL.startT) {
     if (leftMs <= 60000 && leftMs > 55000 && !BELL.s60) { BELL.s60 = 1; bellBanner('딩동댕동~ 1분 남았어요!', '마지막 스퍼트!', '#ffd84a'); }
     if (leftMs <= 10500 && leftMs > 5000 && !BELL.s10) { BELL.s10 = 1; bellBanner('딩동댕동~ 10초 전!', '종료 직전이에요!', '#ff6b5e'); }
   }
-  if (GAME.mode === 'water') { $('#gInfo').textContent = wgCount(NET.players); return; }
-  if (GAME.mode === 'zone') { const c = zCounts(); $('#gInfo').textContent = ZT.includes(me.role) ? `🚩 우리 팀 구역 ${c[me.role] || 0}곳` : '👀 관전 중'; return; }
+  if (GAME.mode === 'water') { setT($('#gInfo'), wgCount(NET.players)); return; }
+  if (GAME.mode === 'zone') { const c = zCounts(); setT($('#gInfo'), ZT.includes(me.role) ? `🚩 우리 팀 구역 ${c[me.role] || 0}곳` : '👀 관전 중'); return; }
   if (GAME.mode === 'treasure') {
     const L = Object.keys(NET.players).map(k => ({ pid: k, ...(NET.players[k] || {}) })).filter(p => p.role === 'tr').sort((a, b) => (b.score || 0) - (a.score || 0) || (b.gold || 0) - (a.gold || 0));
     const rank = L.findIndex(p => p.pid === NET.pid) + 1;
     $('#trMe').textContent = `🎁 내 점수 ${me.score || 0}점${rank ? ` (${rank}위)` : ''}`;
     const tt = trTally(NET.players, trGame()); if (tt) { if (me.tm && ROLE[me.tm]) $('#trMe').textContent = `🎁 내 점수 ${me.score || 0}점 · 우리 ${ROLE[me.tm].e} ${tt[me.tm] || 0}점`; $('#trTop').textContent = Object.entries(tt).sort((a, b) => b[1] - a[1]).map(([t, v]) => `${ROLE[t].e} ${ROLE[t].n} ${v}점`).join(' · '); }
     else $('#trTop').textContent = L.slice(0, 3).map((p, i) => `${i + 1}위 ${p.name} ${p.score || 0}점`).join(' · ');
-    $('#gInfo').textContent = countOf(NET.players, 'treasure');
+    setT($('#gInfo'), countOf(NET.players, 'treasure'));
     return;
   }
-  if (P.frozen > 0) { $('#gInfo').textContent = `${Math.ceil(P.frozen)}초 뒤 출발!`; return; }
+  if (P.frozen > 0) { setT($('#gInfo'), `${Math.ceil(P.frozen)}초 뒤 출발!`); return; }
   const cnt = $('#ghud').classList.contains('tight') ? countShort(countOf(NET.players, GAME.mode, ITEMS.data)) : countOf(NET.players, GAME.mode, ITEMS.data); /* v2.9g: 좁은 폰에서는 짧게 */
-  const cl = cureLeft(me); $('#gInfo').textContent = me.jail ? (keyMode() ? keyJailTxt() : '🔒 감옥 — 친구가 터치해 주면 풀려나요') : cl > 0 && me.cure ? `💉 ${Math.ceil(cl / 1000)}초 안에 치료제 쓰기! · ` : (me.cure && me.role === 'hum' ? '💉 치료제 있음 · ' : '') + (keyMode() ? keyHudTxt(me) : '') + cnt;
+  const cl = cureLeft(me); setT($('#gInfo'), me.jail ? (keyMode() ? keyJailTxt() : '🔒 감옥 — 친구가 터치해 주면 풀려나요') : cl > 0 && me.cure ? `💉 ${Math.ceil(cl / 1000)}초 안에 치료제 쓰기! · ` : (me.cure && me.role === 'hum' ? '💉 치료제 있음 · ' : '') + (keyMode() ? keyHudTxt(me) : '') + cnt);
 }
 /* '👮 경찰 5 · 🥷 자유 16 · 🔒 감옥 0 · 🥷 도둑 우세' → '👮5 🥷16 🔒0 · 🥷우세' */
 const countShort = t => String(t).replace(/(\S) (?:경찰|자유|감옥|술래|도망자|좀비|생존자|남은 치료제) (\d)/g, '$1$2').replace(/ (?:도둑|경찰) 우세/g, '우세').replace(/(\d) · (?=\S\d)/gu, '$1 ');
@@ -5459,11 +5468,11 @@ function rpBuf(r, d) { const now = Date.now(), st = d.t || now, o = now - st, B 
 function rpPos(r) { const B = r.buf; if (!B || !B.length) return null; const rt = Date.now() - r.off - wgRpd(r); r.wgRT = rt; r.wgEx = Math.max(0, rt - B[B.length - 1].t); /* v3.1 */ while (B.length > 2 && B[1].t <= rt) B.shift();
   const a = B[0]; if (rt <= a.t || B.length === 1) return B.length === 1 ? rpEx(B, rt) : a; const c = B[1]; if (rt <= c.t) { const k = (rt - a.t) / Math.max(1, c.t - a.t); return { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k, z: a.z + (c.z - a.z) * k, b: c.b }; } return rpEx(B, rt); }
 function rpEx(B, rt) { const L = B[B.length - 1], K = B[B.length - 2]; if (!K || L.s < 0.5 || rt <= L.t) return L; const g = (L.t - K.t) / 1000; if (g <= 0 || g > 0.6) return L; const vx = (L.x - K.x) / g, vy = (L.y - K.y) / g; if (Math.hypot(vx, vy) > 14) return L; const e = Math.min(rt - L.t, 150) / 1000; return { x: L.x + vx * e, y: L.y + vy * e, z: L.z, b: L.b }; }
-function rpRemove(pid) { const r = RP.get(pid); if (!r) return; bubDrop(pid); scene.remove(r.A.grp); r.A.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); RP.delete(pid); }
+function rpRemove(pid) { const r = RP.get(pid); if (!r) return; bubDrop(pid); scene.remove(r.A.grp); const A = r.A; r.A.grp.traverse(o => { if (o.geometry && !o.isSprite && !o.geometry.userData.sh) o.geometry.dispose(); }); if (r.tag) { r.tag.material.map.dispose(); r.tag.material.dispose(); } A.cmat.dispose(); A.roleRing.material.dispose(); if (A.wgBubM) { A.wgBubM.material.dispose(); A.wgBubR.material.dispose(); A.wgBubS.material.map.dispose(); A.wgBubS.material.dispose(); } const e = AVGEO.get(A.gkey); if (e) e.n--; RP.delete(pid); }
 function tagVis(r, dist, dt) { // 이름표 때문에 숨은 곳이 들키지 않게
   if (!GAME.on) return dist < 40; const me = roleOf(NET.pid), tr = roleOf(r.pid); if (!me || !tr || (me === tr && me !== 'zF')) return dist < 40; /* 같은 편·관전 (개인전은 모두 상대) */
   if (dist > (r.c ? 3 : 7)) return false; r.losT = (r.losT || 0) - dt; if (r.losT <= 0) { r.losT = 0.25; const z = P.z + 1.35; r.los = !segHit(P.x, P.y, r.cur.x, r.cur.y, Math.min(z, r.cur.z + 0.9), Math.max(z, r.cur.z + 0.9) + 0.05); } return !!r.los; }
-function rpUpdate(dt) { bubTick(dt); /* v2.9e */
+function rpUpdate(dt) { bubTick(dt); /* v2.9e */ WGI.nb = WGI.nr = 0;
   const k = Math.min(1, dt * 11), kz = Math.min(1, dt * 14);
   const cast = !!(BOARD.on && typeof CAST !== 'undefined' && (CAST.on || CAST.rec)); /* v2.9g: 뒤에서 녹화할 때도 중계 기준 */
   const refX = cast ? camera.position.x : P.x, refY = cast ? -camera.position.z : P.y;
@@ -5473,7 +5482,7 @@ function rpUpdate(dt) { bubTick(dt); /* v2.9e */
     const ip = rpPos(r); if (ip) { r.cur.x = ip.x; r.cur.y = ip.y; r.cur.z = ip.z; } else { r.cur.x += (r.tgt.x - r.cur.x) * k; r.cur.y += (r.tgt.y - r.cur.y) * k; r.cur.z += (r.tgt.z - r.cur.z) * kz; }
     let d = (ip ? ip.b : r.tgt.b) - r.cur.b; d = Math.atan2(Math.sin(d), Math.cos(d)); r.cur.b += d * k;
     const dist = Math.hypot(r.cur.x - refX, r.cur.y - refY), vis = dist < (TELE.on || cast ? 260 : 110);
-    r.A.grp.visible = vis; if (!vis) { if (r.wgBar) r.wgBar.visible = false; continue; }
+    r.A.grp.visible = vis; if (!vis) continue;
     r.A.grp.position.copy(W3(r.cur.x, r.cur.y, r.cur.z)); r.A.grp.rotation.y = r.cur.b;
     r.cr += ((r.c ? 1 : 0) - r.cr) * Math.min(1, dt * 12); r.pr = (r.pr || 0) + ((r.c === 2 ? 1 : 0) - (r.pr || 0)) * Math.min(1, dt * 8); r.waveT = Math.max(0, r.waveT - dt);
     if (dist < (TELE.on || cast ? 200 : 60)) animAvatar(r.A, { speed: r.s, cr: r.cr, pr: r.pr, onGround: !r.a, climb: false, wave: r.waveT, em: r.em || 1 }, dt); chuteSet(r.A, r.a === 2, dt, r.s);
@@ -5487,6 +5496,7 @@ function rpUpdate(dt) { bubTick(dt); /* v2.9e */
     }
     wgRP(r, dt, dist); /* v3.0 */
   }
+  wgInstEnd();
 }
 function miniShow(r) { if (!GAME.on) return true; { const w = wgMiniShow(r); if (w !== null) return w; } if (GAME.mode === 'treasure' && trTeamsOf(trGame())) { const ps = NET.players || {}; return !!(ps[NET.pid] || {}).tm && (ps[NET.pid] || {}).tm === (ps[r.pid] || {}).tm; } const me = roleOf(NET.pid), tr = roleOf(r.pid); return !!me && !!tr && tr === me; } // 게임 중 미니맵·친구 목록 위치: 같은 편만 (관전자는 아무도 안 보임)
 const CATCH_R = 2.3; // 게임 중 구출(터치 판) 거리
@@ -5613,8 +5623,8 @@ async function joinRoom(code, name) {
   let wasOff = false; sub(DB.ref('.info/connected'), 'value', s => { if (!s.val()) { wasOff = true; return; } if (!wasOff || !NET.on) return; wasOff = false; /* 다시 이어짐 */
     root.child('players/' + pid + '/name').once('value').then(s => { if (!s.exists() || !NET.on) return; /* v1.4: 그새 내보내졌으면 되살리지 않음 */ root.child('players/' + pid + '/online').onDisconnect().set(false); NET.posRef.onDisconnect().remove(); root.child('players/' + pid).update({ online: true, away: document.hidden || null }); }).catch(() => { }); lastPk = null; });
   root.child('players/' + pid).update({ away: document.hidden || null }); root.child('players/' + pid + '/away').onDisconnect().remove();
-  sub(root.child('players'), 'value', s => { NET.players = s.val() || {}; if (!NET.players[pid]) { try { root.child('players/' + pid + '/online').onDisconnect().cancel(); root.child('players/' + pid + '/away').onDisconnect().cancel(); } catch (e) { } leaveToStart('선생님이 내보냈거나 방이 닫혔어요.'); root.child('kicks/' + pid).once('value').then(s => { const k = s.val(); if (!k) return; if (k.why === 'name') { joinMsg('닉네임이 부적절해서 선생님이 내보냈어요. 본명이나 바른 별명으로 다시 들어와 주세요.'); $('#inName').value = ''; try { (DEMO ? sessionStorage : localStorage).removeItem('tag_last'); } catch (e) { } } else joinMsg('선생님이 내보냈어요.'); }).catch(() => { }); return; }
-    for (const k of [...RP.keys()]) if (!NET.players[k]) rpRemove(k); NET.col = NET.players[pid].col || 0; applyMe(NET.players[pid]); for (const k of RP.keys()) rpRefresh(k); refreshMates(); });
+  sub(root.child('players'), 'value', s => { NET.players = safeNames(s.val() || {}); if (!NET.players[pid]) { try { root.child('players/' + pid + '/online').onDisconnect().cancel(); root.child('players/' + pid + '/away').onDisconnect().cancel(); } catch (e) { } leaveToStart('선생님이 내보냈거나 방이 닫혔어요.'); root.child('kicks/' + pid).once('value').then(s => { const k = s.val(); if (!k) return; if (k.why === 'name') { joinMsg('닉네임이 부적절해서 선생님이 내보냈어요. 본명이나 바른 별명으로 다시 들어와 주세요.'); $('#inName').value = ''; try { (DEMO ? sessionStorage : localStorage).removeItem('tag_last'); } catch (e) { } } else joinMsg('선생님이 내보냈어요.'); }).catch(() => { }); return; }
+    for (const k of [...RP.keys()]) if (!NET.players[k]) rpRemove(k); NET.col = NET.players[pid].col || 0; applyMe(NET.players[pid]); for (const k of RP.keys()) rpRefresh(k); if (!$('#menu').hidden) refreshMates(); }); /* v3.3: 친구 목록은 마이페이지를 열었을 때만 */
   sub(root.child('pos'), 'child_added', s => rpApply(s.key, s.val()));
   sub(root.child('pos'), 'child_changed', s => rpApply(s.key, s.val()));
   sub(root.child('pos'), 'child_removed', s => rpRemove(s.key));
@@ -5707,8 +5717,9 @@ function teacherOpen(code) { keepAlive(true);
   $('#bQr').onclick = () => qrBigOpen(url, code);
   const invite = DEMO ? url : location.origin + location.pathname; $('#bLink').onclick = () => { const t = `학교 술래잡기에 들어와요! 이름만 넣으면 돼요 👉 ${invite}`; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#bLink').textContent = '복사됨 ✓'; setTimeout(() => $('#bLink').textContent = '초대 링크 복사', 1500); }).catch(() => { window.prompt('초대 링크를 복사하세요', invite); }); };
   const root = DB.ref(ROOT + code);
-  sub(root.child('players'), 'value', s => { BOARD.players = s.val() || {}; BOARD.tList = 0; });
-  sub(root.child('pos'), 'value', s => { const v = s.val() || {}, now = Date.now(), o = BOARD.pos || {}; vtMeasure(v); BOARD.seen = BOARD.seen || {}; for (const k in v) if (v[k] && (!o[k] || o[k].t !== v[k].t || !BOARD.seen[k])) BOARD.seen[k] = now; BOARD.pos = v; });
+  sub(root.child('players'), 'value', s => { BOARD.players = safeNames(s.val() || {}); BOARD.tList = 0; });
+  { BOARD.pos = {}; BOARD.seen = BOARD.seen || {}; const onP = s => { const k = s.key, d = s.val(); if (!d) return; const o = BOARD.pos[k]; if (VT.on) vtMeasure({ [k]: d }); if (!o || o.t !== d.t || !BOARD.seen[k]) BOARD.seen[k] = Date.now(); BOARD.pos[k] = d; };
+    sub(root.child('pos'), 'child_added', onP); sub(root.child('pos'), 'child_changed', onP); sub(root.child('pos'), 'child_removed', s => { delete BOARD.pos[s.key]; }); } /* v3.3 */
   sub(root.child('meta'), 'value', s => { if (!s.exists() && BOARD.on) teacherClose('방이 닫혔어요.'); });
   sub(root.child('host'), 'value', s => { BOARD.hostNode = s.val(); }); /* 판정 맡은 선생님 화면 */
   teacherGameSetup(root); BOARD.root = root;
@@ -5948,8 +5959,9 @@ function navGrow(ms) { // 걸음 격자를 ms 동안만 넓힘. 다 만들면 tr
   navSet({ I: Int16Array.from(NAV.I), J: Int16Array.from(NAV.J), Z: Float32Array.from(NAV.Z), off, lst, jd: Int32Array.from(NAV.jd) }); return true; }
 function navSet(d) { // 걸음 격자 완성 (이 탭에서 만들었든 일꾼이 만들었든)
   Object.assign(NAV, { I: d.I, J: d.J, Z: d.Z, off: d.off, lst: d.lst, jd: d.jd || new Int32Array(0), N: d.Z.length, adj: null, id: null, q: null });
-  if (!NAV.col || NAV.col.size === 0 || d.fromWorker) { NAV.col = new Map(); for (let n = 0; n < NAV.N; n++) { const c = NAV.J[n] * NAV.NX + NAV.I[n]; let a = NAV.col.get(c); if (!a) NAV.col.set(c, a = []); a.push(n); } }
-  const t0 = performance.now(); NAV.ready = true; navPost(); NAV.postMs = Math.round(performance.now() - t0); }
+  NAV.gen = navPostG(); NAV.postMs = 0; }
+function navStep(ms) { /* v3.3: 격자 뒷정리(0.4초쯤)와 기준점 거리를 한 장면에 ms씩 나눠 — 전에는 한 번에 해서 화면이 멈칫함 */
+  const t0 = performance.now(); let d = null; if (!NAV.gen) return; do { d = NAV.gen.next(); } while (!d.done && performance.now() - t0 < ms); NAV.postMs += performance.now() - t0; if (d.done) NAV.gen = null; }
 /* 걸음 격자를 따로 일하는 스레드(Web Worker)에서: 화면이 멈추지 않음. 충돌 상자만 넘겨 같은 규칙(발 디딤 0.42 m, 머리 1.25 m, 몸 0.18 m)으로 넓힘 */
 const NAVW = `self.onmessage = e => { const { C, S, x0, y0, NX, NY, site, sx, sy, CELL, STEP, seeds, bld } = e.data, G = new Map(), nb = C.length / 8;
   for (let k = 0; k < nb; k++) { const X = C[k * 8], Y = C[k * 8 + 1], R = Math.hypot(C[k * 8 + 4], C[k * 8 + 5]) + 0.05; for (let i = Math.floor((X - R) / CELL); i <= Math.floor((X + R) / CELL); i++) for (let j = Math.floor((Y - R) / CELL); j <= Math.floor((Y + R) / CELL); j++) { const key = i * 73856 + j; let a = G.get(key); if (!a) G.set(key, a = []); a.push(k); } }
@@ -5981,17 +5993,32 @@ function navWorker() { // 일꾼을 못 쓰면(브라우저가 막으면) 이 �
     w.onerror = () => { NAV.wk = 'fail'; try { w.terminate(); } catch (e) { } };
     w.postMessage({ C, S: NAV.S, x0: NAV.x0, y0: NAV.y0, NX: NAV.NX, NY: NAV.NY, site: SITE.flat(), sx: START.X, sy: START.Y, CELL, STEP, seeds: navSeeds().flat(), bld: BLDG.map(P => P.flat()) }, [C.buffer]);
   } catch (e) { NAV.wk = 'fail'; } }
-function navPost() { // 칸마다 건물 안/밖·층, 숨을 곳(교실·특별실·화장실 안), 학생 기록 칸
-  const N = NAV.N; NAV.inB = new Uint8Array(N); NAV.fl = new Int8Array(N);
-  for (let n = 0; n < N; n++) { const x = NX_(n), y = NY_(n), z = NAV.Z[n]; const rf = isRoof(x, y, z + 0.05); NAV.inB[n] = inBldg(x, y) && !rf ? 1 : 0; NAV.fl[n] = rf ? 6 : z > 2.2 || NAV.inB[n] ? floorOf(z + 0.05, x, y) : 0; }
-  NAV.hide = []; for (const r of ROOMS) { if (['corr', 'stair', 'hall'].includes(r.kind) || r.f < 1) continue; const cs = []; const z = FL(r.f);
+function* navPostG() { // 칸마다 건물 안/밖·층, 숨을 곳(교실·특별실·화장실 안), 학생 기록 칸
+  const N = NAV.N; NAV.col = new Map(); for (let n = 0; n < N; n++) { const c = NAV.J[n] * NAV.NX + NAV.I[n]; let a = NAV.col.get(c); if (!a) NAV.col.set(c, a = []); a.push(n); if ((n & 2047) === 0) yield; }
+  NAV.X = new Float32Array(N); NAV.Y = new Float32Array(N); for (let n = 0; n < N; n++) { NAV.X[n] = NX_(n); NAV.Y[n] = NY_(n); } yield;
+  { const { X, Y, Z, off, lst } = NAV, ec = NAV.ec = new Float32Array(lst.length); for (let n = 0; n < N; n++) { for (let q = off[n]; q < off[n + 1]; q++) { const m = lst[q]; ec[q] = Math.hypot(X[m] - X[n], Y[m] - Y[n]) + Math.abs(Z[m] - Z[n]) * 1.5; } if ((n & 4095) === 0) yield; } }
+  NAV.inB = new Uint8Array(N); NAV.fl = new Int8Array(N);
+  for (let n = 0; n < N; n++) { if ((n & 255) === 0) yield; const x = NX_(n), y = NY_(n), z = NAV.Z[n]; const rf = isRoof(x, y, z + 0.05); NAV.inB[n] = inBldg(x, y) && !rf ? 1 : 0; NAV.fl[n] = rf ? 6 : z > 2.2 || NAV.inB[n] ? floorOf(z + 0.05, x, y) : 0; }
+  NAV.hide = []; for (const r of ROOMS) { if (['corr', 'stair', 'hall'].includes(r.kind) || r.f < 1) continue; yield; const cs = []; const z = FL(r.f);
     for (let a = r.a0 + 0.5; a < r.a1 - 0.5; a += 1.1) for (let b = r.b0 + 0.5; b < r.b1 - 0.5; b += 1.1) { const [x, y] = r.fr.to(a, b), n = navSnap(x, y, z, 0.4); if (n >= 0 && Math.abs(NAV.Z[n] - z) < 0.3) cs.push(n); }
     if (cs.length) NAV.hide.push({ f: r.f, name: r.name, cs }); }
-  NAV.heat = []; for (const s of HEATS.split(';')) { const [f, x, y, r, h] = s.split(',').map(Number); if (!(r + h)) continue; const z = f === 6 ? FL(6) : f ? FL(f) : 0.2; const n = navSnap(x, y, z, 2.5, f); /* f 6 = 옥상 */
+  NAV.heat = []; for (const s of HEATS.split(';')) { const [f, x, y, r, h] = s.split(',').map(Number); if (!(r + h)) continue; if ((NAV.heat.length & 15) === 0) yield; const z = f === 6 ? FL(6) : f ? FL(f) : 0.2; const n = navSnap(x, y, z, 2.5, f); /* f 6 = 옥상 */
     const [pu, pv] = PODF.inv(x, y), pod = !f && Math.hypot(pu, pv - 3) < 12 ? 0.3 : 1; // 조회대 둘레는 예전 감옥·처음 자리여서 머문 시간이 부풀려 있음
     if (n >= 0) NAV.heat.push({ n, f, r: Math.min(3, Math.sqrt(r)) * pod, h: Math.min(3, Math.sqrt(h)) * pod }); } // 한 칸에 오래 머문 판이 다 끌고 가지 않게 제곱근·3까지
-  navPorts(); navPerch(); NAV.ret = {}; NAV.rOff = null; /* v2.4 */
-  NAV.heatR = NAV.heat.reduce((s, c) => s + c.r, 0); NAV.heatH = NAV.heat.reduce((s, c) => s + c.h, 0); }
+  yield; navPorts(); yield; navPerch(); yield; NAV.ret = {}; NAV.rOff = null; NAV.mask = {}; NAV.g = null; /* v2.4 */
+  NAV.heatR = NAV.heat.reduce((s, c) => s + c.r, 0); NAV.heatH = NAV.heat.reduce((s, c) => s + c.h, 0);
+  { const po = NAV.pOff = new Int32Array(N + 1), pd = [], pc = []; for (let n = 0; n < N; n++) { po[n] = pd.length; const a = NAV.port.get(n); if (a) for (const [m, c] of a) { pd.push(m); pc.push(c); } } po[N] = pd.length; NAV.pDst = Int32Array.from(pd); NAV.pCost = Float32Array.from(pc); }
+  yield; navMask('all'); navRet('all'); NAV.ready = true; yield; yield* navAltG(); }
+/* 기준점: 서로 먼 자리 10곳에서 모든 칸까지의 실제 걷는 거리 — '남은 거리'를 훨씬 정확히 어림해 계단·층이 있어도 헤매지 않음 */
+const NAVK = 10;
+function* navAltG() { const N = NAV.N, { off, lst, ec, pOff, pDst, pCost } = NAV, D = new Float32Array(N * NAVK).fill(1e9), near = new Float32Array(N).fill(1e9), d = new Float32Array(N), done = new Uint8Array(N); let src = navSnap(START.X, START.Y, 0.3, 6); if (src < 0) return;
+  for (let k = -1; k < NAVK; k++) { d.fill(1e9); done.fill(0); NAVH.len = 0; d[src] = 0; hPush(0, src); let c = 0;
+    while (NAVH.len) { const n = hPop(); if (done[n]) continue; done[n] = 1; const g = d[n]; for (let q = off[n], e = off[n + 1]; q < e; q++) { const m = lst[q], v = g + ec[q]; if (v < d[m]) { d[m] = v; hPush(v, m); } } for (let q = pOff[n], e = pOff[n + 1]; q < e; q++) { const m = pDst[q], v = g + pCost[q]; if (v < d[m]) { d[m] = v; hPush(v, m); } }
+      if ((++c & 1023) === 0) { const H = [NAVH.a, NAVH.n, NAVH.len]; NAVH.a = NAVH.sa || new Float64Array(1024); NAVH.n = NAVH.sn || new Int32Array(1024); NAVH.len = 0; yield; NAVH.sa = NAVH.a; NAVH.sn = NAVH.n; [NAVH.a, NAVH.n, NAVH.len] = H; } } /* 쉬는 동안 봇 길찾기가 같은 통을 쓰므로 바꿔 둠 */
+    if (k >= 0) for (let n = 0; n < N; n++) D[n * NAVK + k] = d[n]; if (k < 0) near.fill(1e9); else for (let n = 0; n < N; n++) if (d[n] < near[n]) near[n] = d[n];
+    let bi = src, bv = -1; for (let n = 0; n < N; n++) { const v = k < 0 ? d[n] : near[n]; if (v < 1e8 && v > bv) { bv = v; bi = n; } } src = bi; yield; }
+  NAV.alt = D; }
+function navMask(area) { const A = area || 'all'; let M = NAV.mask[A]; if (M) return M; M = new Uint8Array(NAV.N); for (let n = 0; n < NAV.N; n++) M[n] = navOK(n, A) ? 1 : 0; return NAV.mask[A] = M; }
 function navPorts() { const M = NAV.port = new Map(), add = (a, b, cost, k) => { if (a < 0 || b < 0 || a === b) return; (M.get(a) || M.set(a, []).get(a)).push([b, cost, k]); }; NAV.portN = 0;
   const near = (x, y, z, dz) => { const n = navSnap(x, y, z, 1.2); return n >= 0 && Math.abs(NAV.Z[n] - z) < dz ? n : -1; };
   for (const L of LADDERS) { const [bx, by] = L.fr.to(0, 0.45), [tx, ty] = L.fr.to(0, -(L.ex || 0.55) - 0.05), a = near(bx, by, L.z0, 0.6), b = near(tx, ty, L.z1, 0.8); if (a >= 0 && b >= 0) { const c = (L.z1 - L.z0) * 2.2 + 2; add(a, b, c, 'lad'); add(b, a, c, 'lad'); NAV.portN++; } }
@@ -6025,7 +6052,7 @@ function safePick(b, area, T, ph = 0.15, pp = 0.12) { /* v2.4: 갈 곳 후보 �
     if (sc > bs) { bs = sc; best = n; } }
   return best; }
 function navSnap(x, y, z = 0, R = 2, f = null) { // (x, y, z)에 가장 가까운 칸 (같은 층 우선)
-  if (!NAV.ready && !NAV.q) return -1; const S = NAV.S, i0 = Math.round((x - NAV.x0) / S), j0 = Math.round((y - NAV.y0) / S), r = Math.ceil(R / S); let best = -1, bd = 1e9;
+  if (!NAV.ready && !NAV.q && !NAV.gen) return -1; const S = NAV.S, i0 = Math.round((x - NAV.x0) / S), j0 = Math.round((y - NAV.y0) / S), r = Math.ceil(R / S); let best = -1, bd = 1e9;
   for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const a = NAV.col.get((j0 + dj) * NAV.NX + i0 + di); if (!a) continue;
     for (const n of a) { if (f != null && NAV.fl && NAV.fl[n] !== f) continue; const d = Math.hypot(di, dj) * S + Math.abs(NAV.Z[n] - z) * 2.5; if (d < bd) { bd = d; best = n; } } }
   return best; }
@@ -6042,15 +6069,13 @@ function jailSeg(x0, y0, x1, y1, z = 0) { /* 이 선이 감옥 우리를 지나�
 function navPath(a, b, area, maxN = 70000) { // A* — 칸 번호 목록 (못 가면 null)
   if (a < 0 || b < 0) return null; if (a === b) return [a]; const N = NAV.N, JN = JAILON ? navJail() : null, JB = JN && !JN[b] ? JN : null; /* v2.6d — v2.6e: 출발 칸은 따지지 않음 (도착이 감옥 안일 때만 끔) */
   if (!NAV.g) { NAV.g = new Float32Array(N); NAV.par = new Int32Array(N); NAV.st = new Uint32Array(N); NAV.cl = new Uint32Array(N); NAV.stamp = 0; }
-  const g = NAV.g, par = NAV.par, st = NAV.st, cl = NAV.cl, s = ++NAV.stamp, bx = NX_(b), by = NY_(b), bz = NAV.Z[b];
-  const H = n => Math.hypot(NX_(n) - bx, NY_(n) - by) + Math.abs(NAV.Z[n] - bz) * 1.5;
-  const RT = navRet(area); NAVH.len = 0; g[a] = 0; st[a] = s; par[a] = -1; hPush(H(a), a); let k = 0;
-  while (NAVH.len) { const n = hPop(); if (cl[n] === s) continue; cl[n] = s; if (n === b) break; if (++k > maxN) return null;
-    const xn = NX_(n), yn = NY_(n), zn = NAV.Z[n], L = NAV.lst;
-    for (let q = NAV.off[n], qe = NAV.off[n + 1]; q < qe; q++) { const m = L[q]; if (cl[m] === s || (m !== b && !navOK(m, area)) || (JB && JB[m])) continue; const c = g[n] + Math.hypot(NX_(m) - xn, NY_(m) - yn) + Math.abs(NAV.Z[m] - zn) * 1.5;
-      if (st[m] !== s || c < g[m]) { st[m] = s; g[m] = c; par[m] = n; hPush(c + H(m), m); } }
-    const pp = NAV.port && NAV.port.get(n); if (pp) for (const [m, pc] of pp) { if (cl[m] === s || (m !== b && !navOK(m, area)) || !RT[m] || (JB && JB[m])) continue; /* v2.4: 오르내린 뒤 돌아올 수 없는 곳(갇힘)으로는 안 감 */ const c = g[n] + pc; if (st[m] !== s || c < g[m]) { st[m] = s; g[m] = c; par[m] = n; hPush(c + H(m), m); } } }
-  if (cl[b] !== s) return null; const out = []; for (let n = b; n >= 0; n = par[n]) out.push(n); return out.reverse(); }
+  const { g, par, st, cl, X, Y, Z, off, lst, ec, pOff, pDst, pCost } = NAV, s = ++NAV.stamp, bx = X[b], by = Y[b], bz = Z[b], M = navMask(area), RT = navRet(area), D = NAV.alt || null, K = D ? NAVK : 0, db = NAV.db || (NAV.db = new Float32Array(NAVK)); for (let i = 0; i < K; i++) db[i] = D[b * NAVK + i];
+  const H = n => { const dx = X[n] - bx, dy = Y[n] - by; let h = Math.sqrt(dx * dx + dy * dy) + Math.abs(Z[n] - bz) * 1.5; for (let i = 0, q = n * NAVK; i < K; i++, q++) { const v = db[i] - D[q]; if (v > h) h = v; } return h; };
+  { const h0 = H(a); if (h0 > 5e8) return null; NAVH.len = 0; g[a] = 0; st[a] = s; par[a] = -1; hPush(h0, a); } let k = 0;
+  while (NAVH.len) { const n = hPop(); if (cl[n] === s) continue; cl[n] = s; if (n === b) break; if (++k > maxN) return null; const gn = g[n];
+    for (let q = off[n], qe = off[n + 1]; q < qe; q++) { const m = lst[q]; if (cl[m] === s || (!M[m] && m !== b) || (JB && JB[m])) continue; const c = gn + ec[q]; if (st[m] !== s || c < g[m]) { st[m] = s; g[m] = c; par[m] = n; hPush(c + H(m), m); } }
+    for (let q = pOff[n], qe = pOff[n + 1]; q < qe; q++) { const m = pDst[q]; if (cl[m] === s || (!M[m] && m !== b) || !RT[m] || (JB && JB[m])) continue; /* v2.4: 오르내린 뒤 돌아올 수 없는 곳(갇힘)으로는 안 감 */ const c = gn + pCost[q]; if (st[m] !== s || c < g[m]) { st[m] = s; g[m] = c; par[m] = n; hPush(c + H(m), m); } } }
+  NAV.kLast = k; if (cl[b] !== s) return null; const out = []; for (let n = b; n >= 0; n = par[n]) out.push(n); return out.reverse(); }
 function navLine(p, q) { // 같은 높이에서 곧장 걸어갈 수 있나 (사이 칸이 모두 있음)
   if (Math.abs(p[2] - q[2]) > 0.25) return false; if (JAILON && jailSeg(p[0], p[1], q[0], q[1], p[2]) && !inCage(p[0], p[1], p[2]) && !inCage(q[0], q[1], q[2])) return false; /* v2.6d: 지름길이 감옥을 가로지르지 않게 */ const d = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.ceil(d / 0.25);
   for (let s = 1; s < k; s++) { const t = s / k, x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t, a = NAV.col.get(Math.round((y - NAV.y0) / NAV.S) * NAV.NX + Math.round((x - NAV.x0) / NAV.S));
@@ -6245,13 +6270,14 @@ function bangPick(area) { if (!NAV.ready || !FUN.pad) return -1; const [x, y] = 
 function botZ(b) { if (!FUN.pad || Math.abs(b.z - BANG.z) > 0.25 || !bangIn(b.x, b.y, -0.3)) return b.z; const ph = (b.pid.charCodeAt(b.pid.length - 1) || 0) * 0.37; return b.z + Math.abs(Math.sin(performance.now() / 1000 * Math.PI / 0.85 + ph)) * 1.4; } /* 방방 위 봇은 통통 (보이는 높이만) */
 function botNew(pid, root, extra = {}) { return Object.assign({ pid, x: 0, y: 0, z: 0, b: 0, s: 0, sendT: Math.random() * 0.2, touchT: 4 + Math.random() * 6, waveT: 8 + Math.random() * 20, et: 0, ref: root.child('pos/' + pid), meta: root.child('meta'), hb: 0, wait: Math.random() * 3, path: null, pi: 0, goalN: -1, thinkT: Math.random() * 0.4, replT: 0 }, extra); }
 function botsTick(dt) {
+  if (NAV.gen) navStep(NAV.ready ? 2.5 : 5); /* v3.3 */
   if (!BOTS.length) return;
   if (!DEMO && botMeta().bots === false) { botsDrop(); return; } /* v2.0: 선생님이 봇을 없앰 */
   if (!DEMO && botMeta().botOwner && botMeta().botOwner !== BOTS.owner) { botsDrop(); return; } /* v2.1c: 다른 탭이 넘겨받음 (격자 만드는 중에도) */
   if (!DEMO && !NAV.ready && Date.now() - (BOTS.hbT || 0) > 1500) { BOTS.hbT = Date.now(); BOTS[0].meta.update({ botT: Date.now() }); } /* v2.1c: 격자 만드는 동안에도 '살아 있음' — 안 보내면 10초 뒤 학생 탭이 도로 가져가고 선생님 화면이 또 넘겨받아 주인이 계속 바뀜 */
   { const a = areaNow(); if (BOTS.area !== a) { BOTS.area = a; for (const b of BOTS) if (!inArea(b.x, b.y, a, b.z) && !(PLS()[b.pid] || {}).jail) { const sp = spotIn(a); b.port = null; b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); b.path = null; b.wantPath = false; b.state = null; } } } /* v2.0: 범위가 바뀌면 밖의 봇은 안으로 */
   if (GAME.on && BOTS.spT0 !== GAME.t0 && !NAV.ready && (GAME.phase === 'count' || snow() < (GAME.t0 || 0) + 60000)) { BOTS.spT0 = GAME.t0; for (const b of BOTS) { const sp = (PLS()[b.pid] || {}).spot; if (sp) { b.port = null; b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); b.path = null; b.wantPath = false; b.state = null; } } } /* v3.0a 물총: 격자를 만드는 동안에도 봇은 출발 자리로 */
-  if (!NAV.ready) { if (!BOTK.navMs) navWorker(); if (NAV.wk && NAV.wk !== 'fail' && performance.now() - NAV.wkT > 40000) NAV.wk = 'fail'; /* 일꾼이 대답이 없으면 이 탭에서 */ if (BOTK.navMs || NAV.wk === 'fail') navGrow(BOTK.navMs || 6); for (const b of BOTS) { b.s = 0; b.sendT -= dt; if (b.sendT <= 0) { b.sendT = 0.5; b.ref.set({ x: +b.x.toFixed(2), y: +b.y.toFixed(2), z: +botZ(b).toFixed(2), b: +b.b.toFixed(2), s: 0, c: 0, a: 0, et: b.et, t: Date.now() }); } } return; } // 걸음 격자를 만드는 몇 초 동안은 제자리
+  if (!NAV.ready) { if (!BOTK.navMs && !NAV.gen) navWorker(); if (NAV.wk && NAV.wk !== 'fail' && performance.now() - NAV.wkT > 40000) NAV.wk = 'fail'; /* 일꾼이 대답이 없으면 이 탭에서 */ if (!NAV.gen && (BOTK.navMs || NAV.wk === 'fail')) navGrow(BOTK.navMs || 6); for (const b of BOTS) { b.s = 0; b.sendT -= dt; if (b.sendT <= 0) { b.sendT = 0.5; b.ref.set({ x: +b.x.toFixed(2), y: +b.y.toFixed(2), z: +botZ(b).toFixed(2), b: +b.b.toFixed(2), s: 0, c: 0, a: 0, et: b.et, t: Date.now() }); } } return; } // 걸음 격자를 만드는 몇 초 동안은 제자리
   if (GAME.on && (GAME.phase !== BOTS.phase || BOTS.t0 !== GAME.t0)) { const ng = BOTS.t0 !== GAME.t0 && (BOTS.t0 !== undefined || snow() < (GAME.t0 || 0) + 15000); /* v2.9d: 첫 판이 준비 시간 없이 바로 시작돼도 봇을 출발 자리로 */ BOTS.t0 = GAME.t0; BOTS.phase = GAME.phase; if (GAME.phase === 'count' || ng) BOTS.spT0 = GAME.t0; if (GAME.phase === 'count' || ng) for (const b of BOTS) { const me = PLS()[b.pid] || {}, sp = me.spot; b.started = false; b.port = null; b.tskip = null; b.tresId = null; if (sp) { b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); } b.path = null; b.wantPath = false; b.goalN = -1; b.state = null; b.wait = 0; b.last = null; b.hider = RUNR(me.role) && Math.random() < ({ tag: 0.5, zombie: 0.35, cops: 0.35 }[GAME.mode] || 0.4); } }
   else if (!GAME.on && BOTS.phase !== GAME.phase) { BOTS.phase = GAME.phase; for (const b of BOTS) { b.path = null; b.wantPath = false; b.state = null; b.hider = false; } }
   let plans = 0; const area = botArea(), planT0 = performance.now();
@@ -7189,8 +7215,8 @@ function castSyncRP(dt) {
   for (const k of [...RP.keys()]) if (!ps[k] || !pos[k]) rpRemove(k);
   for (const k in pos) {
     if (!ps[k] || !pos[k]) continue;
-    rpApply(k, pos[k]);
-    rpRefresh(k);
+    const r0 = RP.get(k); if (!r0 || r0.lastD !== pos[k]) { rpApply(k, pos[k]); const r1 = RP.get(k); if (r1) r1.lastD = pos[k]; } /* v3.3: 같은 위치 묶음을 매 장면 다시 넣지 않음 (도착 흔들림 계산도 바르게) */
+    { const r1 = RP.get(k), g1 = GAME.phase + GAME.mode; if (r1 && (r1.lastP !== ps[k] || r1.lastG !== g1)) { r1.lastP = ps[k]; r1.lastG = g1; rpRefresh(k); } }
   }
 }
 /* ══════════ v2.9g 중계 화면 오른쪽 위 명단 ══════════
@@ -8007,11 +8033,8 @@ const WGGUN = { /* [위아래, 앞뒤(−가 앞), 옆, 자리…, 색] — 팔�
   n: [[0.11, 0.56, 0.1, 0.0, -0.66, 0, '#8b5cf6'], [0.055, 0.6, 0.055, 0.015, -1.2, 0, '#e9e5ff'], [0.085, 0.08, 0.085, 0.015, -1.5, 0, '#2b7bd6'], [0.085, 0.3, 0.085, 0.15, -0.64, 0, '#1f1838'], [0.115, 0.05, 0.115, 0.15, -0.8, 0, '#3b2a6e'], [0.115, 0.05, 0.115, 0.15, -0.49, 0, '#3b2a6e'], [0.05, 0.05, 0.05, 0.08, -0.64, 0, '#3b2a6e'], [0.13, 0.22, 0.13, -0.11, -0.72, 0, '#c4b5fd'], [0.17, 0.08, 0.085, -0.14, -0.46, 0, '#5b3fb0'], [0.15, 0.24, 0.085, -0.03, -0.28, 0, '#6d4bd1']]
 };
 const WGTIP = { r: 1.2, s: 1.19, n: 1.54 }; /* 총구까지 길이 */
-function wgGun(A, w) {
-  if (A.wgGunK === w) return; A.wgGunK = w; A.wgGuns = A.wgGuns || {};
-  for (const k in A.wgGuns) A.wgGuns[k].visible = false;
-  if (!w) return; if (!A.wgGuns[w]) { const g = new THREE.Group(); A.armL.add(g); blockMesh(WGGUN[w], g, AVMAT); A.wgGuns[w] = g; } A.wgGuns[w].visible = true;
-}
+function wgGun(A, w) { /* v3.3: 물총을 캐릭터 모양에 합쳐 한 번에 그림 (applyAv가 A.wgGunK를 보고 오른손에 붙임) */
+  if ((A.wgGunK || null) === (w || null)) return; A.wgGunK = w || null; applyAv(A, A.avStr, A.role, A.boss); }
 function wgArms(A, s) { /* animAvatar 끝에서: 두 손으로 물총을 앞으로 (armL이 화면에서 오른쪽 손) */
   if (!A.wgOn) { if (A.wgWas) { A.wgWas = false; A.armL.rotation.y = A.armR.rotation.y = 0; A.armR.position.x = 0; } return; }
   if (s.climb || (s.pr || 0) > 0.5) { A.armL.rotation.y = A.armR.rotation.y = 0; return; }
@@ -8055,17 +8078,23 @@ function wgBubMesh(A, on, team, left) {
   const rc = ROLE[team] ? ROLE[team].c : '#fff'; if (A.wgBubRC !== rc) { A.wgBubRC = rc; A.wgBubR.material.color.set(rc); }
   const L = Math.max(0, Math.ceil(left)); if (L !== A.wgBubL) { A.wgBubL = L; const c = A.wgBubCv.getContext('2d'); c.clearRect(0, 0, 128, 64); c.fillStyle = 'rgba(10,30,45,.75)'; roundRect(c, 24, 6, 80, 52, 18); c.fill(); c.fillStyle = L <= 3 ? '#ff8a80' : '#fff'; c.font = '800 38px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(L), 64, 33); A.wgBubS.material.map.needsUpdate = true; }
 }
-function wgBar(r, show, hp, team, mine) {
-  if (!show) { if (r.wgBar) r.wgBar.visible = false; return; }
-  if (!r.wgBar) { const g = new THREE.Group(), bg = new THREE.Mesh(WGBARG, new THREE.MeshBasicMaterial({ color: '#0b1620', transparent: true, opacity: 0.72, depthWrite: false, depthTest: false })), fg = new THREE.Mesh(WGBARG, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 1, depthWrite: false, depthTest: false }));
-    bg.scale.set(0.86, 0.13, 1); fg.position.z = 0.002; bg.renderOrder = 9; fg.renderOrder = 10; g.add(bg, fg); scene.add(g); r.wgBar = g; r.wgBarF = fg; }
-  const g = r.wgBar, k = clamp(hp / WGC.HP, 0, 1); g.position.copy(r.A.grp.position); g.position.y += (r.A.tagY || 1.72) + 0.42 - 0.45 * (r.cr || 0) - 0.75 * (r.pr || 0); g.visible = camera.position.distanceTo(g.position) > 3.5; if (!g.visible) return; g.quaternion.copy(camera.quaternion); /* v3.0c: 카메라 바로 앞 친구 막대는 화면을 가려서 숨김 */
-  r.wgBarF.scale.set(Math.max(0.001, 0.8 * k), 0.08, 1); r.wgBarF.position.x = -0.4 * (1 - k); const bc = k < 0.3 ? '#ff5b4f' : (ROLE[team] || {}).c || '#fff'; if (r.wgBarC !== bc) { r.wgBarC = bc; r.wgBarF.material.color.set(bc); }
+/* v3.3: 체력 막대·발밑 고리는 모두 모아 두 번에 그림 (전에는 친구마다 3번) */
+const WGI = { bar: null, ring: null, nb: 0, nr: 0, col: {} }, _iM = new THREE.Matrix4(), _iP = new THREE.Vector3(), _iS = new THREE.Vector3(), _iRQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+const wgIC = c => WGI.col[c] || (WGI.col[c] = new THREE.Color(c));
+function wgInstMk() { const mk = (g, m, n, ro) => { const im = new THREE.InstancedMesh(g, m, n); im.frustumCulled = false; im.renderOrder = ro; im.count = 0; im.visible = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.setColorAt(0, wgIC('#ffffff')); im.instanceColor.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
+  WGI.bar = mk(WGBARG, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.88, depthWrite: false, depthTest: false }), 160, 9); WGI.ring = mk(AVRINGG, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }), 64, 0); }
+function wgInstEnd() { if (!WGI.bar) return; for (const [im, n] of [[WGI.bar, WGI.nb], [WGI.ring, WGI.nr]]) { im.count = n; if (im.visible !== n > 0) im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true; } } }
+function wgRing(p, team) { if (!WGI.bar) wgInstMk(); if (WGI.nr >= 64) return; const i = WGI.nr++; _iP.set(p.x, p.y + 0.05, p.z); _iS.set(1, 1, 1); WGI.ring.setMatrixAt(i, _iM.compose(_iP, _iRQ, _iS)); WGI.ring.setColorAt(i, wgIC((ROLE[team] || {}).c || '#ffffff')); }
+function wgBar(r, show, hp, team) {
+  if (!show) return; if (!WGI.bar) wgInstMk(); if (WGI.nb >= 158) return; const k = clamp(hp / WGC.HP, 0, 1), g = r.A.grp.position, y = g.y + (r.A.tagY || 1.72) + 0.42 - 0.45 * (r.cr || 0) - 0.75 * (r.pr || 0), q = camera.quaternion;
+  _iP.set(g.x, y, g.z); if (camera.position.distanceTo(_iP) <= 3.5) return; /* v3.0c: 카메라 바로 앞 친구 막대는 화면을 가려서 숨김 */
+  _iS.set(0.86, 0.13, 1); WGI.bar.setMatrixAt(WGI.nb, _iM.compose(_iP, q, _iS)); WGI.bar.setColorAt(WGI.nb++, wgIC('#0b1620'));
+  _iS.set(-0.4 * (1 - k), 0, 0.002).applyQuaternion(q); _iP.add(_iS); _iS.set(Math.max(0.001, 0.8 * k), 0.08, 1); WGI.bar.setMatrixAt(WGI.nb, _iM.compose(_iP, q, _iS)); WGI.bar.setColorAt(WGI.nb++, wgIC(k < 0.3 ? '#ff5b4f' : (ROLE[team] || {}).c || '#ffffff'));
 }
 /* ── 다른 친구 한 명 (rpUpdate에서 매 프레임) ── */
 function wgRP(r, dt, dist) {
   const pl = PLS()[r.pid] || {}, on = wgG() && wgRoleOk(pl.role);
-  if (!on) { if (r.wgOnce) { r.wgOnce = false; r.A.wgOn = false; wgGun(r.A, null); wgBubMesh(r.A, false); wgBar(r, false); if (r.A.roleRing) r.A.roleRing.visible = r.A.role === 'it'; r.wgRingC = r.wgBarC = null; } return; }
+  if (!on) { if (r.wgOnce) { r.wgOnce = false; r.A.wgOn = false; wgGun(r.A, null); wgBubMesh(r.A, false); wgBar(r, false); if (r.A.roleRing) r.A.roleRing.visible = r.A.role === 'it'; } return; }
   r.wgOnce = true; const ws = pl.ws || 'a', now = snow(), old = Date.now() - (r.wgRecv || 0) > WGC.OLD;
   if (r.wgDT) r.wgD = (r.wgD || r.wgDT) + clamp(r.wgDT - (r.wgD || r.wgDT), -dt * 60, dt * 150); /* v3.1 */
   if (ws === 'o' || old) { r.A.grp.visible = false; wgBar(r, false); r.tag.visible = false; return; }
@@ -8073,8 +8102,9 @@ function wgRP(r, dt, dist) {
   if (ws === 'r') { r.A.grp.visible = r.A.grp.visible && ((performance.now() / 90) | 0) % 2 === 0; wgBubMesh(r.A, false); wgBar(r, false); return; } /* 부활 기다리는 중: 출발 방 안에서 깜빡이며 (안 맞음) */
   wgGun(r.A, WGW[pl.wp] ? pl.wp : 'r'); r.A.wgOn = ws === 'a'; r.A.wgPitch = r.wgP || 0;
   wgBubMesh(r.A, ws === 'b', pl.role, (wgBubMs(r.pid) - (now - (pl.wbT || now))) / 1000);
-  if (r.A.roleRing) { r.A.roleRing.visible = true; if (r.wgRingC !== pl.role) { r.wgRingC = pl.role; r.A.roleRing.material.color.set(ROLE[pl.role].c); } }
+  if (r.A.roleRing) r.A.roleRing.visible = false; /* 고리는 wgRing으로 */
   if ((pl.winv || 0) > now) r.A.grp.visible = r.A.grp.visible && ((performance.now() / 90) | 0) % 2 === 0;
+  if (r.A.grp.visible) wgRing(r.A.grp.position, pl.role);
   if (r.wgShots && r.A.grp.visible && ws === 'a') wgRemoteShots(r, r.wgShots); r.wgShots = 0;
   if (ws === 'a' && (r.s || 0) > 3.2 && !r.a && dist < 16 && wgEnemy(NET.pid, r.pid)) { r.wgStepT = (r.wgStepT || 0) - dt; if (r.wgStepT <= 0) { r.wgStepT = 0.31; wgSfx3('step', r.cur.x, r.cur.y, r.cur.z - 1); } } /* 달리는 상대 발소리 (걷거나 앉으면 조용) */
   const hp0 = WGHP[r.pid]; if (r.wgHp !== hp0) { r.wgHp = hp0; r.wgDmg = 0; } if (r.wgDmg && performance.now() - (r.wgDmgT || 0) > 1500) r.wgDmg = 0;
@@ -8429,7 +8459,7 @@ function wgSinkTick(dt) {
 
 /* ── 봇 (연습판·빈자리 채우기): 가까운 상대에게 다가가 쏘고, 물이 떨어지면 제자리 장전(가까운 상대에게서 물러남), 갇힌 친구는 헬프·갇힌 상대는 팡
    v3.0c: 부활 모드에서는 상대 팀 출발 방에 안 들어가고, 출발 방 안에 있는 상대는 노리지 않음 (12/21 판: 파랑 봇이 도서실 안에서 빨강을 37번 가둠) ── */
-function wgInHomeOf(t, x, y, z) { const r = ROOMS.find(q => q.name === wgHomeName(t)); if (!r || Math.abs(z - FL(r.f)) > 1.6) return false; const f = floorOf(z, x, y); const q = f > 0 ? roomAt(x, y, f) : null; return !!q && q.name === r.name; }
+const WGHR = {}; function wgInHomeOf(t, x, y, z) { const nm = wgHomeName(t), r = WGHR[nm] || (WGHR[nm] = ROOMS.find(q => q.name === nm)); if (!r || Math.abs(z - FL(r.f)) > 1.6) return false; const [u, v] = r.fr.inv(x, y); if (u < Math.min(r.a0, r.a1) - 1 || u > Math.max(r.a0, r.a1) + 1 || v < Math.min(r.b0, r.b1) - 1 || v > Math.max(r.b0, r.b1) + 1) return false; /* v3.3: 멀면 바로 끝 */ const f = floorOf(z, x, y); const q = f > 0 ? roomAt(x, y, f) : null; return !!q && q.name === r.name; }
 function wgPosPid(pid) { if (pid === NET.pid && NET.on) return { x: P.x, y: P.y, z: P.z, c: P.prone ? 2 : P.crouch ? 1 : 0 }; const b = BOTS.find(o => o.pid === pid); if (b) return { x: b.x, y: b.y, z: botZ(b), c: 0 }; const r = RP.get(pid); if (r && r.init) return { x: r.tgt.x, y: r.tgt.y, z: r.tgt.z, c: r.c || 0 }; const q = (BOARD.pos || {})[pid]; return q ? { x: q.x, y: q.y, z: q.z || 0, c: q.c || 0 } : null; }
 function wgBotLos(a, b) { const e = [a.x, a.y, a.z + 1.35], tz = b.z + (b.c === 2 ? 0.35 : b.c ? 0.8 : 1.2), dx = b.x - e[0], dy = b.y - e[1], dz = tz - e[2], L = Math.hypot(dx, dy, dz) || 1; return wgRayWorld(e[0], e[1], e[2], dx / L, dy / L, dz / L, 0.35, L - 0.35) >= L - 0.35 - 1e-6; }
 function wgBotBrain(b, me, area) { /* botBrain 대신 (0.4초마다) */
@@ -8440,7 +8470,9 @@ function wgBotBrain(b, me, area) { /* botBrain 대신 (0.4초마다) */
     if (ffa || pl.role !== me.role) { if (!ffa && wgReG() && wgInHomeOf(pl.role, q.x, q.y, q.z)) continue; if (ws === 'a' && d < td && (pl.winv || 0) < snow()) { td = d; tgt = { k, q, d }; } else if (ws === 'b' && d < bd) { bd = d; bubE = { k, q }; } }
     else if (ws === 'b' && d < fd) { fd = d; bubF = { k, q }; } }
   S.tgt = tgt && tgt.d < 45 ? tgt.k : null; if (ffa) bubF = null;
-  const go = (q, run) => { const n = navSnap(q.x, q.y, q.z, 3); if (n >= 0 && (!b.path || b.wgGoal !== n) && navOK(n, area)) { botGo(b, n, area); b.wgGoal = n; } b.run = run && (b.stam ?? 1) > 0.35; };
+  const go = (q, run) => { b.run = run && (b.stam ?? 1) > 0.35; /* v3.3: 상대가 움직일 때마다 길을 버리고 새로 찾던 것 → 많이(2 m, 멀면 거리의 15%) 움직였을 때만, 새 길이 나올 때까지는 가던 길로 (전에는 길찾기가 1초에 40번, 그동안 봇이 멈춰 섬) */
+    const g = b.wgG, mv = g ? Math.hypot(q.x - g.x, q.y - g.y) + Math.abs(q.z - g.z) * 2 : 1e9, dq = Math.hypot(q.x - pos.x, q.y - pos.y); if ((b.path || b.wantPath) && mv < Math.max(2, dq * 0.15)) return;
+    const n = navSnap(q.x, q.y, q.z, 3); if (n >= 0 && navOK(n, area)) { botGo(b, n, area, true); b.wgGoal = n; b.wgG = { x: q.x, y: q.y, z: q.z }; } };
   if (S.fill > 0 || S.ammo <= 0) { if (tgt && tgt.d < 14) { const a = Math.atan2(pos.y - tgt.q.y, pos.x - tgt.q.x) + (Math.random() - 0.5) * 1.2; go({ x: pos.x + Math.cos(a) * 5, y: pos.y + Math.sin(a) * 5, z: pos.z }, true); } return; } /* 장전 중: 가까운 상대에게서 물러남 */
   if (bubE && bd < 2.6) { if (bd < 1.4) { if (S.touchCd <= 0) { S.touchCd = 0.6; wgTouchSend(b.pid, bubE.k, 'p'); } b.path = null; } else go(bubE.q, true); return; } /* 바로 옆 갇힌 상대는 먼저 팡 */
   if (bubF && fd < 22 && (!tgt || tgt.d > 8)) { /* 가까이(8 m) 상대가 없을 때만 헬프 */ if (fd < 1.4) { if (S.touchCd <= 0) { S.touchCd = 0.6; wgTouchSend(b.pid, bubF.k, 'h'); } b.path = null; } else go(bubF.q, true); return; }
