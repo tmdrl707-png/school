@@ -1199,16 +1199,19 @@ function placeDoor(d) {
     glassDoorMesh.instanceMatrix.needsUpdate = true; doorFrameMesh.instanceMatrix.needsUpdate = true;
   }
 }
+const DOORM = { t: 0, Q: [] };
+function doorWho() { /* 문을 열 수 있는 사람들의 자리: 나 + 화면에 그려진 친구·봇 (터져서 없는 사람은 뺌) */
+  const Q = DOORM.Q; let n = 0; const put = (x, y, z) => { const q = Q[n] || (Q[n] = [0, 0, 0]); q[0] = x; q[1] = y; q[2] = z; n++; }, ps = PLS(), W = GAME.mode === 'water' && GAME.on;
+  if (!BOARD.on && !(W && NET.on && WG.st === 'o')) put(P.x, P.y, P.z);
+  for (const r of RP.values()) { if (!r.init) continue; if (W) { const pl = ps[r.pid] || {}; if (pl.ws === 'o' || (pl.ws === 'r' && pl.role === 'zF') || Date.now() - (r.wgRecv || 0) > 3000) continue; } put(r.cur.x, r.cur.y, r.cur.z); }
+  DOORM.n = n; }
 function updateDoors(px, py, pz, dt) {
-  for (const d of DOORS) if (d.grp) d.grp.near = false;
-  for (const d of DOORS) if (d.grp && (px - d.X) ** 2 + (py - d.Y) ** 2 < 2.6 * 2.6 && pz > d.z0 - 1.2 && pz < d.z0 + d.h) { if (!d.grp.near && d.open === 0) d.grp.side = (d.dx * (py - d.Y) - d.dy * (px - d.X)) > 0 ? -1 : 1; d.grp.near = true; } /* 두 짝 문: 한쪽에 다가가도 둘 다 */
-  for (const d of DOORS) {
-    const near2 = d.grp ? d.grp.near : (px - d.X) ** 2 + (py - d.Y) ** 2 < 2.6 * 2.6 && pz > d.z0 - 1.2 && pz < d.z0 + d.h;
-    if (d.grp) { if (near2 && d.open === 0) d.side = d.grp.side; }
-    else if (near2 && d.open === 0) d.side = (d.dx * (py - d.Y) - d.dy * (px - d.X)) > 0 ? -1 : 1; // 사람 반대쪽으로
-    const t = near2 ? 1 : 0;
-    if (d.open !== t) { d.open = t > d.open ? Math.min(1, d.open + dt * 2.4) : Math.max(0, d.open - dt * 1.5); placeDoor(d); }
-  }
+  DOORM.t -= dt; const chk = DOORM.t <= 0; if (chk) { DOORM.t = 0.05; doorWho(); }
+  if (chk) { const Q = DOORM.Q, n = DOORM.n;
+    for (const d of DOORS) { let bd = 2.6 * 2.6, w = null; for (let k = 0; k < n; k++) { const q = Q[k], dx = q[0] - d.X, dy = q[1] - d.Y, D = dx * dx + dy * dy; if (D < bd && q[2] > d.z0 - 1.2 && q[2] < d.z0 + d.h) { bd = D; w = q; } } d.near = w; d.nd = bd; }
+    for (const d of DOORS) if (d.grp) { d.grp.near = null; d.grp.nd = 1e9; } for (const d of DOORS) if (d.grp && d.near && d.nd < d.grp.nd) { d.grp.near = d.near; d.grp.nd = d.nd; } /* 두 짝 문: 한쪽에 다가가도 둘 다, 같은 쪽으로 */
+    for (const d of DOORS) { const w = d.grp ? d.grp.near : d.near; d.want = w ? 1 : 0; if (w && d.open === 0) d.side = (d.dx * (w[1] - d.Y) - d.dy * (w[0] - d.X)) > 0 ? -1 : 1; } } /* 가장 가까운 사람 반대쪽으로 */
+  for (const d of DOORS) { const t = d.want || 0; if (d.open !== t) { d.open = t > d.open ? Math.min(1, d.open + dt * 2.4) : Math.max(0, d.open - dt * 1.5); placeDoor(d); } }
 }
 
 /* ══════════ 벽 만들기 (창문·문 구멍 포함) ══════════
@@ -4217,7 +4220,7 @@ function stepPhysics(dt) {
   const fx = Math.cos(P.yaw), fy = Math.sin(P.yaw), rx = Math.sin(P.yaw), ry = -Math.cos(P.yaw);
   const vmax = (P.prone ? PRONE : P.crouch ? CROUCH : running ? RUN : P.tired ? WALK * 0.9 : WALK) * (P.spd || 1) * wgSpdK(), tvx = (fx * iy + rx * ix) * vmax, tvy = (fy * iy + ry * ix) * vmax;
   P.h = P.prone ? PHP : P.crouch ? PHC : PH; P.cr += ((P.crouch ? 1 : 0) - P.cr) * Math.min(1, dt * 12); P.pr += ((P.prone ? 1 : 0) - P.pr) * Math.min(1, dt * 8);
-  let acc = P.onGround ? 14 : 4, gvx = tvx, gvy = tvy; if (P.para) { acc = 2.6; if (m > 0.1) { gvx = (fx * iy + rx * ix) * PARA.SP; gvy = (fy * iy + ry * ix) * PARA.SP; } else { const hs = Math.hypot(P.vx, P.vy), hx = hs > 0.5 ? P.vx / hs : Math.cos(P.body), hy = hs > 0.5 ? P.vy / hs : Math.sin(P.body); gvx = hx * PARA.GL; gvy = hy * PARA.GL; } } /* v2.6c 낙하산: 조이스틱·WASD 쪽으로 초속 8 m까지 빠르게, 손을 떼면 가던 쪽으로 4 m */
+  let acc = wgBubMe() ? 3.6 : P.onGround ? 14 : 4, gvx = tvx, gvy = tvy; if (P.para) { acc = 2.6; if (m > 0.1) { gvx = (fx * iy + rx * ix) * PARA.SP; gvy = (fy * iy + ry * ix) * PARA.SP; } else { const hs = Math.hypot(P.vx, P.vy), hx = hs > 0.5 ? P.vx / hs : Math.cos(P.body), hy = hs > 0.5 ? P.vy / hs : Math.sin(P.body); gvx = hx * PARA.GL; gvy = hy * PARA.GL; } } /* v2.6c 낙하산: 조이스틱·WASD 쪽으로 초속 8 m까지 빠르게, 손을 떼면 가던 쪽으로 4 m */
   P.vx += (gvx - P.vx) * Math.min(1, acc * dt); P.vy += (gvy - P.vy) * Math.min(1, acc * dt);
   P.speed = Math.hypot(P.vx, P.vy);
   if (P.speed > 0.3 && !P.first && !wgFace()) { const want = Math.atan2(P.vy, P.vx); let d = want - P.body; d = Math.atan2(Math.sin(d), Math.cos(d)); P.body += d * Math.min(1, dt * 12); }
@@ -4237,21 +4240,22 @@ function stepPhysics(dt) {
   } else if (P.jumpBuf > 0 && P.coyote > 0) {
     if (P.crouch) { if (canStand()) setCrouch(false); P.jumpBuf = 0; } // 앉아 있으면 먼저 일어섬
     else { P.vz = JUMP; P.onGround = false; P.coyote = 0; P.jumpBuf = 0; if (running) { P.stam = Math.max(0, P.stam - 0.04); if (P.stam <= 0) P.tired = true; } } /* v2.1c: 달리며 점프는 숨을 더 씀 */
-  } else if (P.jumpBuf > 0 && !P.onGround && FUN.climb) { const L = findLedge(); if (L) { if (L.low) setCrouch(true, true); P.climb = { t: 0, dur: 0.3, x0: P.x, y0: P.y, z0: P.z, x1: L.x, y1: L.y, z1: L.z, low: L.low }; P.jumpBuf = 0; } }
+  } else if (P.jumpBuf > 0 && !P.onGround && FUN.climb && !wgBubMe()) { const L = findLedge(); if (L) { if (L.low) setCrouch(true, true); P.climb = { t: 0, dur: 0.3, x0: P.x, y0: P.y, z0: P.z, x1: L.x, y1: L.y, z1: L.z, low: L.low }; P.jumpBuf = 0; } }
   paraStep(dt); /* v2.6 */
   P.jumpBuf -= dt; // 확인한 뒤에 줄임 — 느린 기기에서 한 프레임이 길어도 점프 입력이 사라지지 않게
   const n = P.climb || P.vault || P.onLad || P.zip || P.bang || P.slide ? 0 : Math.ceil(dt / 0.016), h = dt / Math.max(1, n);
   for (let i = 0; i < n; i++) {
-    const p = { x: P.x + P.vx * h, y: P.y + P.vy * h }; pushOut(p, P.z, PR, P.h, P.onGround); if (p.duck) { setCrouch(true, true); pushOut(p, P.z, PR, P.h); } if (campusClamp(p)) P.edgeT = 1.4; if (P.jail) jailClamp(p); else { areaClamp(p); jailOut(p, P.z); } P.x = p.x; P.y = p.y;
+    const p = { x: P.x + P.vx * h, y: P.y + P.vy * h }; pushOut(p, P.z, PR, P.h, P.onGround); wgWallB(p, h); if (p.duck) { setCrouch(true, true); pushOut(p, P.z, PR, P.h); } if (campusClamp(p)) P.edgeT = 1.4; if (P.jail) jailClamp(p); else { areaClamp(p); jailOut(p, P.z); } P.x = p.x; P.y = p.y;
     if (P.onGround) {
       const g = groundZ(P.x, P.y, P.z);
       if (g >= P.z - 0.5) P.z = g; else { P.onGround = false; P.vz = 0; }
     }
     if (!P.onGround) {
-      if (P.para) P.vz = P.vz < -PARA.V ? -PARA.V + (P.vz + PARA.V) * Math.exp(-4 * h) : Math.max(-PARA.V, P.vz - GRAV * h); else P.vz -= GRAV * h; /* v2.6 낙하산: 초속 2.3 m로 내려옴 */ P.z += P.vz * h;
+      if (P.para) P.vz = P.vz < -PARA.V ? -PARA.V + (P.vz + PARA.V) * Math.exp(-4 * h) : Math.max(-PARA.V, P.vz - GRAV * h); else P.vz -= GRAV * wgGravK() * h; /* v2.6 낙하산: 초속 2.3 m로 내려옴 */ P.z += P.vz * h;
       if (P.vz > 0) { const c = ceilZ(P.x, P.y, P.z); if (P.z + P.h > c) { P.z = c - P.h; P.vz = 0; } }
       const g = groundZ(P.x, P.y, Math.max(P.z, P.z - P.vz * h));
-      if (P.vz <= 0 && P.z <= g) { P.landV = -P.vz; P.z = g; P.vz = 0; P.onGround = true; if (!P.crouch && ceilZ(P.x, P.y, P.z) - P.z < PH) setCrouch(true, true); } // 머리 위가 낮은 곳에 내려서면 저절로 앉음
+      const bv = P.vz <= 0 && P.z <= g ? wgLandV(-P.vz) : 0; if (bv) { P.landV = 0; P.z = g; P.lastG = g; P.vz = bv; P.coyote = 0.12; } /* v3.4 물방울: 바닥에서 통통 */
+      else if (P.vz <= 0 && P.z <= g) { P.landV = -P.vz; P.z = g; P.vz = 0; P.onGround = true; if (!P.crouch && ceilZ(P.x, P.y, P.z) - P.z < PH) setCrouch(true, true); } // 머리 위가 낮은 곳에 내려서면 저절로 앉음
     }
     if (P.onGround) P.lastG = P.z;
   }
@@ -4862,7 +4866,7 @@ const MODE = {
   zone: { n: '학교 점령전', e: '🚩', c: '#7c5cff', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
     d: '2팀 또는 3팀으로 나눠 학교 건물 안 교실·특별실을 우리 팀 색으로 칠해요! 1팀은 도서실, 2팀은 식생활관(3팀은 3층 본교무실)에서 출발해요. 빈 구역은 3초, 상대 팀 구역은 6초 머물면 우리 색이 돼요(강당·식생활관은 2배). 같은 팀이 2명이면 1.5배, 3명 이상이면 2배 빨라요. 여러 팀이 섞여 있으면 과반수인 팀만 칠할 수 있고, 칠하다 나가면 진행 막대가 천천히 줄어들어요. 끝났을 때 교실·특별실을 가장 많이 가진 팀이 승리! (같으면 무승부)' },
   water: { n: '물총 싸움', e: '💦', c: '#1fa2d6', H: 'zA', R: 'zB', S: 'zX', spd: 1, time: 7, frz: 0, kind: 'team', itL: '', spdL: '', itN: () => 0,
-    d: '2팀 물총 싸움(또는 🟧 개인전)! 팀전은 1팀 도서실, 2팀 식생활관에서 출발해요. 개인전은 모두가 상대 — 서로 안 보이는 먼 방에서 따로 출발하고 10초 동안 무적(쏘면 풀림), 갇히면 헬프 없이 5초 뒤 터져요. 기본은 한 번 터지면 끝(마지막 1명 우승), 부활은 팡을 가장 많이 한 친구 우승. 출발 전에 라이플(빠른 연사)·샷건(가까이에서 센 한 방 — 멀면 약해요)·스나(멀리 두 방, 조준하면 4·8·12배, 팀 학생 수의 절반까지 · 봇은 안 셈) 중 하나를 골라요. 준비 시간에는 출발 방 안에서 움직일 수 있어요. 물에 맞아 체력이 0이 되면 물방울에 갇혀요 — 우리 팀이 터치하면 헬프(다시 살아남), 상대가 터치하면 팡! 갇혀도 천천히 움직일 수 있고, 10초가 지나면 저절로 터지며 마지막에 맞힌 친구가 팡 점수를 얻어요. 안 맞고 5초가 지나면 체력이 천천히 차요. 물이 떨어지면 그 자리에서 장전해요(약 2초 · R 또는 💧 장전 버튼, 미리 해도 돼요). 교실·특별실 복도 쪽 창문은 열 수 있어요(열린 칸으로 쏘고 넘어감). 짚라인·낙하산·기어오르기 중에는 못 쏴요. 🫧 기본 모드: 터지면 우리 팀을 관전하고, 끝났을 때 살아남은 인원이 많은 팀 승리(같으면 팡이 많은 팀) · 마지막 2분(3분 판은 1분, 2분 판은 30초)은 모두의 위치가 미니맵에 보여요. 🔁 부활 모드: 터지면 바로 우리 팀 출발 방으로 가서 5초 뒤 다시 시작(기다리는 동안 방 안에서 움직임 · 2초 무적), 팡 점수가 많은 팀 승리 · 상대 팀 출발 방에는 못 들어가요.' }
+    d: '2팀 물총 싸움(또는 🟧 개인전)! 팀전의 두 진영은 놀이 범위와 인원에 맞춰 저절로 정해져요 — 학교 전체·건물 안·학교 앞은 도서실과 식생활관(8명 이하는 2층 3-6·3-2 교실), 운동장 주변·건물 밖은 앞마당과 농구장. 상대 진영에도 들어갈 수 있어요. 개인전은 모두가 상대 — 친구들과 조금 떨어진 안 보이는 곳에서 따로 출발하고 10초 동안 무적(쏘면 풀림), 갇히면 헬프 없이 5초. 기본은 한 번 터지면 끝(마지막 1명 우승), 부활은 팡을 가장 많이 한 친구 우승. 라이플(빠른 연사)·샷건(가까이에서 센 한 방 — 멀면 약해요)·스나(멀리 두 방, 조준하면 4·8·12배, 팀 학생 수의 절반까지 · 봇은 안 셈)를 언제든 바꿔 써요(1·2·3 키 또는 총 단추, 총마다 남은 물이 따로). 준비 시간에는 우리 진영 안에서 움직일 수 있어요. 물에 맞아 체력이 0이 되면 물방울에 갇혀요 — 우리 팀이 터치하면 헬프(다시 살아남), 상대가 터치하면 팡! 갇혀도 통통 뛰며 움직일 수 있고, 10초 동안 아무도 팡을 안 하면 두 번까지는 저절로 풀려나요(체력 40). 세 번째는 터지고 마지막에 맞힌 친구가 팡 점수를 얻어요(삼진아웃 — 터졌다 다시 시작하면 처음부터). 안 맞고 5초가 지나면 체력이 천천히 차요. 물이 떨어지면 그 자리에서 장전해요(약 2초 · R 또는 💧 장전 버튼, 미리 해도 돼요). 교실·특별실 복도 쪽 창문은 열 수 있어요(열린 칸으로 쏘고 넘어감). 짚라인·낙하산·기어오르기 중에는 못 쏴요. 🫧 기본 모드: 터지면 우리 팀을 관전하고, 끝났을 때 살아남은 인원이 많은 팀 승리(같으면 팡이 많은 팀) · 마지막 2분(3분 판은 1분, 2분 판은 30초)은 모두의 위치가 미니맵에 보여요. 🔁 부활 모드: 터지면 바로 우리 진영으로 가서 5초 뒤 다시 시작(5초 무적), 팡 점수가 많은 팀 승리.' }
 };
 const ZTM = m => m === 'zone' || m === 'water'; /* v3.0 팀 놀이 (점령전·물총 싸움) */
 
@@ -4970,7 +4974,7 @@ function applyMeta(m) {
       BELL.startT = (m.game && m.game.startT) || Date.now(); BELL.s60 = BELL.s10 = BELL.playBell = 0;
       if (GAME.mode === 'treasure') bellBanner('딩동댕동~ 보물찾기 준비!', '일반 보물 1점 · 황금 보물 3점 · 곧 출발해요!', MODE.treasure.c);
       else if (GAME.mode === 'water' && me && me.role === 'zF') bellBanner('🟧 개인전! 모두가 상대예요', `💦 물총 싸움 (${(GAME.cfg || {}).wm === 're' ? '🔁 부활 — 팡을 가장 많이' : '🫧 기본 — 마지막 한 명이 남을 때까지'}) · 처음 10초 무적 (쏘면 풀림)`, ROLE.zF.c);
-      else if (GAME.mode === 'water' && me && ZT.includes(me.role)) bellBanner(`${ROLE[me.role].e} 나는 ${ROLE[me.role].n}!`, `💦 물총 싸움 (${(GAME.cfg || {}).wm === 're' ? '🔁 부활 모드' : '🫧 기본 모드'}) — 물총을 골라요`, ROLE[me.role].c);
+      else if (GAME.mode === 'water' && me && ZT.includes(me.role)) bellBanner(`${ROLE[me.role].e} 나는 ${ROLE[me.role].n}!`, `💦 물총 싸움 (${(GAME.cfg || {}).wm === 're' ? '🔁 부활 모드' : '🫧 기본 모드'}) — 우리 진영: ${wgHomeName(me.role)}`, ROLE[me.role].c);
       else if (GAME.mode === 'zone' && me && ZT.includes(me.role)) bellBanner(`${ROLE[me.role].e} 나는 ${ROLE[me.role].n}!`, '우리 팀 방에서 30초 기다리며 규칙을 읽어요', ROLE[me.role].c);
       else if (me && me.role && ROLE[me.role]) bellBanner(`${ROLE[me.role].e} ${ROLE[me.role].n}!`, HUNT(me.role) ? '출발 신호까지 기다려요' : GAME.mode === 'cops' ? '운동장 가운데 감옥에서 멀리!' : GAME.mode === 'zombie' ? '좀비를 피해 멀리 도망가요!' : '술래를 피해 멀리 도망가요!', ROLE[me.role].c);
       else toast('이번 판은 관전이에요', '다음 판부터 참여해요');
@@ -4984,6 +4988,9 @@ function applyMeta(m) {
     updateMenuLock();
   }
 }
+const PHK = { t: 0 }; function phaseKick(dt) { /* v3.4: 출발 시각이 3초 넘게 지났는데 아직 '준비'면 */
+  if (!NET.on || GAME.phase !== 'count' || !GAME.t0 || snow() < GAME.t0 + 3000) { PHK.t = 0; return; } PHK.t -= dt; if (PHK.t > 0) return; PHK.t = 4 + Math.random() * 3; const t0 = GAME.t0;
+  DB.ref(ROOT + NET.code + '/meta/phase').transaction(c => c === 'count' && GAME.t0 === t0 && GAME.phase === 'count' ? 'play' : undefined).catch(() => { }); }
 function updateMenuLock() { const lock = GAME.on; ['#tpGates', '#tpPlaces', '#tpFloors'].forEach(id => { const d = $(id).parentElement; d.hidden = lock; }); const q = $('#roomQ'); if (q) q.parentElement.hidden = lock; $('#menuLock').hidden = !lock; }
 const countOf = (ps, mode, items) => { const m = MODE[mode]; if (!m) return ''; const L = Object.values(ps || {});
   if (mode === 'water') return wgCount(ps);
@@ -5140,7 +5147,7 @@ function hostStart(root) {
   const mode = BOARD.mode, cfg = JSON.parse(JSON.stringify(BOARD.cfg || {})), md = MODE[mode], ids = shuffle(Object.keys(BOARD.players).filter(k => BOARD.players[k].online !== false || (BOARD.players[k].bot && (BOARD.meta || {}).bots !== false)));
   if (!md) return; const minP = mode === 'treasure' ? 1 : 2; HOST.ztm = null; if (ids.length < minP) { $('#gMsg').textContent = `${minP}명 이상 있어야 시작할 수 있어요.`; return; } $('#gMsg').textContent = '';
   const up = {}, hunters = [], runners = [];
-  for (const k in BOARD.players) for (const f of ['role', 'jail', 'spot', 'caughtT', 'freeT', 'boss', 'cure', 'passT', 'caughtBy', 'key', 'score', 'gold', 'gim', 'ws', 'hp', 'wbT', 'wby', 'winv', 'wrT', 'wk', 'wd']) up[`players/${k}/${f}`] = null;
+  for (const k in BOARD.players) for (const f of ['role', 'jail', 'spot', 'caughtT', 'freeT', 'boss', 'cure', 'passT', 'caughtBy', 'key', 'score', 'gold', 'gim', 'ws', 'hp', 'wbT', 'wby', 'winv', 'wrT', 'wk', 'wd', 'wst']) up[`players/${k}/${f}`] = null;
   const AIN = cfg.area === 'in' && mode !== 'cops';
   if (mode === 'treasure') {
     const TT = +(cfg.tteam) > 1 ? ZT.slice(0, Math.min(3, +cfg.tteam)) : null, ord = TT ? shuffle(ids.filter(k => !(BOARD.players[k] || {}).bot)).concat(shuffle(ids.filter(k => (BOARD.players[k] || {}).bot))) : [];
@@ -5151,8 +5158,8 @@ function hostStart(root) {
       up[`players/${k}/spot`] = AIN ? ((BOARD.players[k] || {}).bot ? botInSpot() : randInside()) : spotIn(cfg.area || 'all');
     });
   } else if (mode === 'zone' || mode === 'water') {
-    if (mode === 'water' && cfg.wt === 'ffa') { HOST.ztm = wgFfaAssign(ids, up, snow() + (cfg.countdown || 20) * 1000); ids.forEach(k => runners.push(k)); } /* v3.1 개인전 */
-    else { if (mode === 'water') cfg.teams = 2; const tm = zoneAssign(ids, cfg, up, runners); if (!tm) return; HOST.ztm = tm; }
+    if (mode === 'water' && cfg.wt === 'ffa') { HOST.ztm = wgFfaAssign(ids, up, snow() + (cfg.countdown || 20) * 1000, cfg.area); ids.forEach(k => runners.push(k)); } /* v3.1 개인전 */
+    else { if (mode === 'water') { cfg.teams = 2; cfg.hn = ids.length; } const tm = zoneAssign(ids, cfg, up, runners); if (!tm) return; HOST.ztm = tm; }
   } else {
     if (cfg.hand) { const S = pickSet(mode); ids.forEach(k => (S.has(k) ? hunters : runners).push(k)); if (!hunters.length || !runners.length) { $('#gMsg').textContent = `직접 고르기: ${md.itL}와 ${ROLE[md.R].n}가 한 명 이상씩 있어야 해요.`; return; } }
     else { const n = Math.min(Math.max(1, +cfg.it || md.itN(ids.length)), ids.length - 1); ids.forEach((k, i) => (i < n ? hunters : runners).push(k)); }
@@ -5167,7 +5174,7 @@ function hostStart(root) {
   up['zone'] = null; up['wh'] = null; up['wwin'] = null; up['whp'] = null;
   up['stall'] = null; up['key'] = null; JKEY.data = null; HOST.keyT = 0; HOST.tresWaveT = now;
   HOST.ev = []; HOST.dropped = {}; HOST.endFor = 0; BOARD.hostT = 0; root.child('ev').remove().catch(() => { }); if (BOARD.on) { BOARD.hid = BOARD.hid || Math.random().toString(36).slice(2, 10); up['host'] = { id: BOARD.hid, t: snow() }; } HOST.roster = ids; HOST.first = hunters.slice(); HOST.startT = now; HOST.roles0 = HOST.ztm ? { ...HOST.ztm } : Object.fromEntries(ids.map(k => [k, hunters.includes(k) ? md.H : md.R])); trkStart(ids); root.update(up);
-  BOARD.feedKind = 'game'; $('#gFeed').innerHTML = ''; feedLine(mode === 'water' && cfg.wt === 'ffa' ? `▶ 💦 물총 개인전 시작 (${cfg.wm === 're' ? '🔁 부활' : '🫧 기본'}) — 참가 ${ids.length}명` : mode === 'water' ? `▶ 💦 물총 싸움 시작 (${cfg.wm === 're' ? '🔁 부활' : '🫧 기본'}) — ` + WGT.map(t => `${ROLE[t].e} ${Object.values(HOST.ztm || {}).filter(v => v === t).length}명`).join(' · ') : mode === 'zone' ? `▶ 🚩 학교 점령전 시작 — ` + zTeamsOf({ cfg }).map(t => `${ROLE[t].e} ${Object.values(HOST.ztm || {}).filter(v => v === t).length}명`).join(' · ') : mode === 'treasure' ? `▶ 🎁 보물찾기 시작 — 참가 ${ids.length}명 (일반 1점 · 황금 3점)` : `▶ ${md.n} 시작 — ${ROLE[md.H].e} ${ROLE[md.H].n} ${hunters.length} · ${ROLE[md.R].e} ${ROLE[md.R].n} ${runners.length}`);
+  BOARD.feedKind = 'game'; $('#gFeed').innerHTML = ''; feedLine(mode === 'water' && cfg.wt === 'ffa' ? `▶ 💦 물총 개인전 시작 (${cfg.wm === 're' ? '🔁 부활' : '🫧 기본'}) — 참가 ${ids.length}명` : mode === 'water' ? `▶ 💦 물총 싸움 시작 (${cfg.wm === 're' ? '🔁 부활' : '🫧 기본'}) — ` + WGT.map((t, i) => `${ROLE[t].e} ${Object.values(HOST.ztm || {}).filter(v => v === t).length}명(${WGHZ[wgHzKey(cfg, cfg.area)][i].n})`).join(' · ') : mode === 'zone' ? `▶ 🚩 학교 점령전 시작 — ` + zTeamsOf({ cfg }).map(t => `${ROLE[t].e} ${Object.values(HOST.ztm || {}).filter(v => v === t).length}명`).join(' · ') : mode === 'treasure' ? `▶ 🎁 보물찾기 시작 — 참가 ${ids.length}명 (일반 1점 · 황금 3점)` : `▶ ${md.n} 시작 — ${ROLE[md.H].e} ${ROLE[md.H].n} ${hunters.length} · ${ROLE[md.R].e} ${ROLE[md.R].n} ${runners.length}`);
 }
 function hostTick(root) {
   const m = BOARD.meta || {}; if (!m.game) return; const now = snow();
@@ -5336,11 +5343,11 @@ function trTally(ps, g) { const T = trTeamsOf(g); if (!T) return null; const o =
 function trJudgeTeam(ps, g, pre) { const o = trTally(ps, g), L = Object.entries(o).sort((a, b) => b[1] - a[1]), why = (pre ? pre + ' — ' : '') + L.map(([t, v]) => `${ROLE[t].e} ${ROLE[t].n} ${v}점`).join(' · ');
   return !L.length || (L[1] && L[0][1] === L[1][1]) ? { w: 'draw', why } : { w: L[0][0], why }; }
 function copsTally(ps, pre, cfg) { const K = Object.keys(ps || {}), c = K.filter(k => ps[k].role === 'cop').length, f = K.filter(k => ps[k].role === 'rob' && !ps[k].jail).length, t = `${pre} — 자유로운 도둑 ${f}명 : 경찰 ${c}명`; if (copsRule(cfg) === 'all') return { w: 'rob', why: `${pre} — 자유로운 도둑 ${f}명이 끝까지 남았어요` }; return f > c ? { w: 'rob', why: t + ' → 도둑이 더 많아요' } : f < c ? { w: 'cop', why: t + ' → 경찰이 더 많아요' } : { w: 'draw', why: t + ' → 같아요' }; }
-function hostLobby(root, auto) { const up = { 'meta/autoL': auto ? 1 : null, 'meta/phase': 'lobby', 'meta/game': null, 'meta/result': null, 'meta/sel': BOARD.mode || 'free', items: null, key: null, treasures: null, zone: null }; TRK.on = false; for (const k in BOARD.players) { up[`players/${k}/boss`] = null; up[`players/${k}/cure`] = null; up[`players/${k}/key`] = null; up[`players/${k}/passT`] = null; up[`players/${k}/role`] = null; up[`players/${k}/jail`] = null; up[`players/${k}/spot`] = null; up[`players/${k}/caughtT`] = null; up[`players/${k}/freeT`] = null; up[`players/${k}/score`] = null; up[`players/${k}/gold`] = null; up[`players/${k}/gim`] = null; for (const f of ['ws', 'hp', 'wbT', 'wby', 'winv', 'wrT', 'wk', 'wd']) up[`players/${k}/${f}`] = null; } up.wh = null; up.wwin = null; up.whp = null; root.update(up); }
+function hostLobby(root, auto) { const up = { 'meta/autoL': auto ? 1 : null, 'meta/phase': 'lobby', 'meta/game': null, 'meta/result': null, 'meta/sel': BOARD.mode || 'free', items: null, key: null, treasures: null, zone: null }; TRK.on = false; for (const k in BOARD.players) { up[`players/${k}/boss`] = null; up[`players/${k}/cure`] = null; up[`players/${k}/key`] = null; up[`players/${k}/passT`] = null; up[`players/${k}/role`] = null; up[`players/${k}/jail`] = null; up[`players/${k}/spot`] = null; up[`players/${k}/caughtT`] = null; up[`players/${k}/freeT`] = null; up[`players/${k}/score`] = null; up[`players/${k}/gold`] = null; up[`players/${k}/gim`] = null; for (const f of ['ws', 'hp', 'wbT', 'wby', 'winv', 'wrT', 'wk', 'wd', 'wst']) up[`players/${k}/${f}`] = null; } up.wh = null; up.wwin = null; up.whp = null; root.update(up); }
 function feedLine(txt) { const ul = $('#gFeed'); if (!ul) return; const li = document.createElement('li'); li.textContent = txt; ul.prepend(li); while (ul.children.length > 12) ul.lastChild.remove(); }
 function hostFeed(e) {
   const nm = k => (BOARD.players[k] || {}).name || '?';
-  const txt = /^w(pang|help|knock)$/.test(e.k) ? wgFeedTxt(e) : e.k === 'zcap' || e.k === 'zdef' ? zoneFeedTxt(e) : e.k === 'tag' ? `🔴 ${nm(e.f)} → ${nm(e.to)} 술래 교대` : e.k === 'bite' ? `🧟 ${nm(e.f)} → ${nm(e.to)} 좀비로` : e.k === 'cure' ? (e.f === e.to ? `💉 ${nm(e.f)} 스스로 치료` : `💉 ${nm(e.f)} → ${nm(e.to)} 치료`) : e.k === 'pick' ? `💉 ${nm(e.f)} 치료제 획득 (${locAt(e.at)})` : e.k === 'arrest' ? `👮 ${nm(e.f)} → ${nm(e.to)} 체포` : e.k === 'rescue' ? (e.key ? null : `🥷 ${nm(e.f)} → ${nm(e.to)} 구출`) : e.k === 'kpick' ? `🔑 ${nm(e.f)} 열쇠 주움 (${locAt(e.at)})` : e.k === 'treasure' ? (e.tier === 3 ? `✨ ${nm(e.f)} 황금 보물(+3점)! (${locAt(e.at)})` : `🎁 ${nm(e.f)} 보물 +1점 (${locAt(e.at)})`) : e.k === 'tresWave' ? '✨ 학교 곳곳에 새 보물이 나타났어요!' : e.k === 'gimmick' ? (e.g === 'para' ? `🪂 ${nm(e.f)} 낙하산 탈출!` : e.g === 'zip' ? `🚡 ${nm(e.f)} 5층 짚라인 탑승!` : null) : e.k === 'note' ? `${e.v === 'good' ? '⭐' : '⚠'} ${nm(e.to)} 선생님 메모 (기록에 남음)` : e.k === 'stuck' ? `⚠ ${nm(e.to)} ${e.why === 'elevator' ? '엘리베이터 통로에서 꺼냄' : '움직이려는데 제자리 — 갇혔나요?'} (${locAt(e.at)})` : e.k === 'unlock' ? `🔓 ${nm(e.f)} 열쇠로 감옥 문 열기 — ${e.n || 0}명 탈출` : e.k === 'key' ? (e.why === 'drop' ? `🔑 ${nm(e.f)} 체포 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : e.why === 'late' ? `🔑 ${nm(e.f)} 너무 오래 들고 있어서 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : `🔑 열쇠 등장 (${locAt(e.at)})`) : e.k === 'area' ? `🗺 선생님이 범위를 바꿈 → ${AREA[e.a] || e.a}` : e.k === 'cctv' ? (e.on ? '📹 선생님이 CCTV를 켬' : '📹 선생님이 CCTV를 끔') : e.k === 'pass' ? (e.f ? (e.by === 'teacher' ? `🔁 선생님이 ${nm(e.f)} → ${nm(e.to)}에게 역할 넘김` : `🔁 ${nm(e.f)} 신호 끊겨 빠짐 → ${nm(e.to)}에게 넘김`) : `🔁 쫓는 사람이 없어서 → ${nm(e.to)}에게`) : null;
+  const txt = /^w(pang|help|knock|free)$/.test(e.k) ? wgFeedTxt(e) : e.k === 'zcap' || e.k === 'zdef' ? zoneFeedTxt(e) : e.k === 'tag' ? `🔴 ${nm(e.f)} → ${nm(e.to)} 술래 교대` : e.k === 'bite' ? `🧟 ${nm(e.f)} → ${nm(e.to)} 좀비로` : e.k === 'cure' ? (e.f === e.to ? `💉 ${nm(e.f)} 스스로 치료` : `💉 ${nm(e.f)} → ${nm(e.to)} 치료`) : e.k === 'pick' ? `💉 ${nm(e.f)} 치료제 획득 (${locAt(e.at)})` : e.k === 'arrest' ? `👮 ${nm(e.f)} → ${nm(e.to)} 체포` : e.k === 'rescue' ? (e.key ? null : `🥷 ${nm(e.f)} → ${nm(e.to)} 구출`) : e.k === 'kpick' ? `🔑 ${nm(e.f)} 열쇠 주움 (${locAt(e.at)})` : e.k === 'treasure' ? (e.tier === 3 ? `✨ ${nm(e.f)} 황금 보물(+3점)! (${locAt(e.at)})` : `🎁 ${nm(e.f)} 보물 +1점 (${locAt(e.at)})`) : e.k === 'tresWave' ? '✨ 학교 곳곳에 새 보물이 나타났어요!' : e.k === 'gimmick' ? (e.g === 'para' ? `🪂 ${nm(e.f)} 낙하산 탈출!` : e.g === 'zip' ? `🚡 ${nm(e.f)} 5층 짚라인 탑승!` : null) : e.k === 'note' ? `${e.v === 'good' ? '⭐' : '⚠'} ${nm(e.to)} 선생님 메모 (기록에 남음)` : e.k === 'stuck' ? `⚠ ${nm(e.to)} ${e.why === 'elevator' ? '엘리베이터 통로에서 꺼냄' : '움직이려는데 제자리 — 갇혔나요?'} (${locAt(e.at)})` : e.k === 'unlock' ? `🔓 ${nm(e.f)} 열쇠로 감옥 문 열기 — ${e.n || 0}명 탈출` : e.k === 'key' ? (e.why === 'drop' ? `🔑 ${nm(e.f)} 체포 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : e.why === 'late' ? `🔑 ${nm(e.f)} 너무 오래 들고 있어서 — 열쇠는 ${locAt(e.at, '다른 곳')}으로` : `🔑 열쇠 등장 (${locAt(e.at)})`) : e.k === 'area' ? `🗺 선생님이 범위를 바꿈 → ${AREA[e.a] || e.a}` : e.k === 'cctv' ? (e.on ? '📹 선생님이 CCTV를 켬' : '📹 선생님이 CCTV를 끔') : e.k === 'pass' ? (e.f ? (e.by === 'teacher' ? `🔁 선생님이 ${nm(e.f)} → ${nm(e.to)}에게 역할 넘김` : `🔁 ${nm(e.f)} 신호 끊겨 빠짐 → ${nm(e.to)}에게 넘김`) : `🔁 쫓는 사람이 없어서 → ${nm(e.to)}에게`) : null;
   if (typeof castFeed === 'function') castFeed(e, txt);
   if (!txt) return;
   if (BOARD.feedKind === 'game') feedLine(txt);
@@ -5576,7 +5583,7 @@ function annc(a, b, col) { const el = $('#annc'); if (!el) return; $('#anncA').t
 function anncTick(dt) { if (ANNC.t <= 0) return; ANNC.t -= dt; if (ANNC.t <= 0) { $('#annc').hidden = true; document.body.classList.remove('annc'); } }
 function anncEvent(e) {
   if (!GAME.on || !e) return; const ps = NET.players, nm = k => k === NET.pid ? '나' : nameOf(k);
-  if (/^w(pang|help|knock)$/.test(e.k)) { wgEvent(e); return; } /* v3.0 */
+  if (/^w(pang|help|knock|free)$/.test(e.k)) { wgEvent(e); return; } /* v3.0 */
   if (e.k === 'zcap' || e.k === 'zdef') { if (Date.now() - e.t < 8000) zoneEvent(e); return; }
   if (e.k === 'tresWave') { annc('✨ 새 보물이 나타났어요!', '학교 곳곳을 다시 찾아봐요', MODE.treasure.c); return; }
   if (e.k === 'treasure' && e.tier === 3) { annc(`✨ ${nm(e.f)} 황금 보물 획득! (+3점)`, e.at || '', '#f2c230'); return; }
@@ -6867,7 +6874,7 @@ function zoneAssign(ids, cfg, up, runners) { /* 팀 나누기: 직접 고른 팀
   const size = t => ids.filter(k => tm[k] === t).length, rest = ids.filter(k => !tm[k]);
   for (const k of [...shuffle(rest.filter(k => !(ps[k] || {}).bot)), ...shuffle(rest.filter(k => (ps[k] || {}).bot))]) tm[k] = T.slice().sort((a, b) => size(a) - size(b) || Math.random() - 0.5)[0];
   if (T.some(t => !size(t))) { $('#gMsg').textContent = '팀마다 한 명 이상 있어야 해요.'; return null; }
-  const tkn = {}; ids.forEach(k => { up[`players/${k}/role`] = tm[k]; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; { const hn = ZHOME[T.indexOf(tm[k])] || '도서실', L = tkn[hn] = tkn[hn] || [], sp = roomSpot(hn, L); L.push(sp); up[`players/${k}/spot`] = sp; } runners.push(k); }); /* v2.9d: 팀별 출발 방 */
+  const tkn = {}; ids.forEach(k => { up[`players/${k}/role`] = tm[k]; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; { const hn = ZHOME[T.indexOf(tm[k])] || '도서실', L = tkn[hn] = tkn[hn] || [], sp = cfg.hn ? wgHSpot(WGHZ[wgHzKey(cfg, cfg.area)][T.indexOf(tm[k])], L) : roomSpot(hn, L); L.push(sp); up[`players/${k}/spot`] = sp; } runners.push(k); }); /* v2.9d: 팀별 출발 방 */
   return tm;
 }
 /* v2.9e: 점령전 팀 수(2팀/3팀)를 큰 버튼으로 맨 앞에서 고름 */
@@ -7655,9 +7662,9 @@ var WGW = { /* v3.0b (12/21 선생님): 스나 말고는 멀리 쏘면 많이 �
   s: { k: 's', n: '샷건', e: '💥', d: '가까이서 센 한 방 · 멀면 약함', cd: 0.8, dmg: 16, pel: 6, range: 12, mag: 16, rl: 2.4, spr: 9, sprA: 7.5, fall: [5, 12, 0.4], zooms: [1.3], spd: 1.05, col: '#22c55e', col2: '#bbf7d0', kick: 0.06 },
   n: { k: 'n', n: '스나', e: '🎯', d: '멀리서 두 방 · 조준경 4·8·12배', cd: 1.8, dmg: 60, pel: 1, range: 60, mag: 10, rl: 2.6, spr: 5, sprA: 0, ads: 0.4, zooms: [4, 8, 12], spd: 1, adsSpd: 0.55, col: '#8b5cf6', col2: '#ddd6fe', kick: 0.08 }
 };
-var WGC = { HP: 100, REGEN: 10, REGT: 5000, HELPHP: 40, HELPINV: 500, BUB: 10000, BUBF: 5000, RESP: 5000, INV: 2000, INVF: 10000, REVEAL: 120000, FILL: 2000, OLD: 900, TOUCH: 1.7, FLUSH: 0.05, BUBSPD: 0.3, REWIND: 1200 }; /* v3.1: BUBF·INVF 개인전(갇힘 5초·무적 10초), REWIND 맞은 쪽이 되돌려 보는 최대 시간(ms), FLUSH 맞힘 보내기 0.05초 */
+var WGC = { HP: 100, REGEN: 10, REGT: 5000, HELPHP: 40, HELPINV: 500, BUB: 10000, BUBF: 5000, RESP: 5000, INV: 5000, INVF: 10000, STK: 3, FREEINV: 2000, REVEAL: 120000, FILL: 2000, OLD: 900, TOUCH: 1.7, FLUSH: 0.05, BUBSPD: 0.5, BUBG: 0.6, BUBJ: 4.6, BUBB: 0.55, REWIND: 1200 }; /* v3.1: BUBF·INVF 개인전(갇힘 5초·무적 10초), REWIND 맞은 쪽이 되돌려 보는 최대 시간(ms), FLUSH 맞힘 보내기 0.05초 · v3.4 (12/27 선생님): INV 팀전 다시 시작 5초 무적, STK 삼진아웃(두 번은 저절로 풀림), FREEINV 풀려난 뒤 무적, BUBG·BUBJ·BUBB 물방울 중력·점프·튕김 */
 var WGHP = {}; /* 체력은 players와 따로 whp/{pid} — 자주 바뀌는 값이 players 전체 갱신(모두의 화면)을 일으키지 않게 */
-var WG = { t0: 0, subK: '', inbox: null, winRef: null, botSubs: new Map(), st: 'a', stT: 0, hp: 100, w: 'r', ammo: 60, cd: 0, firing: false, fireP: new Set(), aim: false, aimT: 0, lastDmg: 0, lastBy: null, by: null, bubT: 0, invT: 0, respT: 0, fn: 0, fill: 0, spec: null, pend: new Map(), flushT: 0, hpSent: -1, hpT: 0, wd: 0, bots: new Map(), kick: 0, touchCd: 0, crossT: 0, cross: '', rev: false, tipK: '', pickK: '', hurtT: 0, lowT: 0, emptyT: 0, prevX: 0, prevY: 0, prevOk: false, barT: 0, fovK: '', seen: new Set(), lastPang: 0, bloom: 0, zl: 0, recAcc: 0, shake: 0, kickA: 0, punch: 0, fillMsg: 0 };
+var WG = { t0: 0, subK: '', inbox: null, winRef: null, botSubs: new Map(), st: 'a', stT: 0, hp: 100, w: 'r', ammo: 60, cd: 0, firing: false, fireP: new Set(), aim: false, aimT: 0, lastDmg: 0, lastBy: null, by: null, bubT: 0, invT: 0, respT: 0, fn: 0, fill: 0, spec: null, pend: new Map(), flushT: 0, hpSent: -1, hpT: 0, wd: 0, bots: new Map(), kick: 0, touchCd: 0, crossT: 0, cross: '', rev: false, tipK: '', pickK: '', hurtT: 0, lowT: 0, emptyT: 0, prevX: 0, prevY: 0, prevOk: false, barT: 0, fovK: '', seen: new Set(), lastPang: 0, stk: 0, mags: {}, cdAt: {}, swT: 0, bloom: 0, zl: 0, recAcc: 0, shake: 0, kickA: 0, punch: 0, fillMsg: 0 };
 Object.assign(WG, { hist: null, bid: 0, ack: { ok: 0, rej: 0, dmg: 0, why: {} }, ackRef: null, ackK: '', ping: 0, pingT: 0, pingN: 0, pingSent: 0, pingAck: 0, conn: true, connRef: null, fps: 60, ftA: 1 / 60, netT: 0, dmgN: 0, dmgT: 0, rejT: 0, lastTickT: 0, rate: 0.22, nsT: 0 });
 const WGT = ['zA', 'zB'];
 /* ── v3.1 판정 기록: 내(또는 내 봇) 위치를 매 프레임 2.5초어치 기억 — 맞았다는 소식이 오면 '쏜 친구 화면에 그려진 그 순간'의 내 자리와 맞춰 봄 ── */
@@ -7689,7 +7696,22 @@ const wgFFA = () => wgMeP().role === 'zF' || ((GAME.cfg || {}).wt === 'ffa');
 const wgBubMs = pid => wgRole(pid) === 'zF' ? WGC.BUBF : WGC.BUB; /* 개인전은 헬프가 없어 5초 */
 const wgTeamC = pid => (ROLE[wgRole(pid)] || {}).c || '#7fd6ff';
 const wgNm = pid => pid === NET.pid ? '나' : ((PLS()[pid] || {}).name || '?');
-const wgHomeName = role => ZHOME[Math.max(0, WGT.indexOf(role))] || '도서실';
+/* v3.4 진영(팀전 출발 자리): 놀이 범위와 인원에 따라 — 건물이 들어가는 범위는 방, 밖에서만 하는 범위(운동장 주변·건물 밖)는 앞마당과 농구장의 둥근 자리.
+   8명 이하면 서로 가까운 곳(약 45 m). 두 곳은 서로 바로 안 보임. rm = 방 이름, x·y·R = 둥근 자리 */
+const WGHZ = { far: [{ n: '도서실', rm: '도서실' }, { n: '식생활관', rm: '식생활관' }], near: [{ n: '3-6 교실', rm: '3-6' }, { n: '3-2 교실', rm: '3-2' }],
+  yard: [{ n: '앞마당', x: -2, y: -25, R: 5.5 }, { n: '농구장', x: 16, y: -88, R: 5.5 }], yardN: [{ n: '앞마당', x: -2, y: -37, R: 5 }, { n: '농구장 앞', x: 25, y: -73, R: 5 }] };
+const wgOutA = a => a === 'yard' || a === 'out';
+function wgHzKey(cfg, area) { const few = (+(cfg || {}).hn || 99) <= 8; return wgOutA(area) ? (few ? 'yardN' : 'yard') : few ? 'near' : 'far'; }
+const wgCfg = () => (BOARD.on ? ((BOARD.meta || {}).game || {}).cfg : GAME.cfg) || {};
+const wgHome = role => WGHZ[wgHzKey(wgCfg(), areaNow())][Math.max(0, WGT.indexOf(role))];
+const wgHomeName = role => wgHome(role).n;
+function wgAtH(H, x, y, z) { if (!H.rm) return Math.hypot(x - H.x, y - H.y) <= H.R && z < 2.5; const f = floorOf(z, x, y), r = f > 0 ? roomAt(x, y, f) : null; return !!r && r.name === H.rm; }
+function wgHSpot(H, taken) { /* 진영 안 빈자리 (서로 1.4 m 이상) */
+  if (H.rm) return roomSpot(H.rm, taken); let far = null, fd = -1;
+  for (let k = 0; k < 160; k++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (H.R - 0.7), X = H.x + Math.cos(a) * d, Y = H.y + Math.sin(a) * d, z = groundZ(X, Y, 0.4);
+    if (z > 0.4 || pointBlocked(X, Y, z + 0.5, 0.3) || pointBlocked(X, Y, z + 1.0, 0.3)) continue; let m = 1e9; for (const o of taken || []) m = Math.min(m, Math.hypot(o.X - X, o.Y - Y)); if (m > fd) { fd = m; far = { X, Y, Z: z, yaw: 0 }; } if (m >= 1.4) break; }
+  if (!far) far = { X: H.x, Y: H.y, Z: 0, yaw: 0 }; far.yaw = openYaw(far.X, far.Y, far.Z); return far; }
+const wgHomeSpot = (role, taken) => wgHSpot(wgHome(role), taken);
 function wgSet(pid, o) { try { wgRoot().child('players/' + pid).update(o).catch(() => { }); } catch (e) { } }
 function wgInc(pid, f) { if (!pid) return; try { const ref = wgRoot().child(`players/${pid}/${f}`), SV = !DEMO && window.firebase && firebase.database && firebase.database.ServerValue; if (SV && SV.increment) ref.set(SV.increment(1)).catch(() => { }); else ref.transaction(c => (+c || 0) + 1).catch(() => { }); } catch (e) { } } /* 서버가 더함 (한 번 쓰기) */
 function wgHpW(pid, h) { try { wgRoot().child('whp/' + pid).set(h).catch(() => { }); } catch (e) { } }
@@ -7753,18 +7775,19 @@ function wgSfx3(kind, x, y, z, w) {
 /* 화면을 떠났다 돌아옴(다른 앱·잠금): 누르고 있던 쏘기·조준을 풀고 위치·체력을 다시 보냄 */
 document.addEventListener('visibilitychange', () => { if (document.hidden) { WG.firing = false; WG.fireP.clear(); WG.aim = false; WG.pend.clear(); } else { sendT = 0; WG.hpSent = -1; } });
 
+const wgMags = () => ({ r: WGW.r.mag, s: WGW.s.mag, n: WGW.n.mag }); /* v3.4: 총마다 남은 물 */
 /* ── 새 판: 내 상태 초기화 ── */
 function wgNewGame() {
   WG.t0 = GAME.t0; const me = wgMeP();
   if (!mobile && wgIn()) { let off = false; try { off = localStorage.getItem('jjs-wgKeys') === '0'; WG.keysN++; localStorage.setItem('jjs-wgKeysN', WG.keysN); } catch (e) { } wgKeysT(!off && WG.keysN <= 5 && innerWidth >= 1000); }
-  Object.assign(WG, { st: 'a', stT: 0, hp: WGC.HP, lastDmg: 0, lastBy: null, by: null, bubT: 0, invT: 0, respT: 0, cd: 0, firing: false, aim: false, aimT: 0, fill: 0, spec: null, wd: 0, hpSent: -1, rev: false, lastPang: 0, prevOk: false });
+  Object.assign(WG, { st: 'a', stT: 0, hp: WGC.HP, lastDmg: 0, lastBy: null, by: null, bubT: 0, invT: 0, respT: 0, cd: 0, firing: false, aim: false, aimT: 0, fill: 0, spec: null, wd: 0, hpSent: -1, rev: false, lastPang: 0, prevOk: false, stk: 0, mags: wgMags(), cdAt: {} });
   WG.fireP.clear(); WG.pend.clear(); WG.bots.clear(); WG.ack = { ok: 0, rej: 0, dmg: 0, why: {} }; WG.rs = null; wgHistClear(WG.hist); WG.nsT = 3;
   let w = WGW[me.wp] ? me.wp : null; if (!w) { let pref = 'r'; try { pref = localStorage.getItem('jjs-wgW') || 'r'; } catch (e) { } w = pref === 's' ? 's' : 'r'; }
   WG.w = w; WG.ammo = WGW[w].mag; if (wgIn() && me.wp !== w) wgSet(NET.pid, { wp: w });
   if (me.role === 'zF' && GAME.t0) WG.invT = GAME.t0 + WGC.INVF; /* 개인전: 처음 10초 무적 (쏘면 풀림) */
   if (GAME.phase === 'play' && wgRoleOk(me.role)) { const now = snow(); /* 판 중간에 다시 들어옴: 서버에 남은 내 상태로 이어서 */
     if (me.ws === 'o') WG.st = 'o'; else if (me.ws === 'r') { WG.st = 'r'; WG.respT = me.wrT || now + WGC.RESP; } else if (me.ws === 'b') { WG.st = 'b'; WG.bubT = me.wbT || now; WG.by = me.wby || null; WG.hp = 0; } else if (WGHP[NET.pid] != null) WG.hp = Math.max(1, +WGHP[NET.pid] || WGC.HP);
-    WG.stT = now; WG.hpSent = Math.round(WG.hp); }
+    WG.stk = +me.wst || 0; WG.stT = now; WG.hpSent = Math.round(WG.hp); }
 }
 /* ── 받은 편지함(맞음·팡·헬프): 맞은 사람(봇은 봇 주인) 기기만 처리 ── */
 function wgSubs() {
@@ -7781,7 +7804,7 @@ function wgSubs() {
 }
 function wgBotS(pid) {
   const b = BOTS.find(o => o.pid === pid); if (!b) return null; let S = WG.bots.get(pid);
-  if (!S || S.t0 !== GAME.t0) { const pl = PLS()[pid] || {}; S = { pid, b, bot: true, t0: GAME.t0, st: 'a', stT: 0, hp: WGC.HP, w: WGW[pl.wp] ? pl.wp : 'r', ammo: WGW[WGW[pl.wp] ? pl.wp : 'r'].mag, cd: 0, lastDmg: 0, lastBy: null, by: null, bubT: 0, invT: 0, respT: 0, hpSent: -1, hpT: 0, wd: 0, tgt: null, react: 0.4, fill: 0, touchCd: 0 }; S.ammo = WGW[S.w].mag; if (pl.role === 'zF' && GAME.t0) S.invT = GAME.t0 + WGC.INVF; WG.bots.set(pid, S); }
+  if (!S || S.t0 !== GAME.t0) { const pl = PLS()[pid] || {}; S = { pid, b, bot: true, t0: GAME.t0, st: 'a', stT: 0, hp: WGC.HP, w: WGW[pl.wp] ? pl.wp : 'r', ammo: WGW[WGW[pl.wp] ? pl.wp : 'r'].mag, cd: 0, lastDmg: 0, lastBy: null, by: null, bubT: 0, invT: 0, respT: 0, hpSent: -1, hpT: 0, wd: 0, tgt: null, react: 0.4, fill: 0, touchCd: 0, stk: 0 }; S.ammo = WGW[S.w].mag; if (pl.role === 'zF' && GAME.t0) S.invT = GAME.t0 + WGC.INVF; WG.bots.set(pid, S); }
   if (!S.hist) S.hist = wgHistNew(256);
   S.b = b; return S;
 }
@@ -7844,12 +7867,17 @@ function wgBubble(S, by) {
   if (S === WG) { WG.firing = false; WG.fireP.clear(); WG.aim = false; WG.fill = 0; wgSfx('bub'); vib([60, 40, 120]); wgBig(); }
   else if (S.b) { S.b.path = null; S.b.wantPath = false; S.b.s = 0; }
 }
+function wgFree(S) { /* v3.4 삼진아웃: 아무도 팡을 안 하고 시간이 지나면 두 번까지는 그냥 살아남 (세 번째는 터짐) */
+  if (S.st !== 'b') return; const now = snow(); S.stk = (S.stk || 0) + 1; S.st = 'a'; S.stT = now; S.hp = WGC.HELPHP; S.invT = now + WGC.FREEINV; S.lastDmg = now; S.hpSent = S.hp; S.by = null;
+  wgSet(S.pid, { ws: null, wbT: null, wby: null, winv: S.invT, wst: S.stk }); wgHpW(S.pid, S.hp); wgEv({ k: 'wfree', f: null, to: S.pid, n: S.stk, t: now });
+  if (S === WG) { wgSfx('help'); vib(60); toast(`🫧 물방울에서 빠져나왔어요! (${S.stk}/${WGC.STK - 1})`, S.stk >= WGC.STK - 1 ? '다음에 갇히면 시간이 지나 터져요' : `체력 ${WGC.HELPHP} · 한 번 더 버틸 수 있어요`); wgSplash([P.x, P.y, P.z + 0.8], 22, 1.3, 'w'); wgBig(); }
+}
 function wgPop(S, by, auto) {
-  if (S.st !== 'b') return; const now = snow();
+  if (S.st !== 'b') return; const now = snow(); S.stk = 0;
   if (by && wgEnemy(by, S.pid)) wgInc(by, 'score');
   wgEv({ k: 'wpang', f: by || null, to: S.pid, auto: !!auto, t: now });
   if (wgReG()) { S.st = 'r'; S.respT = now + WGC.RESP; } else S.st = 'o';
-  S.stT = now; wgSet(S.pid, { ws: S.st, wbT: null, wby: null, wrT: S.st === 'r' ? S.respT : null });
+  S.stT = now; wgSet(S.pid, { ws: S.st, wbT: null, wby: null, wst: null, wrT: S.st === 'r' ? S.respT : null });
   if (S.st === 'r' && wgRole(S.pid) !== 'zF') wgToHome(S); /* 부활 모드: 바로 우리 팀 출발 방으로 — 기다리는 동안 방 안에서 움직일 수 있음 (개인전은 제자리에서 기다렸다가 다른 곳으로) */
   if (S === WG) { wgSfx('pang'); vib(160); WG.spec = null; WG.shake = Math.max(WG.shake, 0.12); wgBig(); }
 }
@@ -7858,20 +7886,20 @@ function wgHelped(S, by) {
   wgSet(S.pid, { ws: null, wbT: null, wby: null, winv: S.invT }); wgHpW(S.pid, S.hp); wgInc(by, 'gold'); wgEv({ k: 'whelp', f: by, to: S.pid, t: now });
   if (S === WG) { wgSfx('help'); toast(`🫧 ${wgNm(by)}님이 헬프!`, '다시 살아났어요 — 체력 ' + WGC.HELPHP); wgBig(); }
 }
-function wgInHome(S) { const role = wgRole(S.pid), p = wgPosOf(S); if (!p) return false; const f = floorOf(p.z, p.x, p.y), r = f > 0 ? roomAt(p.x, p.y, f) : null; return !!r && r.name === wgHomeName(role); }
-function wgToHome(S) { const sp = roomSpot(wgHomeName(wgRole(S.pid))); if (S === WG) { respawn(sp); WG.prevOk = false; } else if (S.b) { const b = S.b; b.port = null; b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); b.path = null; b.wantPath = false; b.state = null; } }
+function wgInHome(S) { const p = wgPosOf(S); return !!p && wgAtH(wgHome(wgRole(S.pid)), p.x, p.y, p.z); }
+function wgToHome(S) { const sp = wgHomeSpot(wgRole(S.pid)); if (S === WG) { respawn(sp); WG.prevOk = false; } else if (S.b) { const b = S.b; b.port = null; b.x = sp.X; b.y = sp.Y; b.z = sp.Z || groundZ(sp.X, sp.Y, 0.3); b.path = null; b.wantPath = false; b.state = null; } }
 function wgRespawn(S) {
   const now = snow(), ffa = wgRole(S.pid) === 'zF'; S.st = 'a'; S.stT = now; S.hp = WGC.HP; S.invT = now + (ffa ? WGC.INVF : WGC.INV); S.lastDmg = 0; S.cd = 0; S.fill = 0;
   if (ffa) { const sp = wgFfaSpot(S.pid); if (S === WG) { respawn(sp); wgHistClear(WG.hist); } else if (S.b) { const b = S.b; b.port = null; b.x = sp.X; b.y = sp.Y; b.z = sp.Z; b.path = null; b.wantPath = false; b.state = null; wgHistClear(S.hist); } } /* 개인전: 아무도 안 보이는 먼 곳에서 */
   else if (!wgInHome(S)) wgToHome(S);
-  if (S === WG) { const me = wgMeP(); if (WGW[me.wp]) WG.w = me.wp; WG.ammo = WGW[WG.w].mag; WG.bloom = 0; wgBig(); toast('출발!', ffa ? `${WGC.INVF / 1000}초 동안 안 맞아요 — 쏘면 무적이 풀려요` : `${WGC.INV / 1000}초 동안은 안 맞아요`); }
+  if (S === WG) { const me = wgMeP(); if (WGW[me.wp]) WG.w = me.wp; WG.mags = wgMags(); WG.cdAt = {}; WG.ammo = WGW[WG.w].mag; WG.bloom = 0; wgBig(); toast('출발!', ffa ? `${WGC.INVF / 1000}초 동안 안 맞아요 — 쏘면 무적이 풀려요` : `${WGC.INV / 1000}초 동안은 안 맞아요`); }
   else if (S.b) S.ammo = WGW[S.w].mag;
   S.hpSent = S.hp; wgSet(S.pid, { ws: null, winv: S.invT, wrT: null }); wgHpW(S.pid, S.hp);
 }
 /* 매 프레임: 갇힘 시간·부활·체력 회복·체력 보내기 */
 function wgLife(S, dt) {
   const now = snow();
-  if (S.st === 'b' && now - S.bubT >= wgBubMs(S.pid)) wgPop(S, S.by, true);
+  if (S.st === 'b' && now - S.bubT >= wgBubMs(S.pid)) { if ((S.stk || 0) < WGC.STK - 1) wgFree(S); else wgPop(S, S.by, true); }
   else if (S.st === 'r' && now >= S.respT) wgRespawn(S);
   else if (S.st === 'a' && S.hp < WGC.HP && now - S.lastDmg > WGC.REGT) S.hp = Math.min(WGC.HP, S.hp + WGC.REGEN * dt);
   const h = Math.max(0, Math.round(S.hp)); if (h !== S.hpSent && Date.now() - S.hpT > (h < S.hpSent ? 120 : 500)) { S.hpSent = h; S.hpT = Date.now(); wgHpW(S.pid, h); } /* 맞으면 바로, 회복은 0.6초마다 (모두에게 가는 작은 쓰기를 줄임) */
@@ -8067,16 +8095,23 @@ function wgVM(dt) {
 const _vm = new THREE.Vector3(); function wgVMTip() { if (!VM.on || !VM.g) return null; VM.g.updateWorldMatrix(true, true); _vm.set(0.02, -WGTIP[WG.w], 0).applyMatrix4(VM.ax.matrixWorld); return [_vm.x, -_vm.z, _vm.y]; }
 /* ── 물방울(갇힘) · 체력 막대 ── */
 const WGBUBG = new THREE.SphereGeometry(0.82, 22, 16), WGBARG = new THREE.PlaneGeometry(1, 1);
-function wgBubMesh(A, on, team, left) {
+function wgBubSpring(A) { /* v3.4: 뛰고·떨어지고·부딪힐 때 물방울이 납작해졌다 길쭉해지며 출렁임 — 실제 움직임(자리 변화)으로 계산해 다른 친구 화면에서도 같음 */
+  const S = A.wgSp || (A.wgSp = { t: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 0, sv: 0, ox: 0, oz: 0, wx: 0, wz: 0 }), t = performance.now(), dt = (t - S.t) / 1000, p = A.grp.position;
+  if (dt > 0.3 || dt <= 0) { Object.assign(S, { t, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, s: 0.18, sv: 0, ox: 0, oz: 0, wx: 0, wz: 0 }); return S; } if (dt < 0.004) return S; S.t = t;
+  const cl = (v, m) => clamp(v, -m, m), vx = cl((p.x - S.x) / dt, 9), vy = cl((p.y - S.y) / dt, 9), vz = cl((p.z - S.z) / dt, 9), dx = vx - S.vx, dy = vy - S.vy, dz = vz - S.vz; S.x = p.x; S.y = p.y; S.z = p.z; S.vx = vx; S.vy = vy; S.vz = vz;
+  S.sv -= cl(dy, 7) * 0.8; S.wx -= cl(dx, 6) * 0.16; S.wz -= cl(dz, 6) * 0.16; const n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n, st = clamp(Math.abs(vy) * 0.03, 0, 0.16);
+  for (let i = 0; i < n; i++) { S.sv += ((st - S.s) * 210 - S.sv * 6.5) * h; S.s = cl(S.s + S.sv * h, 0.34); S.wx += (-S.ox * 160 - S.wx * 7) * h; S.ox = cl(S.ox + S.wx * h, 0.16); S.wz += (-S.oz * 160 - S.wz * 7) * h; S.oz = cl(S.oz + S.wz * h, 0.16); }
+  return S; }
+function wgBubMesh(A, on, team, left, stk) {
   if (!on) { if (A.wgBub) A.wgBub.visible = false; return; }
   if (!A.wgBub) { const g = new THREE.Group(); const m = new THREE.Mesh(WGBUBG, new THREE.MeshLambertMaterial({ color: '#a9e4ff', emissive: '#3d9bd1', emissiveIntensity: 0.55, transparent: true, opacity: 0.5, depthWrite: false })); m.renderOrder = 5; g.add(m);
     const hl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 })); hl.position.set(0.3, 0.42, 0.3); g.add(hl);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 6, 30), new THREE.MeshBasicMaterial({ color: '#ffffff' })); rim.rotation.x = Math.PI / 2; g.add(rim);
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false })); sp.scale.set(1.0, 0.5, 1); sp.position.y = 1.2; sp.renderOrder = 9; g.add(sp);
     g.position.y = 0.78; A.grp.add(g); A.wgBub = g; A.wgBubM = m; A.wgBubR = rim; A.wgBubS = sp; A.wgBubCv = cv; A.wgBubL = -1; }
-  const g = A.wgBub; g.visible = true; const t = performance.now() / 1000, w = 1 + Math.sin(t * 5) * 0.03; g.scale.set(w, 1 / w, w);
+  const g = A.wgBub; g.visible = true; A.wgBubS.visible = A !== ME; /* 내 남은 시간은 가운데 알림에 */ const t = performance.now() / 1000, w = 1 + Math.sin(t * 5) * 0.03, Sp = wgBubSpring(A), sy = (1 + Sp.s) / w, sx = w / Math.sqrt(1 + Sp.s), ca = Math.cos(A.grp.rotation.y), sa = Math.sin(A.grp.rotation.y); g.scale.set(sx, sy, sx); g.position.set(Sp.ox * ca - Sp.oz * sa, 0.82 * sy - 0.04, Sp.ox * sa + Sp.oz * ca);
   const rc = ROLE[team] ? ROLE[team].c : '#fff'; if (A.wgBubRC !== rc) { A.wgBubRC = rc; A.wgBubR.material.color.set(rc); }
-  const L = Math.max(0, Math.ceil(left)); if (L !== A.wgBubL) { A.wgBubL = L; const c = A.wgBubCv.getContext('2d'); c.clearRect(0, 0, 128, 64); c.fillStyle = 'rgba(10,30,45,.75)'; roundRect(c, 24, 6, 80, 52, 18); c.fill(); c.fillStyle = L <= 3 ? '#ff8a80' : '#fff'; c.font = '800 38px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(L), 64, 33); A.wgBubS.material.map.needsUpdate = true; }
+  const L = Math.max(0, Math.ceil(left)) + (stk >= WGC.STK - 1 ? 100 : 0) + (stk === 1 ? 200 : 0); if (L !== A.wgBubL) { A.wgBubL = L; const c = A.wgBubCv.getContext('2d'); c.clearRect(0, 0, 128, 64); c.fillStyle = 'rgba(10,30,45,.75)'; roundRect(c, 24, 6, 80, 52, 18); c.fill(); for (let q = 0; q < 2; q++) { c.beginPath(); c.arc(54 + q * 20, 51, 4, 0, 7); c.fillStyle = q < 2 - (+stk || 0) ? '#7fe0ff' : 'rgba(255,255,255,.25)'; c.fill(); } /* 파란 점 = 저절로 풀릴 수 있는 남은 횟수 */ c.fillStyle = L >= 100 && L < 200 ? '#ff8a80' : '#fff'; c.font = '800 34px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(L % 100), 64, 27); A.wgBubS.material.map.needsUpdate = true; }
 }
 /* v3.3: 체력 막대·발밑 고리는 모두 모아 두 번에 그림 (전에는 친구마다 3번) */
 const WGI = { bar: null, ring: null, nb: 0, nr: 0, col: {} }, _iM = new THREE.Matrix4(), _iP = new THREE.Vector3(), _iS = new THREE.Vector3(), _iRQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
@@ -8101,7 +8136,7 @@ function wgRP(r, dt, dist) {
   if (ws === 'r' && pl.role === 'zF') { r.A.grp.visible = false; wgBar(r, false); r.tag.visible = false; return; } /* 개인전: 터진 친구는 다시 나올 때까지 안 보임 */
   if (ws === 'r') { r.A.grp.visible = r.A.grp.visible && ((performance.now() / 90) | 0) % 2 === 0; wgBubMesh(r.A, false); wgBar(r, false); return; } /* 부활 기다리는 중: 출발 방 안에서 깜빡이며 (안 맞음) */
   wgGun(r.A, WGW[pl.wp] ? pl.wp : 'r'); r.A.wgOn = ws === 'a'; r.A.wgPitch = r.wgP || 0;
-  wgBubMesh(r.A, ws === 'b', pl.role, (wgBubMs(r.pid) - (now - (pl.wbT || now))) / 1000);
+  wgBubMesh(r.A, ws === 'b', pl.role, (wgBubMs(r.pid) - (now - (pl.wbT || now))) / 1000, +pl.wst || 0);
   if (r.A.roleRing) r.A.roleRing.visible = false; /* 고리는 wgRing으로 */
   if ((pl.winv || 0) > now) r.A.grp.visible = r.A.grp.visible && ((performance.now() / 90) | 0) % 2 === 0;
   if (r.A.grp.visible) wgRing(r.A.grp.position, pl.role);
@@ -8120,7 +8155,7 @@ function wgMeAv() {
   const on = wgIn(), me = wgMeP();
   if (!on) { if (VM.on) wgVM(0); if (ME.wgOnce) { ME.wgOnce = false; ME.wgOn = false; ME.wgRingC = null; wgGun(ME, null); wgBubMesh(ME, false); } return; }
   ME.wgOnce = true; wgGun(ME, WG.w); ME.wgOn = WG.st === 'a' || WG.st === 'r'; ME.wgPitch = P.pitch; ME.wgKick = Math.max(ME.wgKick || 0, WG.kickA); WG.kickA = 0; ME.wgPunch = Math.max(ME.wgPunch || 0, WG.punch); WG.punch = 0;
-  wgBubMesh(ME, WG.st === 'b', me.role, (wgBubMs(NET.pid) - (snow() - WG.bubT)) / 1000);
+  wgBubMesh(ME, WG.st === 'b', me.role, (wgBubMs(NET.pid) - (snow() - WG.bubT)) / 1000, WG.stk);
   if (ME.roleRing) { ME.roleRing.visible = WG.st !== 'o'; if (ME.wgRingC !== me.role) { ME.wgRingC = me.role; ME.roleRing.material.color.set((ROLE[me.role] || {}).c || '#fff'); } }
 }
 
@@ -8146,16 +8181,17 @@ function wgMeAv() {
 #wgHpI{background:#4fd18b}#wgAmI{background:linear-gradient(90deg,#3aa7e6,#8fdcff)}#wgBar .g.low i{background:#ff5b4f}
 @media (pointer:coarse){#wgBar{left:auto;right:calc(12px + var(--sa-r));bottom:auto;top:calc(52px + var(--sa-t));transform:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:6px 9px}#wgBar .wn{grid-area:1/1}#wgBar #wgSetB{grid-area:1/2}#wgBar .g,#wgBar .net{grid-column:1/-1}#wgBar .g{width:118px;height:14px}#wgBar .g b{line-height:14px;font-size:11px}#wgBar .wn{font-size:13px}}
 #wgTip{position:absolute;left:50%;top:calc(50% + 44px);transform:translateX(-50%);padding:4px 11px;border-radius:10px;background:rgba(8,14,20,.66);font-weight:800;font-size:15px;white-space:nowrap}#wgTip:empty{display:none}
-#wgBig{position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;padding:12px 20px;border-radius:18px;background:rgba(8,20,30,.72);border:2px solid rgba(143,220,255,.7);min-width:240px}#wgBig:empty{display:none}
+#wgBig{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;padding:12px 20px;border-radius:18px;background:rgba(8,20,30,.72);border:2px solid rgba(143,220,255,.7);min-width:240px}#wgBig:empty{display:none}
 #wgBig b{display:block;font-size:26px;font-weight:900}#wgBig span{display:block;font-size:15px;color:#cfe9f7;margin-top:3px}#wgBig em{font-style:normal;color:#ffd84a;font-weight:900}
 #wgBig.chip{top:auto;bottom:calc(66px + var(--sa-b));display:flex;align-items:center;gap:10px;min-width:0;padding:6px 14px;border-radius:12px;border-width:1.5px;border-color:rgba(255,216,74,.8);white-space:nowrap}#wgBig.chip b{font-size:17px}#wgBig.chip span{margin:0;font-size:13px}
 body.wgOn #hint{display:none!important}
+@media (pointer:coarse) and (max-height:460px){#wgBig{top:calc(60px + var(--sa-t));padding:6px 14px}#wgBig b{font-size:20px}#wgBig span{font-size:12.5px;margin-top:1px}}
 @media (pointer:coarse){#wgBig.chip{bottom:calc(12px + var(--sa-b));flex-direction:column;gap:0;padding:4px 12px}#wgBig.chip b{font-size:15px}#wgBig.chip span{font-size:11.5px}}
 @media (pointer:coarse) and (orientation:portrait){#wgBig.chip{bottom:auto;top:calc(236px + var(--sa-t))}}
 body.wgBub #wgHud::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(170,230,255,.08) 40%,rgba(120,200,240,.5) 100%)}
 #wgFeed{position:absolute;right:calc(10px + var(--sa-r));top:calc(96px + var(--sa-t));margin:0;padding:0;list-style:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 #wgFeed li{padding:3px 9px;border-radius:9px;background:rgba(8,14,20,.62);font-size:13px;font-weight:700;white-space:nowrap;transition:opacity .4s}#wgFeed li.me{border:1.5px solid #ffd84a}
-@media (pointer:coarse){#wgFeed{top:calc(150px + var(--sa-t))}#wgFeed li{font-size:12px}}
+@media (pointer:coarse){#wgFeed{top:calc(166px + var(--sa-t))}#wgFeed li{font-size:12px}}
 #wgPick{position:absolute;left:50%;bottom:calc(64px + var(--sa-b));transform:translateX(-50%);pointer-events:auto;padding:10px;border-radius:16px;background:rgba(8,14,20,.8);border:1px solid rgba(255,255,255,.25);text-align:center}#wgPick[hidden]{display:none}
 #wgPick p{margin:0 0 7px;font-weight:800;font-size:15px}#wgPick div{display:flex;gap:8px}
 #wgPick button{width:132px;padding:8px 6px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:700 13px "IBM Plex Sans KR",system-ui;line-height:1.3;cursor:pointer}
@@ -8192,6 +8228,8 @@ body.wgOn #bWave,body.wgOn #bView,body.wgOn #emoteBar,body.wgOn #mEmotes,body.wg
 @media (pointer:coarse){#wgKeys{display:none}}
 body.wgPk #wgKeys:not(.mini){max-width:min(460px,calc(50vw - 246px))}
 body.wgOff .wgb{display:none!important}
+#wgW3{position:absolute;right:0;bottom:calc(100% + 7px);display:flex;gap:6px}#wgW3[hidden]{display:none}#wgW3 button{position:relative;pointer-events:auto;width:46px;height:38px;border-radius:11px;border:2px solid rgba(255,255,255,.3);background:rgba(8,14,20,.66);color:#fff;font-size:19px;line-height:1;cursor:pointer;touch-action:none;padding:0}#wgW3 i{position:absolute;right:4px;bottom:2px;font:800 10px system-ui;color:#cfe3ef}#wgW3 .on{border-color:#ffd84a;background:rgba(255,216,74,.28)}#wgW3 .off{opacity:.35}#wgW3 .dry::after{content:'💧';position:absolute;left:1px;top:1px;font-size:10px}
+@media (pointer:coarse){#wgW3{position:static;grid-area:1/1;gap:4px}#wgW3 button{width:38px;height:32px;font-size:16px}#wgW3 i{display:none}#wgBar .wn{display:none!important}}
 #wgBar #wgSetB{pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:9px;padding:2px 7px;font-size:15px;cursor:pointer}
 #wgSetBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(420px,92vw);max-height:86vh;overflow:auto;padding:14px 16px;border-radius:16px;background:rgba(12,20,28,.96);border:1px solid rgba(255,255,255,.25);color:#fff;font:600 14px "IBM Plex Sans KR",system-ui}#wgSetBox[hidden]{display:none}
 #wgSetBox h3{margin:0 0 10px;font-size:17px}#wgSetBox h3 small{font-weight:500;color:#9fb3c2;font-size:12px;margin-left:6px}#wgSetBox label{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}#wgSetBox input[type=range]{flex:1;min-width:140px}#wgSetBox b{min-width:44px;text-align:right;color:#ffd84a}
@@ -8205,8 +8243,8 @@ body.wgOff .wgb{display:none!important}
 #wgOff{position:absolute;left:50%;top:18%;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:rgba(120,20,20,.85);border:1.5px solid #ff8a80;font:800 16px "IBM Plex Sans KR",system-ui;white-space:nowrap}#wgOff[hidden]{display:none}
 `; document.head.appendChild(st);
   const h = document.createElement('div'); h.id = 'wgHud'; h.hidden = true;
-  h.innerHTML = `<div id="wgScope"><div class="ring"></div><div class="h"></div><div class="v"></div><div class="tk"></div><div class="dot"></div><div class="zl" id="wgZl"></div></div><div id="wgVig"></div><div id="wgDir"></div><div id="wgX"><i style="top:-15px"></i><i style="top:6px"></i><i style="left:-15px"></i><i style="left:6px"></i><b></b></div><div id="wgMark"></div><div id="wgPop"></div><div id="wgTip"></div><div id="wgFill" hidden><b>💧 장전 중</b><i id="wgFillI"></i></div><div id="wgBig"></div><ul id="wgFeed"></ul><div id="wgKeys"><button type="button" class="wk0" id="wgKeysB">❔ 조작법 <b>H</b></button><span><b>클릭</b>쏘기</span><span><b>오른쪽 클릭</b>조준 (누르는 동안)</span><span><b>휠</b>스나 배율 (조준 중)</span><span><b>R</b>💧 장전</span><span><b>E</b>💥 팡 · 🫧 헬프 · 🪟 창문</span><span><b>Space</b>점프 · 열린 창 넘기</span><span><b>C</b>앉기</span><span><b>Shift</b>달리기</span><span><b>O</b>⚙️ 감도·조준점</span></div>
-<div id="wgBar"><span class="wn" id="wgWn">🔫 라이플</span><div class="g" id="wgHpG"><i id="wgHpI"></i><b id="wgHpT"></b></div><div class="g" id="wgAmG"><i id="wgAmI"></i><b id="wgAmT"></b></div><span class="net" id="wgNet"></span><button id="wgSetB" aria-label="물총 설정">⚙️</button></div><div id="wgRej"></div><div id="wgOff" hidden>📶 연결이 끊겼어요 — 다시 연결하는 중…</div>
+  h.innerHTML = `<div id="wgScope"><div class="ring"></div><div class="h"></div><div class="v"></div><div class="tk"></div><div class="dot"></div><div class="zl" id="wgZl"></div></div><div id="wgVig"></div><div id="wgDir"></div><div id="wgX"><i style="top:-15px"></i><i style="top:6px"></i><i style="left:-15px"></i><i style="left:6px"></i><b></b></div><div id="wgMark"></div><div id="wgPop"></div><div id="wgTip"></div><div id="wgFill" hidden><b>💧 장전 중</b><i id="wgFillI"></i></div><div id="wgBig"></div><ul id="wgFeed"></ul><div id="wgKeys"><button type="button" class="wk0" id="wgKeysB">❔ 조작법 <b>H</b></button><span><b>클릭</b>쏘기</span><span><b>오른쪽 클릭</b>조준 켜기·끄기</span><span><b>1·2·3</b>물총 바꾸기</span><span><b>휠</b>스나 배율 (조준 중)</span><span><b>R</b>💧 장전</span><span><b>E</b>💥 팡 · 🫧 헬프 · 🪟 창문</span><span><b>Space</b>점프 · 열린 창 넘기</span><span><b>C</b>앉기</span><span><b>Shift</b>달리기</span><span><b>O</b>⚙️ 감도·조준점</span></div>
+<div id="wgBar"><div id="wgW3" hidden>${['r', 's', 'n'].map((k, i) => `<button type="button" data-k="${k}" aria-label="${WGW[k].n}">${WGW[k].e}<i>${i + 1}</i></button>`).join('')}</div><span class="wn" id="wgWn">🔫 라이플</span><div class="g" id="wgHpG"><i id="wgHpI"></i><b id="wgHpT"></b></div><div class="g" id="wgAmG"><i id="wgAmI"></i><b id="wgAmT"></b></div><span class="net" id="wgNet"></span><button id="wgSetB" aria-label="물총 설정">⚙️</button></div><div id="wgRej"></div><div id="wgOff" hidden>📶 연결이 끊겼어요 — 다시 연결하는 중…</div>
 <div id="wgPick" hidden><p id="wgPickT">물총 고르기</p><div></div></div><div id="wgSpec" hidden><span id="wgSpecT"></span><button id="wgSpecN">다음 친구 ▶</button></div>`;
   document.body.appendChild(h); document.body.appendChild($('#wgScope')); /* 조준경은 휴대폰 버튼(#touch) 아래에 */
   const T = $('#touch'); if (T) { for (const [id, tx, lab] of [['wFire', '💦', '쏘기'], ['wFireL', '💦', '쏘기 (왼손)'], ['wAim', '🔍', '조준'], ['wFillB', '💧 장전', '물 장전'], ['wZoom', '×4', '배율 바꾸기']]) { const b = document.createElement('button'); b.className = 'wgb'; b.id = id; b.textContent = tx; b.setAttribute('aria-label', lab); b.hidden = true; T.appendChild(b); } $('#wAim').setAttribute('aria-pressed', 'false'); }
@@ -8227,7 +8265,7 @@ function wgWheel(e) { if (!wgIn() || !WG.aim || WG.st !== 'a') return false; wgZ
 function wgZoom() { const Z = WGW[WG.w].zooms; return Z[Math.min(WG.zl, Z.length - 1)] || 1; }
 function wgLookK() { if (!(wgIn() && WG.aim && WG.st === 'a' && GAME.playing)) return 1; const z = wgZoom(); return (z >= 4 ? WGS.scope : WGS.ads) / Math.pow(z, 0.85); } /* 확대할수록 천천히 돌아감 · 조준·스나 감도는 물총 설정에서 */
 $('#wgSpecN').addEventListener('click', e => { e.preventDefault(); wgSpecNext(); });
-/* PC: 마우스 잠금 상태에서 왼쪽 클릭 쏘기, 오른쪽 클릭 조준(누르는 동안), R 물 채우기 */
+/* PC: 마우스 잠금 상태에서 왼쪽 클릭 쏘기, 오른쪽 클릭 조준(누를 때마다 켜고 끔), R 물 채우기, 1·2·3 물총 바꾸기 */
 /* v3.2: 브라우저가 마우스 잠금을 막아도(Esc 직후·전자칠판·일부 브라우저) 게임이 되게 — 몇 번 다시 시도하고, 그동안은 마우스를 그냥 움직여 돌고 클릭하면 쏨 */
 const WGL = { free: false, tries: 0, to: 0, held: false, ex: 0, ft: 0, told: false };
 const wgSetOn = () => { const b = $('#wgSetBox'); return !!b && !b.hidden; };
@@ -8240,34 +8278,40 @@ document.addEventListener('pointerlockchange', () => { if (document.pointerLockE
 addEventListener('mousemove', e => { if (!WGL.free || locked || mobile || uiOpen || wgSetOn() || !wgIn()) return; drag = null; look(e.movementX || 0, e.movementY || 0, MOUSE_K); WGL.ex = e.clientX < 36 ? -1 : e.clientX > innerWidth - 36 ? 1 : 0; });
 document.addEventListener('mouseleave', () => { WGL.ex = 0; });
 addEventListener('mouseup', e => { if (e.button === 0) WGL.held = false; });
-cvs.addEventListener('mousedown', e => { if (!wgIn() || mobile) return; if (wgSetOn()) { wgSetUI(false); return; } if (!locked && !WGL.free) { if (e.button === 0) { WGL.held = true; WGL.tries = 0; } return; } if (!locked) { drag = null; WGL.tries = 0; } if (WG.st === 'o') { if (e.button === 0) wgSpecNext(); return; } if (e.button === 0) { WG.firing = true; WG.fireP.add('m'); } if (e.button === 2) { WG.aim = true; WG.aimT = 0; } });
-addEventListener('mouseup', e => { if (e.button === 0) { WG.fireP.delete('m'); if (!WG.fireP.size) WG.firing = false; } if (e.button === 2 && !mobile) WG.aim = false; });
+cvs.addEventListener('mousedown', e => { if (!wgIn() || mobile) return; if (wgSetOn()) { wgSetUI(false); return; } if (!locked && !WGL.free) { if (e.button === 0) { WGL.held = true; WGL.tries = 0; } return; } if (!locked) { drag = null; WGL.tries = 0; } if (WG.st === 'o') { if (e.button === 0) wgSpecNext(); return; } if (e.button === 0) { WG.firing = true; WG.fireP.add('m'); } if (e.button === 2 && WG.st === 'a') { WG.aim = !WG.aim; WG.aimT = 0; } }); /* v3.4: 오른쪽 클릭 한 번 = 조준, 다시 누르면 풀림 */
+addEventListener('mouseup', e => { if (e.button === 0) { WG.fireP.delete('m'); if (!WG.fireP.size) WG.firing = false; } });
 addEventListener('keydown', e => { if (!started || !wgIn() || uiOpen) return;
   if (e.code === 'Escape') { WGL.free = false; clearTimeout(WGL.to); if (wgSetOn()) { wgSetUI(false); e.stopImmediatePropagation(); return; } }
   if (e.code === 'KeyH' && !e.repeat) { wgKeysT(!WG.keysOn, true); e.stopImmediatePropagation(); return; } /* v3.2 조작법 보기 */
   if (e.code === 'KeyO' && !e.repeat) { const b = $('#wgSetBox'); wgSetUI(!b || b.hidden); e.stopImmediatePropagation(); return; } /* v3.1 물총 설정 */
   if (e.code === 'KeyR' && WG.st !== 'a' && GAME.playing) { e.stopImmediatePropagation(); return; } /* 갇혀 있을 때 낙하산 안 됨 */
   if (e.code === 'KeyR' && GAME.playing && !PARA.ok) { if (!e.repeat) wgFillStart(); e.stopImmediatePropagation(); return; } /* v3.0c: R = 장전 (높은 곳에서 떨어질 때만 낙하산) */
-  if (!$('#wgPick').hidden && /^Digit[123]$/.test(e.code)) { const k = ['r', 's', 'n'][+e.code.slice(5) - 1]; wgPickW(k); e.stopImmediatePropagation(); return; }
+  if (/^Digit[123]$/.test(e.code)) { if (e.repeat) { e.stopImmediatePropagation(); return; } const k = ['r', 's', 'n'][+e.code.slice(5) - 1]; wgPickW(k); e.stopImmediatePropagation(); return; }
   if (WG.st === 'o' && e.code === 'Space') { wgSpecNext(); e.stopImmediatePropagation(); } }, true);
 addEventListener('blur', () => { WG.firing = false; WG.fireP.clear(); });
 function wgKeysT(on, user) { WG.keysOn = on; WG.keysT = on && !user ? performance.now() + 9000 : 0; if (user) try { localStorage.setItem('jjs-wgKeys', on ? '1' : '0'); } catch (e) { } const el = $('#wgKeys'); if (el) el.classList.toggle('mini', !on); }
+for (const b of $('#wgW3').children) { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); wgPickW(b.dataset.k); }); b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }); }
 $('#wgKeysB').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); wgKeysT(!WG.keysOn, true); });
 { let c = 0; try { c = +(localStorage.getItem('jjs-wgKeysN') || 0); } catch (e) { } WG.keysN = c; } /* 처음 다섯 판만 저절로 펼쳐짐 */
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) { WG.fireP.delete('m'); if (!WG.fireP.size) WG.firing = false; if (!mobile) WG.aim = false; } });
 
-/* 물총 고르기 (출발 전 준비 시간 · 부활 기다리는 동안) */
+/* 물총 고르기 — v3.4 (12/27 선생님): 언제든 바꿈 (전에는 준비 시간·부활 대기 때만). 총마다 남은 물과 다시 쏠 시간을 따로 기억해서 바꾸기로 장전·연사 간격을 건너뛸 수 없음, 바꾸는 데 0.45초 */
 function wgPickW(k) {
-  if (!WGW[k] || !wgIn()) return; const me = wgMeP(), can = GAME.phase === 'count' || WG.st === 'r'; if (!can) return;
+  if (!WGW[k] || !wgIn() || WG.st === 'o') return; const me = wgMeP(), live = GAME.playing && WG.st !== 'r', pn = performance.now(); if (k === WG.w || pn - WG.swT < 150) return;
   if (k === 'n' && wgSnipers(me.role, NET.pid) >= wgCap(me.role)) { toast('🎯 스나 자리가 꽉 찼어요', `${me.role === 'zF' ? '개인전' : '우리 팀'}은 ${wgCap(me.role)}명까지예요 (봇은 안 셈)`); return; }
-  WG.w = k; WG.ammo = WGW[k].mag; WG.zl = 0; WG.bloom = 0; wgSet(NET.pid, { wp: k }); try { localStorage.setItem('jjs-wgW', k); } catch (e) { } WG.pickK = ''; wgSfx('hit');
+  WG.swT = pn; if (live) { WG.mags[WG.w] = WG.ammo; WG.cdAt[WG.w] = pn + Math.max(0, WG.cd) * 1000; WG.ammo = WG.mags[k] ?? WGW[k].mag; WG.cd = Math.max(0.45, ((WG.cdAt[k] || 0) - pn) / 1000); } else { WG.mags = wgMags(); WG.cdAt = {}; WG.ammo = WGW[k].mag; WG.cd = 0; }
+  WG.w = k; WG.fill = 0; WG.aim = false; WG.aimT = 0; WG.zl = 0; WG.bloom = 0; wgSet(NET.pid, { wp: k }); try { localStorage.setItem('jjs-wgW', k); } catch (e) { } WG.pickK = ''; wgSfx('hit');
 }
+function wgW3UI(me) { /* 물총 세 칸 (언제든 눌러 바꿈): 지금 총은 노랑, 스나 자리가 없으면 흐리게 */
+  const el = $('#wgW3'), show = GAME.playing && (WG.st === 'a' || WG.st === 'b'); if (!el) return; if (el.hidden === show) el.hidden = !show; if (!show) return;
+  const full = WG.w !== 'n' && wgSnipers(me.role, NET.pid) >= wgCap(me.role), key = [WG.w, full, WG.mags.r, WG.mags.s, WG.mags.n].join('|'); if (WG.w3K === key) return; WG.w3K = key;
+  for (const b of el.children) { const k = b.dataset.k; b.classList.toggle('on', k === WG.w); b.classList.toggle('off', k === 'n' && full); b.classList.toggle('dry', k !== WG.w && (WG.mags[k] ?? 1) < 1); } }
 function wgPickUI() {
-  const el = $('#wgPick'), me = wgMeP(), show = wgIn() && (GAME.phase === 'count' || WG.st === 'r');
+  const el = $('#wgPick'), me = wgMeP(), cnt = !GAME.playing, show = wgIn() && (cnt || WG.st === 'r'); wgW3UI(me);
   if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('wgPk', show); } if (!show) return;
-  const used = wgSnipers(me.role, NET.pid), cap = wgCap(me.role), left = GAME.phase === 'count' ? Math.ceil((GAME.t0 - snow()) / 1000) : Math.ceil((WG.respT - snow()) / 1000);
+  const used = wgSnipers(me.role, NET.pid), cap = wgCap(me.role), left = cnt ? Math.ceil((GAME.t0 - snow()) / 1000) : Math.ceil((WG.respT - snow()) / 1000);
   const key = [WG.w, used, cap, left, mobile].join('|'); if (key === WG.pickK) return; WG.pickK = key;
-  setT($('#wgPickT'), GAME.phase === 'count' ? `💦 물총 고르기 · ${left}초 뒤 출발${mobile ? '' : ' (1·2·3)'}` : `💦 ${left}초 뒤 다시 시작 · 물총 바꾸기`);
+  setT($('#wgPickT'), cnt ? `💦 물총 고르기 · ${left}초 뒤 출발${mobile ? '' : ' (1·2·3)'}` : `💦 ${left}초 뒤 다시 시작 · 물총 바꾸기`);
   const box = el.querySelector('div'); box.innerHTML = '';
   for (const k of ['r', 's', 'n']) { const W = WGW[k], b = document.createElement('button'); b.className = WG.w === k ? 'on' : ''; const full = k === 'n' && WG.w !== 'n' && used >= cap; b.disabled = full;
     b.innerHTML = `<b>${W.e} ${W.n}</b><small>${full ? `스나 자리 꽉 참 (${used}/${cap})` : W.d}</small>`; b.onclick = e => { e.preventDefault(); wgPickW(k); }; b.addEventListener('pointerdown', e => e.stopPropagation()); box.appendChild(b); }
@@ -8277,10 +8321,10 @@ function wgBig() {
   const el = $('#wgBig'); if (!el) return; let html = '';
   if (wgIn() && GAME.playing) { const now = snow();
     const ffa = wgFFA();
-    if (WG.st === 'b') html = `<b>🫧 갇혔어요! <em>${Math.max(0, Math.ceil((wgBubMs(NET.pid) - (now - WG.bubT)) / 1000))}</em></b><span>${ffa ? '개인전은 헬프가 없어요 — 곧 터져요 (마지막에 맞힌 친구 +1)' : '천천히 움직여 우리 팀에게 가요 — 친구가 터치하면 살아나요'}</span>`;
-    else if (WG.st === 'r') html = `<b>💥 팡! 터졌어요</b><span><em>${Math.max(0, Math.ceil((WG.respT - now) / 1000))}</em>초 뒤 ${ffa ? '아무도 없는 곳에서 다시 시작 (10초 무적)' : '출발 · 그동안 출발 방 안에서 움직일 수 있어요'}</span>`;
+    if (WG.st === 'b') html = `<b>🫧 갇혔어요! <em>${Math.max(0, Math.ceil((wgBubMs(NET.pid) - (now - WG.bubT)) / 1000))}</em></b><span>${WG.stk < WGC.STK - 1 ? `팡 안 당하고 버티면 풀려나요 (${WG.stk + 1}번째 · ${WGC.STK}번째는 터져요)` : '세 번째예요 — 이번엔 시간이 지나면 터져요!'}<br>${ffa ? '뛰면서 도망가요!' : '뛰면서 피하고, 우리 팀에게 가면 헬프!'}</span>`;
+    else if (WG.st === 'r') html = `<b>💥 팡! 터졌어요</b><span><em>${Math.max(0, Math.ceil((WG.respT - now) / 1000))}</em>초 뒤 ${ffa ? '친구들과 조금 떨어진 곳에서 다시 시작 (10초 무적)' : `출발 (${WGC.INV / 1000}초 무적) · 그동안 우리 진영 안에서 움직여요`}</span>`;
     else if (WG.st === 'o' && !WG.spec) html = `<b>💥 터졌어요</b><span>${ffa ? '마지막 한 명이 남을 때까지 관전해요' : '우리 팀이 끝까지 살아남도록 응원해요'}</span>`;
-    else if (WG.st === 'a' && ffa && WG.invT > now) html = `<b>🛡️ 무적 <em>${Math.ceil((WG.invT - now) / 1000)}</em></b><span>쏘면 무적이 바로 끝나요</span>`; }
+    else if (WG.st === 'a' && WG.invT > now + (ffa ? 0 : 600)) html = `<b>🛡️ 무적 <em>${Math.ceil((WG.invT - now) / 1000)}</em></b><span>${ffa ? '쏘면 무적이 바로 끝나요' : '지금은 맞아도 괜찮아요'}</span>`; }
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; el.classList.toggle('chip', html.startsWith('<b>🛡️')); }
   document.body.classList.toggle('wgBub', wgIn() && WG.st === 'b');
 }
@@ -8297,7 +8341,7 @@ function wgHurt(e) {
 /* 킬 피드 (오른쪽 위) */
 function wgFeed(e) {
   const ul = $('#wgFeed'); if (!ul) return; const C = pid => `<span style="color:${wgTeamC(pid)}">${(wgNm(pid) || '?').replace(/[<>&]/g, '')}</span>`;
-  const t = e.k === 'wpang' ? (e.auto ? `💥 ${C(e.to)} 저절로 터짐${e.f ? ` (${C(e.f)} +1)` : ''}` : `${C(e.f)} 💥 팡! ${C(e.to)}`) : e.k === 'whelp' ? `${C(e.f)} 🫧 헬프 ${C(e.to)}` : `${e.f ? C(e.f) + ' 💦→ ' : ''}${C(e.to)} 갇힘`;
+  const t = e.k === 'wpang' ? (e.auto ? `💥 ${C(e.to)} 저절로 터짐${e.f ? ` (${C(e.f)} +1)` : ''}` : `${C(e.f)} 💥 팡! ${C(e.to)}`) : e.k === 'wfree' ? `🫧 ${C(e.to)} 빠져나옴 (${+e.n || 1}/${WGC.STK - 1})` : e.k === 'whelp' ? `${C(e.f)} 🫧 헬프 ${C(e.to)}` : `${e.f ? C(e.f) + ' 💦→ ' : ''}${C(e.to)} 갇힘`;
   const li = document.createElement('li'); li.innerHTML = t; if (e.f === NET.pid || e.to === NET.pid) li.className = 'me'; ul.prepend(li); while (ul.children.length > 5) ul.lastChild.remove(); setTimeout(() => { li.style.opacity = 0; setTimeout(() => li.remove(), 450); }, 5200);
 }
 function wgEvent(e) { /* 학생 화면: 물총 사건 */
@@ -8388,9 +8432,14 @@ function wgWinNear() {
 }
 function wgWinToggle(n) { const w = n.w, s = WGWIN.st[w.id] || 0, ns = s ? 0 : (n.u < w.sm ? 1 : 2); WGWIN.st[w.id] = ns; if (!ns) delete WGWIN.st[w.id]; w.cL.off = ns === 1; w.cR.off = ns === 2; WGWIN.anim = true;
   try { wgRoot().child('wwin/' + w.id).set(ns || null); } catch (e) { } toast(ns ? '🪟 창문을 열었어요' : '🪟 창문을 닫았어요', ns ? (mobile ? '열린 칸으로 쏘고, 점프로 넘어가요' : '열린 칸으로 쏘고, Space로 넘어가요') : ''); }
+/* v3.4 물방울 안에서 움직이기: 둥실 뜨는 점프(중력 0.6배), 바닥·벽에 닿으면 통통 튕김, 미끄러지듯 움직임 */
+const wgBubMe = () => wgIn() && GAME.playing && WG.st === 'b';
+const wgGravK = () => wgBubMe() ? WGC.BUBG : 1;
+function wgLandV(v) { if (!wgBubMe() || v < 1.1) return 0; if (v > 2.2) wgSplash([P.x, P.y, P.z + 0.15], 5, 0.6); return Math.min(6, v) * WGC.BUBB; }
+function wgWallB(p, h) { /* 벽에 막힌 만큼 밀려난 쪽으로 튕김 */ if (!wgBubMe()) return; const ex = p.x - (P.x + P.vx * h), ey = p.y - (P.y + P.vy * h), L = Math.hypot(ex, ey); if (L < 0.004) return; const nx = ex / L, ny = ey / L, vn = P.vx * nx + P.vy * ny; if (vn < -0.8) { P.vx -= vn * nx * (1 + WGC.BUBB); P.vy -= vn * ny * (1 + WGC.BUBB); } }
 /* 열린 창 넘기: 점프를 누르면 창틀을 넘어 반대편으로 */
 function wgVault() {
-  if (wgIn() && GAME.playing && WG.st === 'b') { P.jumpBuf = 0; return true; } /* 갇혀 있으면 점프 안 됨 */
+  if (wgBubMe()) { P.jumpBuf = 0; if (P.crouch && canStand()) setCrouch(false); P.vz = WGC.BUBJ; P.onGround = false; P.coyote = 0; return true; } /* v3.4: 물방울에 갇혀도 점프 (둥실) */
   if (!wgPlay() || WG.st !== 'a' || P.prone) return false; const n = wgWinNear(); if (!n) return false; const w = n.w, s = WGWIN.st[w.id] || 0; if (!s) return false;
   const a0 = s === 1 ? w.s0 : w.sm, a1 = s === 1 ? w.sm : w.s1; if (n.u < a0 - 0.15 || n.u > a1 + 0.15 || Math.abs(n.dv) > 1.0) return false;
   const side = Math.sign(n.dv) || 1, nx = -side * w.fr.vx, ny = -side * w.fr.vy, sp = Math.hypot(P.vx, P.vy);
@@ -8398,7 +8447,6 @@ function wgVault() {
   let x1 = 0, y1 = 0, z1 = 0, ok = false; /* 넘어가 설 자리: 열린 칸 앞에서 책상 등에 안 막힌 곳 */
   for (const dep of [0.62, 0.78, 0.95]) { for (const du of [0, 0.12, -0.12, 0.24, -0.24, 0.36, -0.36]) { const u = clamp(n.u + du, a0 + 0.27, a1 - 0.27); [x1, y1] = w.fr.to(u, w.vm - side * dep); z1 = groundZ(x1, y1, w.zs - 0.5); if (Math.abs(z1 - w.fz) <= 0.45 && !bodyHit(x1, y1, z1, PHC, PR)) { ok = true; break; } } if (ok) break; }
   if (!ok) { if (performance.now() - (WG.vaultT || 0) > 2500) { WG.vaultT = performance.now(); toast('넘어갈 자리가 막혔어요', '창 너머에 책상이 있어요 — 문으로 가요'); } return false; }
-  if (wgReG()) { const f = floorOf(z1, x1, y1), r = f > 0 ? roomAt(x1, y1, f) : null, my = wgMeP().role; if (r && WGT.some(t => t !== my && r.name === wgHomeName(t))) { toast('🚫 상대 팀 출발 방이에요', '부활 모드에서는 들어갈 수 없어요'); return false; } }
   P.vault = { t: 0, dur: 0.62, x0: P.x, y0: P.y, z0: P.z, x1, y1, z1, pk: w.zs + 0.2 }; P.jumpBuf = 0; P.vx = P.vy = 0; WG.firing = false; return true;
 }
 function wgVaultStep(dt) { const V = P.vault; if (!V) return false; V.t += dt; const k = Math.min(1, V.t / V.dur), e = k * k * (3 - 2 * k), zb = V.z0 + (V.z1 - V.z0) * k;
@@ -8416,7 +8464,7 @@ function wgFillTick(dt) {
 function wgBubNear() {
   let best = null, bd = WGC.TOUCH; const me = wgMeP();
   for (const r of RP.values()) { const pl = NET.players[r.pid] || {}; if (!r.init || pl.ws !== 'b' || !wgRoleOk(pl.role)) continue; const d = Math.min(Math.hypot(r.cur.x - P.x, r.cur.y - P.y), Math.hypot(r.tgt.x - P.x, r.tgt.y - P.y));
-    if (d >= bd || Math.abs(r.tgt.z - P.z) > 1.3) continue; const z = Math.max(P.z, r.tgt.z); if (d > 0.4 && segHit(P.x, P.y, r.tgt.x, r.tgt.y, z + 0.75, z + 1.05)) continue; bd = d; best = { pid: r.pid, k: wgMate(NET.pid, r.pid) ? 'h' : 'p' }; }
+    if (d >= bd || Math.abs(r.tgt.z - P.z) > 1.7) continue; /* 물방울이 뛰어올라도 닿음 */ const z = Math.max(P.z, r.tgt.z); if (d > 0.4 && segHit(P.x, P.y, r.tgt.x, r.tgt.y, z + 0.75, z + 1.05)) continue; bd = d; best = { pid: r.pid, k: wgMate(NET.pid, r.pid) ? 'h' : 'p' }; }
   return best;
 }
 function wgInteract() { /* E·상호작용 버튼: 팡/헬프 → 창문 */
@@ -8432,20 +8480,27 @@ function wgActUI(btn) { /* 상호작용 버튼 글자 (휴대폰) */
   if (!t) return false; /* 물총 대상이 없으면 짚라인·엘리베이터 등 원래 버튼 그대로 */
   btn.hidden = false; setT(btn, t); btn.classList.toggle('hunt', !!b); btn.classList.remove('idle'); return true;
 }
-/* ── 출발 방(부활 모드: 상대 팀은 못 들어감) ── */
-const WGHOME = { im: null };
+/* ── 진영 표시와 울타리 — v3.4 (12/27 선생님): 상대 진영에도 들어갈 수 있음(대신 다시 시작 5초 무적). 준비 시간·부활 대기 때만 우리 진영 안에서 기다림 ── */
+const WGHOME = { im: null, key: '', wall: null };
 function wgHomeTick() {
-  const on = wgG() && !wgFFA(); /* 개인전은 출발 방이 없음 */ if (!on) { if (WGHOME.im) WGHOME.im.visible = false; return; }
-  if (!WGHOME.im) { const g = new THREE.Group(); for (const t of WGT) { const r = ROOMS.find(q => q.name === wgHomeName(t)); if (!r) continue; const [x0, y0] = r.fr.to(r.a0, r.b0), [x1, y1] = r.fr.to(r.a1, r.b1);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.5, r.a1 - r.a0 - 0.3), Math.max(0.5, Math.abs(r.b1 - r.b0) - 0.3)), new THREE.MeshBasicMaterial({ color: ROLE[t].c, transparent: true, opacity: 0.22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-      m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(r.fr.uy, r.fr.ux); m.rotation.x = -Math.PI / 2; m.position.copy(W3((x0 + x1) / 2, (y0 + y1) / 2, FL(r.f) + 0.07)); m.renderOrder = 8; g.add(m); }
+  const on = wgG() && !wgFFA(); /* 개인전은 진영이 없음 */ if (!on) { if (WGHOME.im) WGHOME.im.visible = false; return; }
+  const key = wgHzKey(wgCfg(), areaNow());
+  if (WGHOME.key !== key) { WGHOME.key = key; if (WGHOME.im) { scene.remove(WGHOME.im); WGHOME.im.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+    const g = new THREE.Group(); WGHOME.wall = {}; WGHZ[key].forEach((H, i) => { const t = WGT[i], M = (op, k) => new THREE.MeshBasicMaterial({ color: ROLE[t].c, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k });
+      if (H.rm) { const r = ROOMS.find(q => q.name === H.rm); if (!r) return; const [x0, y0] = r.fr.to(r.a0, r.b0), [x1, y1] = r.fr.to(r.a1, r.b1);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.5, r.a1 - r.a0 - 0.3), Math.max(0.5, Math.abs(r.b1 - r.b0) - 0.3)), M(0.22, 4));
+        m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(r.fr.uy, r.fr.ux); m.rotation.x = -Math.PI / 2; m.position.copy(W3((x0 + x1) / 2, (y0 + y1) / 2, FL(r.f) + 0.07)); m.renderOrder = 8; g.add(m); return; }
+      const d = new THREE.Mesh(new THREE.CircleGeometry(H.R, 48), M(0.26, 4)), e = new THREE.Mesh(new THREE.RingGeometry(H.R - 0.16, H.R, 64), M(0.9, 6)), w = new THREE.Mesh(new THREE.CylinderGeometry(H.R, H.R, 1.1, 48, 1, true), M(0.2, 0));
+      for (const m of [d, e]) { m.rotation.x = -Math.PI / 2; m.position.copy(W3(H.x, H.y, m === d ? 0.1 : 0.12)); m.renderOrder = 2; g.add(m); } w.position.copy(W3(H.x, H.y, 0.55)); w.renderOrder = 4; g.add(w); WGHOME.wall[t] = w; });
     scene.add(g); WGHOME.im = g; }
-  WGHOME.im.visible = true;
+  WGHOME.im.visible = true; const my = wgMeP().role; for (const t in WGHOME.wall) WGHOME.wall[t].visible = !GAME.playing || (t === my && WG.st === 'r'); /* 기다리는 동안만 울타리 */
 }
-function wgBarrier() {
-  if (!wgIn() || P.vault || wgFFA()) { WG.prevOk = false; return; } const my = wgMeP().role, home = wgHomeName(my), f = floorOf(P.z, P.x, P.y), r = f > 0 ? roomAt(P.x, P.y, f) : null;
-  const keep = GAME.phase === 'count' || (GAME.playing && WG.st === 'r'), bad = keep ? !(r && r.name === home) : GAME.playing && wgReG() && !!r && WGT.some(t => t !== my && r.name === wgHomeName(t));
-  if (bad) { if (WG.prevOk && Math.abs(P.z - WG.prevZ) < 1.5) { P.x = WG.prevX; P.y = WG.prevY; P.z = WG.prevZ; P.visZ = P.z; P.vx = P.vy = 0; P.vz = Math.max(0, P.vz || 0); } else respawn(roomSpot(home)); if (performance.now() - WG.barT > 3000) { WG.barT = performance.now(); keep ? toast('출발 방 안에서 기다려요', GAME.phase === 'count' ? '시작하면 나갈 수 있어요' : '다시 시작하면 나갈 수 있어요') : toast('🚫 상대 팀 출발 방이에요', '부활 모드에서는 들어갈 수 없어요'); } }
+function wgBarrier() { /* v3.4: 풀리는 때는 시계로 정함 — 전에는 선생님 화면이 보내는 '시작' 신호(meta/phase)를 기다려서, 선생님 탭이 가려져 신호가 늦으면 판이 시작됐는데도 못 나갔음 (12/27 판: 36초) */
+  if (!wgIn() || P.vault || wgFFA() || (GAME.playing && WG.st !== 'r')) { WG.prevOk = false; return; } const my = wgMeP().role, H = wgHome(my);
+  if (!wgAtH(H, P.x, P.y, P.z)) { const d = H.rm ? 1e9 : Math.hypot(P.x - H.x, P.y - H.y);
+    if (d < H.R + 2.5 && P.z < 2.5) { const k = (H.R - 0.01) / d; P.x = H.x + (P.x - H.x) * k; P.y = H.y + (P.y - H.y) * k; } /* 둥근 진영: 테두리를 따라 미끄러짐 */
+    else if (H.rm && WG.prevOk && Math.abs(P.z - WG.prevZ) < 1.5) { P.x = WG.prevX; P.y = WG.prevY; P.z = WG.prevZ; P.visZ = P.z; P.vx = P.vy = 0; P.vz = Math.max(0, P.vz || 0); } else respawn(wgHomeSpot(my));
+    if (performance.now() - WG.barT > 3000) { WG.barT = performance.now(); toast(`우리 진영(${H.n}) 안에서 기다려요`, GAME.playing ? '다시 시작하면 나갈 수 있어요' : '시작하면 나갈 수 있어요'); } }
   WG.prevX = P.x; WG.prevY = P.y; WG.prevZ = P.z; WG.prevOk = true;
 }
 /* 세면대 위 💧 표시 (물총 판에서만, 가까우면) */
@@ -8458,16 +8513,16 @@ function wgSinkTick(dt) {
 }
 
 /* ── 봇 (연습판·빈자리 채우기): 가까운 상대에게 다가가 쏘고, 물이 떨어지면 제자리 장전(가까운 상대에게서 물러남), 갇힌 친구는 헬프·갇힌 상대는 팡
-   v3.0c: 부활 모드에서는 상대 팀 출발 방에 안 들어가고, 출발 방 안에 있는 상대는 노리지 않음 (12/21 판: 파랑 봇이 도서실 안에서 빨강을 37번 가둠) ── */
-const WGHR = {}; function wgInHomeOf(t, x, y, z) { const nm = wgHomeName(t), r = WGHR[nm] || (WGHR[nm] = ROOMS.find(q => q.name === nm)); if (!r || Math.abs(z - FL(r.f)) > 1.6) return false; const [u, v] = r.fr.inv(x, y); if (u < Math.min(r.a0, r.a1) - 1 || u > Math.max(r.a0, r.a1) + 1 || v < Math.min(r.b0, r.b1) - 1 || v > Math.max(r.b0, r.b1) + 1) return false; /* v3.3: 멀면 바로 끝 */ const f = floorOf(z, x, y); const q = f > 0 ? roomAt(x, y, f) : null; return !!q && q.name === r.name; }
+   v3.4: 사람과 같게 상대 진영에도 들어감 (다시 시작 5초 무적). 싸울 상대가 없으면 상대 진영에서 나옴 ── */
 function wgPosPid(pid) { if (pid === NET.pid && NET.on) return { x: P.x, y: P.y, z: P.z, c: P.prone ? 2 : P.crouch ? 1 : 0 }; const b = BOTS.find(o => o.pid === pid); if (b) return { x: b.x, y: b.y, z: botZ(b), c: 0 }; const r = RP.get(pid); if (r && r.init) return { x: r.tgt.x, y: r.tgt.y, z: r.tgt.z, c: r.c || 0 }; const q = (BOARD.pos || {})[pid]; return q ? { x: q.x, y: q.y, z: q.z || 0, c: q.c || 0 } : null; }
 function wgBotLos(a, b) { const e = [a.x, a.y, a.z + 1.35], tz = b.z + (b.c === 2 ? 0.35 : b.c ? 0.8 : 1.2), dx = b.x - e[0], dy = b.y - e[1], dz = tz - e[2], L = Math.hypot(dx, dy, dz) || 1; return wgRayWorld(e[0], e[1], e[2], dx / L, dy / L, dz / L, 0.35, L - 0.35) >= L - 0.35 - 1e-6; }
+function wgHNav(H) { if (!H.rm) return navSnap(H.x, H.y, 0.1, 4); const r = ROOMS.find(q => q.name === H.rm); return r ? navSnap(...r.fr.to((r.a0 + r.a1) / 2, (r.b0 + r.b1) / 2), FL(r.f), 6) : -1; }
 function wgBotBrain(b, me, area) { /* botBrain 대신 (0.4초마다) */
   const S = wgBotS(b.pid); if (!S) return; if (S.st !== 'a' || !GAME.playing) { b.path = null; b.wantPath = false; b.s = 0; return; }
   const ps = PLS(), W = WGW[S.w], pos = { x: b.x, y: b.y, z: botZ(b) }; let tgt = null, td = 1e9, bubE = null, bubF = null, bd = 1e9, fd = 1e9;
   const ffa = me.role === 'zF';
   for (const k in ps) { const pl = ps[k]; if (!pl || !wgRoleOk(pl.role) || k === b.pid) continue; const q = wgPosPid(k); if (!q) continue; const d = Math.hypot(q.x - pos.x, q.y - pos.y) + Math.abs(q.z - pos.z) * 3, ws = pl.ws || 'a';
-    if (ffa || pl.role !== me.role) { if (!ffa && wgReG() && wgInHomeOf(pl.role, q.x, q.y, q.z)) continue; if (ws === 'a' && d < td && (pl.winv || 0) < snow()) { td = d; tgt = { k, q, d }; } else if (ws === 'b' && d < bd) { bd = d; bubE = { k, q }; } }
+    if (ffa || pl.role !== me.role) { if (ws === 'a' && d < td && (pl.winv || 0) < snow()) { td = d; tgt = { k, q, d }; } else if (ws === 'b' && d < bd) { bd = d; bubE = { k, q }; } }
     else if (ws === 'b' && d < fd) { fd = d; bubF = { k, q }; } }
   S.tgt = tgt && tgt.d < 45 ? tgt.k : null; if (ffa) bubF = null;
   const go = (q, run) => { b.run = run && (b.stam ?? 1) > 0.35; /* v3.3: 상대가 움직일 때마다 길을 버리고 새로 찾던 것 → 많이(2 m, 멀면 거리의 15%) 움직였을 때만, 새 길이 나올 때까지는 가던 길로 (전에는 길찾기가 1초에 40번, 그동안 봇이 멈춰 섬) */
@@ -8480,7 +8535,7 @@ function wgBotBrain(b, me, area) { /* botBrain 대신 (0.4초마다) */
   if (tgt) { const pref = S.w === 's' ? 4 : S.w === 'n' ? 24 : 12, see = tgt.d < W.range + 6 && wgBotLos(pos, tgt.q); b.wgSee = see;
     if (see && tgt.d < pref + 3) { if (Math.random() < 0.35) { const a = Math.random() * Math.PI * 2, q = { x: pos.x + Math.cos(a) * 2.5, y: pos.y + Math.sin(a) * 2.5, z: pos.z }; go(q, false); } else { b.path = null; b.s = 0; } }
     else go(tgt.q, tgt.d > 20); return; }
-  if (!b.path && !b.wantPath) { const home = ffa ? null : ROOMS.find(q => q.name === wgHomeName(WGT.find(t => t !== me.role))); const n = home && !wgReG() && Math.random() < 0.5 ? navSnap(...home.fr.to((home.a0 + home.a1) / 2, (home.b0 + home.b1) / 2), FL(home.f), 6) : heatPick('r', area); if (n >= 0) botGo(b, n, area); b.run = true; }
+  if (!b.path && !b.wantPath) { const H = ffa ? null : wgHome(WGT.find(t => t !== me.role)), n = H && Math.random() < (wgReG() ? 0.35 : 0.5) && !wgAtH(H, pos.x, pos.y, pos.z) ? wgHNav(H) : heatPick('r', area); if (n >= 0) botGo(b, n, area); b.run = true; }
 }
 function wgBotTick(dt) { /* 매 프레임: 내가 맡은 봇의 체력·쏘기 */
   if (!wgG() || !BOTS.length) return;
@@ -8490,11 +8545,10 @@ function wgBotTick(dt) { /* 매 프레임: 내가 맡은 봇의 체력·쏘기 *
     if (WGW[pl.wp] && pl.wp !== S.w && (GAME.phase === 'count' || S.st === 'r')) { S.w = pl.wp; S.ammo = WGW[S.w].mag; }
     if (!GAME.playing) continue; wgLife(S, dt); S.touchCd -= dt;
     if (S.st === 'a') { const W0 = WGW[S.w]; if (S.fill > 0) { S.fill += dt; if (S.fill >= W0.rl) { S.fill = 0; S.ammo = W0.mag; } } else if (S.ammo <= 0 || (!S.tgt && S.ammo < W0.mag * 0.5)) S.fill = 0.001; } else S.fill = 0; /* v3.0c 제자리 장전 */
-    if (wgReG() && S.st === 'a' && pl.role !== 'zF') { const e = WGT.find(t => t !== pl.role), bz = botZ(b); if (wgInHomeOf(e, b.x, b.y, bz)) { if (b.wgPrev && !wgInHomeOf(e, b.wgPrev[0], b.wgPrev[1], b.wgPrev[2])) { b.x = b.wgPrev[0]; b.y = b.wgPrev[1]; } else { const sp = roomSpot(wgHomeName(pl.role)); if (sp) { b.x = sp.X; b.y = sp.Y; b.z = sp.Z; b.port = null; } } b.path = null; b.wantPath = false; b.s = 0; } else b.wgPrev = [b.x, b.y, bz]; } /* 부활 모드: 상대 출발 방에 못 들어감 (사람과 같게) */
     if (b.wgF === undefined) b.wgF = 0;
     if (S.st !== 'a') { b.s = 0; b.path = null; continue; }
     S.cd -= dt; S.react -= dt; const W = WGW[S.w]; if (!S.tgt || S.ammo <= 0 || S.fill > 0 || S.cd > 0) continue;
-    const q = wgPosPid(S.tgt), tp = PLS()[S.tgt] || {}; if (!q || (tp.ws || 'a') !== 'a' || (wgReG() && tp.role !== 'zF' && wgInHomeOf(tp.role, q.x, q.y, q.z))) { S.tgt = null; continue; }
+    const q = wgPosPid(S.tgt), tp = PLS()[S.tgt] || {}; if (!q || (tp.ws || 'a') !== 'a') { S.tgt = null; continue; }
     const pos = { x: b.x, y: b.y, z: botZ(b) }, d = Math.hypot(q.x - pos.x, q.y - pos.y, q.z - pos.z); if (d > W.range) continue;
     S.losT = (S.losT || 0) - dt; if (S.losT <= 0) { S.losT = 0.25; S.los = wgBotLos(pos, q); } if (!S.los) { S.react = 0.35; continue; } if (S.react > 0) continue;
     b.wgFace = Math.atan2(q.y - pos.y, q.x - pos.x); b.wgFaceT = performance.now() + 900; b.wgP = -Math.atan2(q.z + 1 - pos.z - 1.2, Math.hypot(q.x - pos.x, q.y - pos.y)); b.b = b.wgFace;
@@ -8511,21 +8565,25 @@ function wgBotTick(dt) { /* 매 프레임: 내가 맡은 봇의 체력·쏘기 *
 const wgIsFfaG = g => (((g || {}).cfg) || {}).wt === 'ffa';
 function wgFfaRooms() { return ROOMS.filter(r => (r.kind === 'class' || r.kind === 'room' || r.kind === 'rest' || r.kind === 'big') && !/샤워|화장|경비|등사|서고/.test(r.name)); }
 const wgFfaD = (a, b) => Math.hypot(a.X - b.X, a.Y - b.Y) + Math.abs(a.Z - b.Z) * 4; /* 다른 층은 더 멀게 */
-function wgFfaSpots(n) { /* 선생님 화면: 서로 가장 먼 방들을 골라 한 명씩 (같은 방 안 됨) */
-  const R0 = shuffle(wgFfaRooms().slice()), C = []; for (const r of R0) { const sp = roomSpot(r.name); if (sp) C.push({ ...sp, room: r.name }); }
-  const out = []; if (!C.length) return Array.from({ length: n }, () => spotIn('all'));
-  out.push(C.splice(Math.floor(Math.random() * C.length), 1)[0]);
-  while (out.length < n) { if (!C.length) { const r = R0[out.length % R0.length], sp = r && roomSpot(r.name); out.push(sp ? { ...sp, room: r.name } : spotIn('all')); continue; } /* 방보다 사람이 많으면 다시 처음 방부터 */
-    let bi = 0, bd = -1; for (let i = 0; i < C.length; i++) { let m = 1e9; for (const o of out) m = Math.min(m, wgFfaD(C[i], o)); if (m > bd) { bd = m; bi = i; } } out.push(C.splice(bi, 1)[0]); }
-  return shuffle(out).map(o => ({ X: o.X, Y: o.Y, Z: o.Z, yaw: o.yaw || Math.random() * Math.PI * 2 }));
-}
-function wgFfaAssign(ids, up, t0) { const sp = wgFfaSpots(ids.length), tm = {}; ids.forEach((k, i) => { tm[k] = 'zF'; up[`players/${k}/role`] = 'zF'; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; up[`players/${k}/spot`] = sp[i]; up[`players/${k}/winv`] = t0 + WGC.INVF; }); return tm; }
-function wgFfaSpot(pid) { /* 다시 나올 자리: 살아 있는 누구와도 멀고, 아무도 바로 보지 못하는 방 */
-  const others = []; for (const k in PLS()) { if (k === pid) continue; const pl = PLS()[k]; if (!pl || pl.role !== 'zF' || pl.ws === 'o' || pl.ws === 'r') continue; const q = wgPosPid(k); if (q) others.push({ X: q.x, Y: q.y, Z: q.z }); }
-  const R0 = shuffle(wgFfaRooms().slice()).slice(0, 28); let best = null, bs = -1;
-  for (const r of R0) { const sp = roomSpot(r.name); if (!sp) continue; let m = 1e9, seen = false; for (const o of others) { const d = wgFfaD(sp, o); m = Math.min(m, d); if (!seen && d < 45 && Math.abs(sp.Z - o.Z) < 2 && !segHit(sp.X, sp.Y, o.X, o.Y, sp.Z + 1.3, sp.Z + 1.5)) seen = true; } const sc = seen ? m * 0.2 : m; if (sc > bs) { bs = sc; best = sp; } }
-  return best || spotIn('all');
-}
+/* v3.4 (12/27 선생님): 개인전 자리는 사람들과 '조금 떨어진' 곳(가장 가까운 사람과 약 22 m, 바로 안 보이는 곳) — 전에는 가장 먼 방만 골라 인원이 적으면 서로 못 만났음. 밖에서만 하는 범위면 운동장·마당에서 */
+function wgFfaCand(area) {
+  if (!wgOutA(area)) return wgFfaRooms().map(r => { const [X, Y] = r.fr.to((r.a0 + r.a1) / 2, (r.b0 + r.b1) / 2); return { X, Y, Z: FL(r.f), room: r.name }; });
+  const out = []; for (let k = 0; k < 900 && out.length < 70; k++) { const [X, Y] = randIn(YARD); if (!inYard(X, Y)) continue; const z = groundZ(X, Y, 0.5); if (z > 0.45 || pointBlocked(X, Y, z + 0.5, 0.35) || pointBlocked(X, Y, z + 1.0, 0.35)) continue; if (NAV.ready && navSnap(X, Y, z, 1) < 0) continue; if (out.some(o => Math.hypot(o.X - X, o.Y - Y) < 5)) continue; out.push({ X, Y, Z: z }); }
+  return out; }
+const wgFfaSeen = (a, L) => L.some(o => Math.abs(a.Z - o.Z) < 2 && Math.hypot(a.X - o.X, a.Y - o.Y) < 45 && !segHit(a.X, a.Y, o.X, o.Y, a.Z + 1.3, a.Z + 1.5));
+function wgFfaPick(C, others, ideal) { /* 후보 가운데: 가장 가까운 사람과 ideal m쯤 떨어지고 아무도 바로 못 보는 곳. 모두 보이는 곳뿐이면(운동장) 더 멀리 */
+  const at = c => { const p = c.room ? roomSpot(c.room) : { X: c.X, Y: c.Y, Z: c.Z, yaw: openYaw(c.X, c.Y, c.Z) }; return p && { ...p, c }; }; if (!C.length) return null; if (!others.length) return at(C[Math.floor(Math.random() * C.length)]);
+  for (const c of C) { let m = 1e9; for (const o of others) m = Math.min(m, wgFfaD(c, o)); c.m = m; c.q = (m < 12 ? 100 - m : 0) + Math.abs(m - ideal) + Math.random() * 5; }
+  const L = C.slice().sort((a, b) => a.q - b.q); let n = 0; for (const c of L) { if (c.m < 12 || ++n > 14) break; if (wgFfaSeen(c, others)) continue; const p = at(c); if (p && !wgFfaSeen(p, others) && others.every(o => wgFfaD(p, o) >= 12)) return p; }
+  return at(L.slice().sort((a, b) => Math.abs(a.m - 36) - Math.abs(b.m - 36))[0]); }
+function wgFfaSpots(n, area) { /* 처음 자리: 한 명씩 놓을 때마다 이미 놓인 사람들과 조금 떨어지게 (같은 방 안 됨) */
+  let C = wgFfaCand(area); const C0 = C.slice(), out = [];
+  while (out.length < n) { if (!C.length) C = C0.slice(); /* 자리보다 사람이 많으면 다시 처음부터 */ const p = wgFfaPick(C, out, 24); if (!p) { out.push(spotIn(area || 'all')); continue; } C = C.filter(c => c !== p.c); out.push(p); }
+  return shuffle(out).map(o => ({ X: o.X, Y: o.Y, Z: o.Z || 0, yaw: o.yaw || Math.random() * Math.PI * 2 })); }
+function wgFfaAssign(ids, up, t0, area) { const sp = wgFfaSpots(ids.length, area), tm = {}; ids.forEach((k, i) => { tm[k] = 'zF'; up[`players/${k}/role`] = 'zF'; up[`players/${k}/score`] = 0; up[`players/${k}/gold`] = 0; up[`players/${k}/gim`] = 0; up[`players/${k}/spot`] = sp[i]; up[`players/${k}/winv`] = t0 + WGC.INVF; }); return tm; }
+function wgFfaSpot(pid) { /* 다시 나올 자리: 살아 있는 사람들과 조금 떨어지고, 아무도 바로 보지 못하는 곳 */
+  const others = []; for (const k in PLS()) { if (k === pid) continue; const pl = PLS()[k]; if (!pl || pl.role !== 'zF' || pl.ws === 'o' || pl.ws === 'r' || pl.online === false) continue; const q = wgPosPid(k); if (q) others.push({ X: q.x, Y: q.y, Z: q.z }); }
+  const a = areaNow(); return wgFfaPick(wgFfaCand(a), others, 22) || spotIn(a); }
 function wgFfaSort(players, ps, g) { const rk = wgFfaRank(ps, g); return players.slice().sort((a, b) => { const i = rk.indexOf(a.pid), j = rk.indexOf(b.pid); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }); } /* 결과 목록을 개인전 순위대로 */
 const wgFfaKeys = (p, re) => { const sv = p.ws !== 'o' && p.ws !== 'b' ? 1 : 0, pg = +p.score || 0, kn = +p.wk || 0, wd = -(+p.wd || 0); return re ? [pg, wd, kn] : [sv, pg, kn, wd]; }; /* v3.2: 순위와 비김을 같은 기준으로 — (부활) 팡 → 덜 갇힘 → 가둠 · (기본) 살아남음 → 팡 → 가둠 → 덜 갇힘 */
 function wgFfaCmp(A, B, re) { const a = wgFfaKeys(A, re), b = wgFfaKeys(B, re); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return { d: b[i] - a[i], i }; return { d: 0, i: -1 }; }
@@ -8547,7 +8605,7 @@ function wgJudge(ps, g, now) {
     if (!C.d) return { w: 'draw', why: `시간 종료 — ${nm(a)}·${nm(b)} 팡 ${+ps[a].score || 0}개, 가둠·갇힘까지 모두 같아 무승부 · ${txt}` };
     const by = (re ? ['팡이 가장 많은', '팡이 같아 덜 갇힌', '팡·갇힘이 같아 더 많이 가둔'] : ['끝까지 살아남은', '살아남은 친구 중 팡이 가장 많은', '팡이 같아 더 많이 가둔', '팡·가둠이 같아 덜 갇힌'])[C.i];
     return { w: a, why: `시간 종료 — ${by} ${nm(a)} 우승 · ${txt}` }; }
-  if (!re && now >= g.t0 + 1500 && L.every(o => o.n)) { const dA = L[0].up === 0, dB = L[1].up === 0; /* 기본: 한 팀이 모두 갇히거나 터지면 바로 끝 (갇힌 친구는 우리 팀만 살릴 수 있음) */
+  if (!re && now >= g.t0 + 1500 && L.every(o => o.n)) { const dA = L[0].up + L[0].bub === 0, dB = L[1].up + L[1].bub === 0; /* 기본: 한 팀이 모두 터지면 끝 — v3.4: 갇힌 친구는 저절로 풀릴 수 있으므로 기다림 (전에는 1 대 1에서 한 번 갇히면 바로 끝났음) */
     if (dA && dB) return L[0].pang === L[1].pang ? { w: 'draw', why: '두 팀 모두 터졌어요 — ' + txt } : { w: L[0].pang > L[1].pang ? 'zA' : 'zB', why: '두 팀 모두 터졌어요 → 팡이 많은 팀 — ' + txt };
     if (dA || dB) return { w: dA ? 'zB' : 'zA', why: `${ROLE[dA ? 'zA' : 'zB'].n}이 모두 터졌어요 — ${txt}` }; }
   if (!over) return null;
@@ -8565,12 +8623,13 @@ function wgHost(root, g, now) {
   if (now - WGH.t < 500) return; WGH.t = now; const ps = BOARD.players || {}, up = {}, re = (g.cfg || {}).wm === 're';
   const ffa = wgIsFfaG(g), bubMs = ffa ? WGC.BUBF : WGC.BUB;
   if (!WGH.cap && now >= g.t0) { WGH.cap = 1; for (const t of (ffa ? ['zF'] : WGT)) { const K = Object.keys(ps).filter(k => ps[k].role === t && !ps[k].bot), cap = 2 * Math.max(1, Math.floor(K.length / 4)); K.filter(k => ps[k].wp === 'n').slice(cap).forEach(k => { up[`players/${k}/wp`] = 'r'; }); } }
-  for (const k in ps) { const p = ps[k]; if (p.ws === 'b' && p.wbT && now - p.wbT > bubMs + 3500) { up[`players/${k}/ws`] = re ? 'r' : 'o'; up[`players/${k}/wbT`] = null; up[`players/${k}/wby`] = null; if (re) up[`players/${k}/wrT`] = now + WGC.RESP;
+  for (const k in ps) { const p = ps[k]; if (p.ws === 'b' && p.wbT && now - p.wbT > bubMs + 3500) { if ((+p.wst || 0) < WGC.STK - 1) { const n = (+p.wst || 0) + 1; Object.assign(up, { [`players/${k}/ws`]: null, [`players/${k}/wbT`]: null, [`players/${k}/wby`]: null, [`players/${k}/wst`]: n, [`whp/${k}`]: WGC.HELPHP }); root.child('ev').push({ k: 'wfree', f: null, to: k, n, t: now }); continue; } /* 삼진아웃 */ up[`players/${k}/wst`] = null; up[`players/${k}/ws`] = re ? 'r' : 'o'; up[`players/${k}/wbT`] = null; up[`players/${k}/wby`] = null; if (re) up[`players/${k}/wrT`] = now + WGC.RESP;
       if (p.wby && ps[p.wby] && (ffa ? p.wby !== k : ps[p.wby].role !== p.role)) root.child(`players/${p.wby}/score`).transaction(c => (+c || 0) + 1).catch(() => { }); root.child('ev').push({ k: 'wpang', f: p.wby || null, to: k, auto: true, t: now }); } }
   if (Object.keys(up).length) root.update(up).catch(() => { });
 }
 function wgFeedTxt(e) { const nm = k => (BOARD.players[k] || {}).name || '?', te = k => (ROLE[(BOARD.players[k] || {}).role] || {}).e || '';
   if (e.k === 'wpang') return e.auto ? `💥 ${te(e.to)}${nm(e.to)} 저절로 터짐${e.f ? ` (${te(e.f)}${nm(e.f)} +1)` : ''}` : `💥 ${te(e.f)}${nm(e.f)} → ${te(e.to)}${nm(e.to)} 팡!`;
+  if (e.k === 'wfree') return `🫧 ${te(e.to)}${nm(e.to)} 물방울에서 빠져나옴 (${+e.n || 1}/${WGC.STK - 1})`;
   if (e.k === 'whelp') return `🫧 ${te(e.f)}${nm(e.f)} → ${te(e.to)}${nm(e.to)} 헬프`; return null; }
 
 /* ── 기존 코드에 끼운 고리들 ── */
@@ -8586,7 +8645,9 @@ function wgNetRate(near) { /* v3.1: 가까운 상대(35 m)가 있고 움직이�
   const act = Math.abs(P.speed) > 0.3 || WG.firing || WG.aim || !P.onGround; return ne < 35 ? (act ? 0.05 : 0.1) : ne < 70 ? 0.1 : 0.22; }
 function wgPk(pk) { if (!wgIn()) return; pk.p = +P.pitch.toFixed(2); pk.f = WG.fn; WG.rate = wgNetRate() || 0.22; pk.ri = Math.round(WG.rate * 1000); }
 function wgMiniShow(r) { /* 기본 모드 마지막 2분(짧은 판은 1분·30초): 모두의 위치가 미니맵에 · 개인전은 그 전에는 아무도 안 보임 */ if (!wgIn()) return null; const pl = NET.players[r.pid] || {}, ffa = wgFFA(); if (!WG.rev || (wgReG() && !ffa)) return ffa ? false : null; return wgRoleOk(pl.role) && (pl.ws || 'a') !== 'o' && pl.ws !== 'r' ? true : ffa ? false : null; }
-function wgMini(mg, px, py, myF) { }
+function wgMini(mg, px, py, myF) { /* v3.4: 두 팀 진영 자리 */
+  if (!wgIn() || wgFFA()) return; WGHZ[wgHzKey(wgCfg(), areaNow())].forEach((H, i) => { let x = H.x, y = H.y, f = 0; if (H.rm) { const r = ROOMS.find(q => q.name === H.rm); if (!r) return; [x, y] = r.fr.to((r.a0 + r.a1) / 2, (r.b0 + r.b1) / 2); f = r.f; }
+    const a = (x - BX0) * BS - px, b = (BY1 - y) * BS - py; if (Math.hypot(a, b) > 160) return; mg.globalAlpha = f === myF ? 1 : 0.5; mg.fillStyle = ROLE[WGT[i]].c; mg.beginPath(); mg.moveTo(a - 5, b + 12); mg.lineTo(a - 5, b - 13); mg.lineTo(a + 12, b - 6); mg.lineTo(a - 2, b + 1); mg.lineTo(a - 2, b + 12); mg.closePath(); mg.fill(); mg.lineWidth = 1.5; mg.stroke(); mg.lineWidth = 2.5; mg.globalAlpha = 1; }); }
 function wgBg(dt) { /* v3.0c: 선생님 화면이 느리거나 가려져 그리기가 멈춰도(워커 박자) 봇 체력·쏘기·맞힘 보내기는 계속 */ WG.pid = NET.pid; wgSubs(); if (!wgG()) return; if (GAME.t0 !== WG.t0) wgNewGame(); wgBotTick(dt); wgFlush(dt); } /* v3.0c: 세면대 💧 표시 없앰 (제자리 장전) */
 function wgHideMe() { if (!wgIn()) return; if (WG.st === 'o' || wgSnipe()) AV.visible = false; else if (WG.invT > snow() || WG.st === 'r') AV.visible = AV.visible && ((performance.now() / 90) | 0) % 2 === 0;
   const k = WG.shake || 0; if (k > 0.002) { const t = performance.now() / 1000; camera.rotateX(Math.sin(t * 71) * k * 0.6); camera.rotateY(Math.sin(t * 53 + 1) * k * 0.45); camera.rotateZ(Math.sin(t * 37 + 2) * k * 0.3); } } /* 쏠 때·팡·헬프·맞을 때 화면 흔들림 */
@@ -8603,7 +8664,7 @@ function wgTick(dt) {
       if (WG.pingSent && pn - WG.pingSent > 1500) WG.ping = Math.max(WG.ping, Math.min(999, pn - WG.pingSent)); /* 대답이 늦으면 그만큼 */
       WG.pingT -= dt; if (WG.pingT <= 0 && (!WG.pingSent || pn - WG.pingSent > 8000)) { WG.pingT = 2; const id = ++WG.pingN; WG.pingSent = pn; try { wgRoot().child('wpg/' + NET.pid).set(tn).then(() => { if (id !== WG.pingN) return; const v = clamp(performance.now() - pn, 1, 999); WG.pingSent = 0; WG.ping = WG.ping && WG.ping < 900 ? WG.ping * 0.6 + v * 0.4 : v; }).catch(() => { }); } catch (e) { } } }
     WG.nsT -= dt; if (WG.nsT <= 0 && GAME.playing) { WG.nsT = 10; const A = WG.ack, RS = WG.rs || {}; try { wgRoot().child('wnet/' + NET.pid).set({ ok: A.ok, dmg: Math.round(A.dmg), rej: A.rej, why: A.why, rn: RS.n || 0, rr: RS.rej || 0, rwhy: RS.why || {}, ping: Math.round(WG.ping), fps: Math.round(WG.fps), t: Date.now() }).catch(() => { }); } catch (e) { } } } /* 점검용: 10초마다 내 판정 통계 */
-  const me = wgMeP(); if (WGW[me.wp] && me.wp !== WG.w && (GAME.phase === 'count' || WG.st === 'r' || snow() - GAME.t0 < 4000)) { WG.w = me.wp; WG.ammo = WGW[WG.w].mag; } /* 선생님 화면이 스나 인원을 맞췄을 때 */
+  const me = wgMeP(); if (WGW[me.wp] && me.wp !== WG.w && (!GAME.playing || WG.st === 'r' || snow() - GAME.t0 < 4000)) { WG.w = me.wp; WG.mags = wgMags(); WG.ammo = WGW[WG.w].mag; } /* 선생님 화면이 스나 인원을 맞췄을 때 */
   wgBarrier(); if (WGL.free && WGL.ex && !locked && !uiOpen && !wgSetOn()) look(WGL.ex * 620 * dt, 0, MOUSE_K);
   if (WG.recAcc > 0) { const r = WG.recAcc * Math.min(1, dt * 9); P.pitch = clamp(P.pitch + r, -1.15, 1.25); WG.recAcc -= r; if (WG.recAcc < 1e-4) WG.recAcc = 0; } /* 반동 70%는 저절로 돌아옴 */
   WG.shake = (WG.shake || 0) * Math.exp(-dt * 13); WG.bloom = Math.max(0, (WG.bloom || 0) - dt * (WG.firing ? 0.8 : 4)); /* 쏘다 멈추면 퍼짐이 줄어듦 */
@@ -8632,7 +8693,7 @@ function loop(now) {
   wgTick(dt); /* v3.0 물총 싸움 */
   updateDoors(P.x, P.y, P.z, dt); elvUpdate(dt); if (started && !uiOpen) ballUpdate(dt);
   GAME.playing = GAME.on && snow() >= GAME.t0; P.hold = GAME.on && !GAME.playing && (HUNT(P.role) || GAME.mode === 'zone' || (GAME.mode === 'water' && (GAME.cfg || {}).wt === 'ffa')); /* v3.1 개인전: 준비 시간에는 제자리 */ /* v3.0a 물총: 준비 시간에는 출발 방 안에서 움직임 (wgBarrier) */ /* v2.9g: 점령전은 모두 자기 팀 방에서 기다림 */
-  netSend(dt); if (!BOARD.on) rpUpdate(dt); fxUpdate(dt); botsTick(dt); demoTick(dt); itemsTick(dt); tresTick(dt); zoneTick(dt); stallUpdate(dt); jailVisTick(); funTick(); yardVisTick(); nightTick(dt); runTick(dt); catTick(dt); bangTip(); slideHint();
+  phaseKick(dt); netSend(dt); if (!BOARD.on) rpUpdate(dt); fxUpdate(dt); botsTick(dt); demoTick(dt); itemsTick(dt); tresTick(dt); zoneTick(dt); stallUpdate(dt); jailVisTick(); funTick(); yardVisTick(); nightTick(dt); runTick(dt); catTick(dt); bangTip(); slideHint();
   if (BOARD.on) {
     boardTick(raw);
     if (CAST.on) { castView(dt); if (REC.on) recFrame(); }
