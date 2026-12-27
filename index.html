@@ -51,6 +51,7 @@ body.nohint #hint{display:none!important}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<script>(function(){var K='jjs-ld',n=0,L=-1,s=0;try{n=+(sessionStorage.getItem(K)||0)}catch(e){return}var iv=setInterval(function(){if(document.readyState!=='loading'){clearInterval(iv);try{sessionStorage.removeItem(K)}catch(e){}return}var c=0,S=document.scripts;for(var i=0;i<S.length;i++)c+=S[i].textContent.length;c+=document.getElementsByTagName('*').length;if(c!==L){L=c;s=0;return}if(++s<4)return;clearInterval(iv);if(n<3){try{sessionStorage.setItem(K,n+1)}catch(e){return}location.reload()}},2000)})()</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
 <script defer src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -8048,7 +8049,7 @@ function wgFxTick(dt) {
     if (L < 0.01) { s.m.visible = false; continue; } s.m.position.copy(_fa); s.m.quaternion.setFromUnitVectors(_fy, _fd.multiplyScalar(1 / L)); s.m.scale.set(s.r, L, s.r); s.m.material.opacity = 0.9 * (1 - k * 0.6); }
   const im = WGFX.D, N = WGFX.dl.length; let any = false;
   for (let i = 0; i < N; i++) { if (WGFX.dl[i] <= 0) continue; WGFX.dl[i] -= dt; const j = i * 3; if (WGFX.dl[i] <= 0) { im.setMatrixAt(i, _fm.makeScale(0, 0, 0)); any = true; continue; }
-    WGFX.dv[j + 1] -= 9.8 * dt; WGFX.dp[j] += WGFX.dv[j] * dt; WGFX.dp[j + 1] += WGFX.dv[j + 1] * dt; WGFX.dp[j + 2] += WGFX.dv[j + 2] * dt; const sc = Math.min(1, WGFX.dl[i] * 3.5);
+    WGFX.dv[j + 1] -= 9.8 * dt; WGFX.dp[j] += WGFX.dv[j] * dt; WGFX.dp[j + 1] += WGFX.dv[j + 1] * dt; WGFX.dp[j + 2] += WGFX.dv[j + 2] * dt; const sc = Math.min(1, WGFX.dl[i] * 3.5) * clamp((Math.hypot(camera.position.x - WGFX.dp[j], camera.position.y - WGFX.dp[j + 1], camera.position.z - WGFX.dp[j + 2]) - 0.7) / 1.3, 0, 1); /* 카메라 바로 앞 물방울은 작게 */
     _fp.set(WGFX.dp[j], WGFX.dp[j + 1], WGFX.dp[j + 2]); _fs.set(sc, sc, sc); im.setMatrixAt(i, _fm.compose(_fp, _fqi, _fs)); any = true; }
   if (any) im.instanceMatrix.needsUpdate = true;
 }
@@ -8078,16 +8079,17 @@ function wgBurst(e) {
   else for (let i = 0; i < 14; i++) { const S = WGB.V[WGB.vi], j = WGB.vi; WGB.vi = (WGB.vi + 1) % 48; const a = i / 14 * Math.PI * 2, r = 0.55 + Math.random() * 0.45; S.x = x + Math.cos(a) * r; S.z = -(y + Math.sin(a) * r); S.y = z + 0.1 + Math.random() * 0.9; S.vy = 0.9 + Math.random() * 1.1; S.p = Math.random() * 6; S.l = S.m = 0.7 + Math.random() * 0.45; WGB.pl.setColorAt(j, wgIC(i % 3 ? '#5dff9e' : '#ffffff')); }
   const M = k === 'h' ? WGB.pl : WGB.sh; M.instanceColor.needsUpdate = true; if (e.f !== NET.pid && e.to !== NET.pid && k !== 'f') wgSfx3(k === 'p' ? 'pang' : 'help', x, y, z); }
 const _wbq = new THREE.Quaternion(), _wbx = new THREE.Vector3(0.6, 0.8, 0).normalize();
+const wgNearK = (x, y, z) => clamp((Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z) - 1.3) / 1.6, 0, 1); /* 카메라 바로 앞(1.3 m)은 안 그리고 3 m부터 다 보임 — 시야를 가리지 않게 */
 function wgBurstTick(dt) {
   if (!WGB.on) return; WGB.on -= dt; const end = WGB.on <= 0; if (end) WGB.on = 0; const eo = q => 1 - (1 - q) * (1 - q);
-  for (const B of WGB.L) { if (!B.g.visible) continue; B.t += dt; const t = B.t, p = B.k === 'p', h = B.k === 'h'; if (t > 1.15 || end) { B.g.visible = false; continue; }
-    { const q = Math.min(1, t / (h ? 0.4 : 0.16)), s = 1 + (h ? 0.35 : p ? 0.55 : 0.3) * eo(q); B.ball.visible = q < 1; B.ball.scale.setScalar(s); B.ball.position.y = 0.78; B.ball.material.opacity = 0.6 * (1 - q); }
-    { const q = Math.min(1, t / 0.45), s = 0.5 + (p ? 2.1 : 1.1) * eo(q); B.r1.visible = q < 1; B.r1.scale.set(s, s, 1); B.r1.position.y = 0.12; B.r1.material.opacity = 0.85 * (1 - q); }
-    if (h) for (const [R, d] of [[B.r2, 0], [B.r3, 0.16]]) { const q = clamp((t - d) / 0.7, 0, 1), s = 0.78 - 0.2 * q; R.visible = q > 0 && q < 1; R.scale.set(s, s, 1); R.position.y = 0.1 + 1.75 * eo(q); R.material.opacity = 0.95 * Math.min(1, (1 - q) * 2.2); }
-    { const q = Math.min(1, t / 0.2), o = q < 0.6 ? q / 0.6 * 1.3 : 1.3 - (q - 0.6) / 0.4 * 0.3, s = o * (p ? 1.55 : h ? 1.3 : 1.05) * B.ts; B.sp.scale.set(s, s * 0.625, 1); B.sp.position.y = 1.55 + 0.3 * B.ts + 0.35 * eo(Math.min(1, t / 0.9)); B.sp.material.opacity = t < 0.75 ? 1 : Math.max(0, 1 - (t - 0.75) / 0.35); } }
-  let a = false; for (let i = 0; i < WGB.S.length; i++) { const S = WGB.S[i]; if (S.l <= 0) continue; S.l -= dt; a = true; S.vy -= 8.5 * dt; S.x += S.vx * dt; S.y = Math.max(0.05, S.y + S.vy * dt); S.z += S.vz * dt; _wbq.setFromAxisAngle(_wbx, S.w * dt); S.q.multiply(_wbq); const k = S.l > 0 ? Math.min(1, S.l / S.m * 1.6) : 0; WGB.sh.setMatrixAt(i, _fm.compose(_fp.set(S.x, S.y, S.z), S.q, _fs.set(k, k, k))); }
+  for (const B of WGB.L) { if (!B.g.visible) continue; B.t += dt; const t = B.t, p = B.k === 'p', h = B.k === 'h'; if (t > 1.15 || end) { B.g.visible = false; continue; } const nk = wgNearK(B.x, B.z + 0.9, -B.y), nb = nk > 0.45 ? nk : 0;
+    { const q = Math.min(1, t / (h ? 0.4 : 0.16)), s = 1 + (h ? 0.35 : p ? 0.55 : 0.3) * eo(q); B.ball.visible = q < 1 && nb > 0; B.ball.scale.setScalar(s); B.ball.position.y = 0.78; B.ball.material.opacity = 0.6 * nb * (1 - q); }
+    { const q = Math.min(1, t / 0.45), s = 0.5 + (p ? 2.1 : 1.1) * eo(q); B.r1.visible = q < 1; B.r1.scale.set(s, s, 1); B.r1.position.y = 0.12; B.r1.material.opacity = 0.85 * Math.max(0.35, nk) * (1 - q); }
+    if (h) for (const [R, d] of [[B.r2, 0], [B.r3, 0.16]]) { const q = clamp((t - d) / 0.7, 0, 1), s = 0.78 - 0.2 * q; R.visible = q > 0 && q < 1 && nb > 0; R.scale.set(s, s, 1); R.position.y = 0.1 + 1.75 * eo(q); R.material.opacity = 0.95 * nb * Math.min(1, (1 - q) * 2.2); }
+    { const q = Math.min(1, t / 0.2), o = q < 0.6 ? q / 0.6 * 1.3 : 1.3 - (q - 0.6) / 0.4 * 0.3, s = o * (p ? 1.55 : h ? 1.3 : 1.05) * B.ts * (0.45 + 0.55 * nk); B.sp.scale.set(s, s * 0.625, 1); B.sp.position.y = 1.55 + 0.3 * B.ts + 0.35 * eo(Math.min(1, t / 0.9)); B.sp.material.opacity = t < 0.75 ? 1 : Math.max(0, 1 - (t - 0.75) / 0.35); } }
+  let a = false; for (let i = 0; i < WGB.S.length; i++) { const S = WGB.S[i]; if (S.l <= 0) continue; S.l -= dt; a = true; S.vy -= 8.5 * dt; S.x += S.vx * dt; S.y = Math.max(0.05, S.y + S.vy * dt); S.z += S.vz * dt; _wbq.setFromAxisAngle(_wbx, S.w * dt); S.q.multiply(_wbq); const k = S.l > 0 ? Math.min(1, S.l / S.m * 1.6) * wgNearK(S.x, S.y, S.z) : 0; WGB.sh.setMatrixAt(i, _fm.compose(_fp.set(S.x, S.y, S.z), S.q, _fs.set(k, k, k))); }
   if (WGB.sh.visible !== a) WGB.sh.visible = a; if (a) WGB.sh.instanceMatrix.needsUpdate = true; a = false;
-  for (let i = 0; i < WGB.V.length; i++) { const S = WGB.V[i]; if (S.l <= 0) continue; S.l -= dt; a = true; S.y += S.vy * dt; const q = S.l / S.m, k = S.l > 0 ? Math.min(1, q * 2, (1 - q) * 6 + 0.2) : 0; WGB.pl.setMatrixAt(i, _fm.compose(_fp.set(S.x + Math.sin(S.p + S.y * 4) * 0.06, S.y, S.z), camera.quaternion, _fs.set(k, k, k))); }
+  for (let i = 0; i < WGB.V.length; i++) { const S = WGB.V[i]; if (S.l <= 0) continue; S.l -= dt; a = true; S.y += S.vy * dt; const q = S.l / S.m, k = S.l > 0 ? Math.min(1, q * 2, (1 - q) * 6 + 0.2) * wgNearK(S.x, S.y, S.z) : 0; WGB.pl.setMatrixAt(i, _fm.compose(_fp.set(S.x + Math.sin(S.p + S.y * 4) * 0.06, S.y, S.z), camera.quaternion, _fs.set(k, k, k))); }
   if (WGB.pl.visible !== a) WGB.pl.visible = a; if (a) WGB.pl.instanceMatrix.needsUpdate = true;
 }
 function wgFlashUI(k) { const el = $('#wgFlash'); if (!el) return; el.className = ''; void el.offsetWidth; el.className = k; }
@@ -8226,7 +8228,7 @@ function wgMeAv() {
 #wgHpI{background:#4fd18b}#wgAmI{background:linear-gradient(90deg,#3aa7e6,#8fdcff)}#wgBar .g.low i{background:#ff5b4f}
 @media (pointer:coarse){#wgBar{left:auto;right:calc(12px + var(--sa-r));bottom:auto;top:calc(52px + var(--sa-t));transform:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:6px 9px}#wgBar .wn{grid-area:1/1}#wgBar #wgSetB{grid-area:1/2}#wgBar .g,#wgBar .net{grid-column:1/-1}#wgBar .g{width:118px;height:14px}#wgBar .g b{line-height:14px;font-size:11px}#wgBar .wn{font-size:13px}}
 #wgTip{position:absolute;left:50%;top:calc(50% + 44px);transform:translateX(-50%);padding:4px 11px;border-radius:10px;background:rgba(8,14,20,.66);font-weight:800;font-size:15px;white-space:nowrap}#wgTip:empty{display:none}
-#wgBig{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;padding:12px 20px;border-radius:18px;background:rgba(8,20,30,.72);border:2px solid rgba(143,220,255,.7);min-width:240px}#wgBig:empty{display:none}
+#wgBig{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;word-break:keep-all;padding:12px 20px;border-radius:18px;background:rgba(8,20,30,.72);border:2px solid rgba(143,220,255,.7);min-width:240px}#wgBig:empty{display:none}
 #wgBig b{display:block;font-size:26px;font-weight:900}#wgBig span{display:block;font-size:15px;color:#cfe9f7;margin-top:3px}#wgBig em{font-style:normal;color:#ffd84a;font-weight:900}
 #wgBig.chip{top:auto;bottom:calc(66px + var(--sa-b));display:flex;align-items:center;gap:10px;min-width:0;padding:6px 14px;border-radius:12px;border-width:1.5px;border-color:rgba(255,216,74,.8);white-space:nowrap}#wgBig.chip b{font-size:17px}#wgBig.chip span{margin:0;font-size:13px}
 body.wgOn #hint{display:none!important}
@@ -8352,7 +8354,7 @@ function wgW3UI(me) { /* 물총 세 칸 (언제든 눌러 바꿈): 지금 총은
   const full = WG.w !== 'n' && wgSnipers(me.role, NET.pid) >= wgCap(me.role), key = [WG.w, full, WG.mags.r, WG.mags.s, WG.mags.n].join('|'); if (WG.w3K === key) return; WG.w3K = key;
   for (const b of el.children) { const k = b.dataset.k; b.classList.toggle('on', k === WG.w); b.classList.toggle('off', k === 'n' && full); b.classList.toggle('dry', k !== WG.w && (WG.mags[k] ?? 1) < 1); } }
 function wgPickUI() {
-  const el = $('#wgPick'), me = wgMeP(), cnt = !GAME.playing, show = wgIn() && (cnt || WG.st === 'r'); wgW3UI(me);
+  const el = $('#wgPick'), me = wgMeP(), cnt = !GAME.playing, show = wgIn() && (cnt || (WG.st === 'r' && !WG.popT)); wgW3UI(me);
   if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('wgPk', show); } if (!show) return;
   const used = wgSnipers(me.role, NET.pid), cap = wgCap(me.role), left = cnt ? Math.ceil((GAME.t0 - snow()) / 1000) : Math.ceil((WG.respT - snow()) / 1000);
   const key = [WG.w, used, cap, left, mobile].join('|'); if (key === WG.pickK) return; WG.pickK = key;
@@ -8367,6 +8369,7 @@ function wgBig() {
   if (wgIn() && GAME.playing) { const now = snow();
     const ffa = wgFFA();
     if (WG.st === 'b') html = `<b>🫧 갇혔어요! <em>${Math.max(0, Math.ceil((wgBubMs(NET.pid) - (now - WG.bubT)) / 1000))}</em></b><span>${WG.stk < WGC.STK - 1 ? `팡 안 당하고 버티면 풀려나요 (${WG.stk + 1}번째 · ${WGC.STK}번째는 터져요)` : '세 번째예요 — 이번엔 시간이 지나면 터져요!'}<br>${ffa ? '뛰면서 도망가요!' : '뛰면서 피하고, 우리 팀에게 가면 헬프!'}</span>`;
+    else if (WG.popT) html = ''; /* 터지는 모습을 가리지 않게 */
     else if (WG.st === 'r') html = `<b>💥 팡! 터졌어요</b><span><em>${Math.max(0, Math.ceil((WG.respT - now) / 1000))}</em>초 뒤 ${ffa ? '친구들과 조금 떨어진 곳에서 다시 시작 (10초 무적)' : `출발 (${WGC.INV / 1000}초 무적) · 그동안 우리 진영 안에서 움직여요`}</span>`;
     else if (WG.st === 'o' && !WG.spec) html = `<b>💥 터졌어요</b><span>${ffa ? '마지막 한 명이 남을 때까지 관전해요' : '우리 팀이 끝까지 살아남도록 응원해요'}</span>`;
     else if (WG.st === 'a' && WG.invT > now + (ffa ? 0 : 600)) html = `<b>🛡️ 무적 <em>${Math.ceil((WG.invT - now) / 1000)}</em></b><span>${ffa ? '쏘면 무적이 바로 끝나요' : '지금은 맞아도 괜찮아요'}</span>`; }
